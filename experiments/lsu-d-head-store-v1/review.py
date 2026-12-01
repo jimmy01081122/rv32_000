@@ -1,0 +1,93 @@
+"""Bind D's raw 27-case measurement to C, the original baseline and qualification."""
+import argparse
+import json
+import math
+import statistics
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+from baseline_contract import sha
+from experiment_contract import load_experiment
+from experiment_provenance import measurement_command, retired_work, review_provenance
+from measure_post_lsu_baseline import check_result
+
+EXP = Path(__file__).resolve().parent
+BASE = ROOT / "build/experiments" / EXP.name
+C_REVIEW = ROOT / "docs/evidence/lsu-c-head-v1/review.json"
+C_SHA = "d1183828aa45f587d0e301478524ad4be38fb711cfd594108e9afb4cabc3d9a1"
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def read(path):
+    return json.loads(path.read_text())
+
+
+def score(rows, ref):
+    def ratio(subset):
+        return statistics.geometric_mean(r[ref] / r["cycles"] for r in subset)
+    dsp, ml = (ratio(r for r in rows if r["group"] == g) for g in ("dsp", "matrix_ml"))
+    return dict(embench=ratio(r for r in rows if r["family"] == "embench"),
+                fp32=math.sqrt(dsp * ml), dsp=dsp, matrix_ml=ml)
+
+
+def review():
+    manifest = EXP / "manifest.json"
+    exp, baseline = load_experiment(manifest)
+    measurement = BASE / "measurement-10000ps-v1"
+    build, qualification = (BASE / part / "summary.json" for part in ("build-v1", "qualification-v1"))
+    report = read(measurement / "summary.json")
+    require(report["passed"] and report["start"] == report["end"] == read(build)["start"] ==
+            read(qualification)["start"] and not report["start"]["status"], "mixed source state")
+    require(report["core_period_ps"] == report["memory_ps"] == 10000, "clock or memory mismatch")
+    provenance, executable = review_provenance(manifest, exp, report, build, qualification)
+    parent = ROOT / "build/experiments/lsu-c-head-v1/measurement-10000ps-v1"
+    original = ROOT / baseline["measurement"]["formal_evidence"]
+    require(sha(C_REVIEW) == C_SHA and sha(parent / "summary.json") == read(C_REVIEW)["measurement_sha256"]
+            and sha(original / "summary.json") == baseline["measurement"]["formal_summary_sha256"]
+            == report["baseline_summary_sha256"], "reference evidence changed")
+    prior = [read(path / "summary.json")["records"] for path in (parent, original)]
+    rows, values = [], 0
+    for workload, current, c, orig in zip(baseline["workloads"], report["records"], *prior, strict=True):
+        family, name = workload["family"], workload["name"]
+        require(all((r["family"], r["name"]) == (family, name) and r["passed"] for r in (current, c, orig)), name)
+        case = measurement / family / name
+        elf, profile, audit, log = [case / f for f in ("input.elf", "profile.json", "memory.json", "dut.log")]
+        measurement_command(current, executable, case, 10000)
+        require(sha(elf) == workload["elf_sha256"] and sha(profile) == current["profile_sha256"]
+                and sha(log) == current["execution"]["log_sha256"] and sha(audit) == current["memory_audit_sha256"], name)
+        counters = read(profile)
+        checked = check_result(workload, log.read_text(), read(audit), 10000, 10000, elf, counters,
+                               require_reference_cycles=False)
+        require(not checked["problems"] and checked["cycles"] == current["cycles"], name)
+        if checked["numeric"]:
+            values += checked["numeric"]["checked_values"]
+        for directory, record in ((parent, c), (original, orig)):
+            earlier = directory / family / name / "profile.json"
+            require(sha(earlier) == record["profile_sha256"], name)
+            ref = read(earlier)
+            require(retired_work(ref) == retired_work(counters) and ref["retired_classes"] == counters["retired_classes"]
+                    and ref["cycles"] == record["cycles"], name)
+        rows.append(dict(family=family, name=name, group=workload.get("group"), cycles=current["cycles"],
+                         c_cycles=c["cycles"], baseline_cycles=orig["cycles"], saved=c["cycles"]-current["cycles"]))
+    require(len(rows) == 27 and values == 3629, "incomplete workload or numerical checks")
+    return dict(passed=True, source_commit=report["start"]["commit"], core_period_ps=10000, memory_ps=10000,
+                measurement_sha256=sha(measurement / "summary.json"), c_review_sha256=C_SHA, provenance=provenance,
+                numeric_values=values, per_pc_matches_c_and_baseline=True, relative_to_c=score(rows, "c_cycles"),
+                relative_to_original=score(rows, "baseline_cycles"), records=rows)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", required=True, type=Path)
+    output = parser.parse_args().output
+    result = review()
+    with output.open("x") as stream:
+        json.dump(result, stream, indent=2)
+        stream.write("\n")
+    print(result["relative_to_c"], result["relative_to_original"])
