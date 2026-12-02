@@ -51,7 +51,10 @@ module lsu_marking_top
     room_completion.valid = room_complete_valid;
     room_completion.rob_tag = '{seq: room_complete_seq, idx: room_complete_idx};
   end
+  // This independent occupancy ROB allocates ADDI only.
+  logic head_store_incomplete;
   rv32_ooo_rob room_rob (
+    .*,
     .clk(clk), .rst(rst), .core_state(), .lsu_load_bypass_room(room_available),
     .dmem_pending('0), .alloc_valid(room_alloc_valid), .alloc_uop(room_uop),
     .alloc_ready(room_alloc_ready), .alloc_rob_tag(room_tag),
@@ -90,6 +93,7 @@ module lsu_marking_top
     flush_tag = '{seq: flush_seq, idx: flush_seq[ROB_IDX_W-1:0]};
   end
   rv32_ooo_lsu dut (
+    .*,
 `ifdef ROOM_CANDIDATE
     .load_bypass_room(room_available),
 `endif

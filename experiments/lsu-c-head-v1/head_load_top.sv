@@ -38,7 +38,10 @@ module head_load_top
     pending.buffered_load_data = data;
 `endif
   end
+  // Optional output on ROBs that implement the head-store bypass.
+  logic head_store_incomplete;
   rv32_ooo_rob rob (
+    .*,
     .clk(clk), .rst(rst), .core_state(), .lsu_load_bypass_room(),
     .dmem_pending(pending), .alloc_valid(alloc), .alloc_uop(uop), .alloc_ready(ready),
     .alloc_rob_tag(next_tag), .int_cmp('0), .ld_cmp(load_completion), .fp_cmp('0),
