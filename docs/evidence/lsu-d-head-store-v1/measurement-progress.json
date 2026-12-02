@@ -541,6 +541,126 @@
       "problems": [],
       "profile_sha256": "5df41d56248c2160a3efb1ba102bcce50ecfb9ae8a96453594817ad8f7c9a817",
       "memory_audit_sha256": "efacd4ed713fc0d7c988e04d6d774b6571bf3272d6e158c9904825ae98044a32"
+    },
+    {
+      "family": "embench",
+      "name": "nbody",
+      "elf_sha256": "ad6739f77c7f1c54740a8d23d6d8e1ae214f9762851834307d2007045917a9f1",
+      "execution": {
+        "command": [
+          "/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/build-v1/sim-normal/rv32_ooo_sim",
+          "+elf=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/embench/nbody/input.elf",
+          "+max-cycles=100000000",
+          "+core-period-ps=10000",
+          "+imem-response-ps=10000",
+          "+imem-interval-ps=10000",
+          "+dmem-response-ps=10000",
+          "+memory-audit=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/embench/nbody/memory.json",
+          "+profile-core-roi=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/embench/nbody/profile.json"
+        ],
+        "returncode": 0,
+        "log": "build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/embench/nbody/dut.log",
+        "log_sha256": "19f7b1adb84978b886d1b440924135ce54464573e245cfac5102f74e3c8c1f6f",
+        "wall_seconds": 210.49677716200006
+      },
+      "passed": true,
+      "cycles": 5724045,
+      "numeric": null,
+      "static_image_end": 2147782096,
+      "stack_headroom_bytes": 749808,
+      "problems": [],
+      "profile_sha256": "f969029004af97be888127993d6848c69c4b1f80cdbb1c6eb3e07671dc30e72b",
+      "memory_audit_sha256": "92bf7bc54369430e5d9b3dbe4b0001a381b1d03a19845853a019655ea77f302a"
+    },
+    {
+      "family": "embench",
+      "name": "nettle-aes",
+      "elf_sha256": "8f0a391fe5e947776ec30e3712d37970c4d8c3f40cc5adbb8591e5643c1210fd",
+      "execution": {
+        "command": [
+          "/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/build-v1/sim-normal/rv32_ooo_sim",
+          "+elf=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/embench/nettle-aes/input.elf",
+          "+max-cycles=100000000",
+          "+core-period-ps=10000",
+          "+imem-response-ps=10000",
+          "+imem-interval-ps=10000",
+          "+dmem-response-ps=10000",
+          "+memory-audit=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/embench/nettle-aes/memory.json",
+          "+profile-core-roi=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/embench/nettle-aes/profile.json"
+        ],
+        "returncode": 0,
+        "log": "build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/embench/nettle-aes/dut.log",
+        "log_sha256": "28b45548764a70bfbac61f4ae170b1b271e4e769fb0a5b10753dffd40f44f853",
+        "wall_seconds": 100.44085203300006
+      },
+      "passed": true,
+      "cycles": 4755460,
+      "numeric": null,
+      "static_image_end": 2147766224,
+      "stack_headroom_bytes": 765872,
+      "problems": [],
+      "profile_sha256": "a1859c3451f61844f33e6f3e92f40dd1fcce14fecb5a5755f0fe1e6fbf8c776d",
+      "memory_audit_sha256": "efc9137d4e164eb916bf6350a53ddfb6665a8f460b6e746a7e4f61a490ad092d"
+    },
+    {
+      "family": "embench",
+      "name": "nettle-sha256",
+      "elf_sha256": "dd21a0328aff4b858aa9eca8577c0a8a0d92b916fa308c87b559a355d78efe6d",
+      "execution": {
+        "command": [
+          "/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/build-v1/sim-normal/rv32_ooo_sim",
+          "+elf=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/embench/nettle-sha256/input.elf",
+          "+max-cycles=100000000",
+          "+core-period-ps=10000",
+          "+imem-response-ps=10000",
+          "+imem-interval-ps=10000",
+          "+dmem-response-ps=10000",
+          "+memory-audit=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/embench/nettle-sha256/memory.json",
+          "+profile-core-roi=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/embench/nettle-sha256/profile.json"
+        ],
+        "returncode": 0,
+        "log": "build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/embench/nettle-sha256/dut.log",
+        "log_sha256": "f3437dbfa1eca57b0f57cfef43d92b298b8123c45aa66a364ae93b5f14bef219",
+        "wall_seconds": 81.26211852100005
+      },
+      "passed": true,
+      "cycles": 4129874,
+      "numeric": null,
+      "static_image_end": 2147758160,
+      "stack_headroom_bytes": 773680,
+      "problems": [],
+      "profile_sha256": "33e3be734bf485b29bf3775bdc0b0d61ba4b46a473949ca95aa3f2026808ed37",
+      "memory_audit_sha256": "57a1fae9e30c12f757a5eb6ec4767d3bcdb4b0d89916b200891ac4def3d8125b"
+    },
+    {
+      "family": "embench",
+      "name": "nsichneu",
+      "elf_sha256": "1bdf7a8f3fff68ae4cd3eb308633d879ae46a02ef868765f667902b10aef4a66",
+      "execution": {
+        "command": [
+          "/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/build-v1/sim-normal/rv32_ooo_sim",
+          "+elf=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/embench/nsichneu/input.elf",
+          "+max-cycles=100000000",
+          "+core-period-ps=10000",
+          "+imem-response-ps=10000",
+          "+imem-interval-ps=10000",
+          "+dmem-response-ps=10000",
+          "+memory-audit=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/embench/nsichneu/memory.json",
+          "+profile-core-roi=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/embench/nsichneu/profile.json"
+        ],
+        "returncode": 0,
+        "log": "build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/embench/nsichneu/dut.log",
+        "log_sha256": "29d5e68d77a2f41b692d27d62d940c8a94454ca5aab7425744101d17f6313f0e",
+        "wall_seconds": 122.22090205799998
+      },
+      "passed": true,
+      "cycles": 6913369,
+      "numeric": null,
+      "static_image_end": 2147768400,
+      "stack_headroom_bytes": 763760,
+      "problems": [],
+      "profile_sha256": "888aa84033777026e4fb3eb5f3d7c0167dcd9abc691b8a4d7d07d4ce36b002ac",
+      "memory_audit_sha256": "80a355a79240345ac4fd5c056296fa914b7af7afcf0cb57fb48949a15af4f071"
     }
   ],
   "passed": false

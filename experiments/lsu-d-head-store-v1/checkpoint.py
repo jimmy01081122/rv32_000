@@ -3,6 +3,7 @@ import argparse
 import gzip
 import hashlib
 import json
+import shutil
 import tarfile
 import tempfile
 from pathlib import Path
@@ -41,7 +42,6 @@ def pack(root, directory, name, files):
                 with p.open("rb") as source, archive.extractfile(str(p.relative_to(root))) as archived:
                     if digest(source) != digest(archived):
                         raise ValueError("archived bytes differ " + str(p))
-        import shutil
         shutil.copyfile(temporary.name, output.with_suffix(".tmp"))
         output.with_suffix(".tmp").replace(output)
 
@@ -62,6 +62,33 @@ def main():
             stage == "qualification-v1" or p.suffix in {".log", ".json", ".dat"} or
             p.name in {"rv32_ooo_sim", "Vhead_store_top"})]
         pack(root, out, stage, files)
+    lowering = base / "lowering"
+    structure = lowering / "structural.log"
+    if structure.exists() and "Found and expected 0 SCCs." in structure.read_text():
+        pack(root, out, "structure", lowering.glob("*"))
+    rel = Path("results/asap7/rv32_post_lsu_v1/base")
+    for stage in ("mapping-v1", "grt", "eco", "guard"):
+        folder = base / stage
+        receipt = folder / "run.json"
+        if not receipt.exists():
+            continue
+        status = json.loads(receipt.read_bytes())
+        if not status.get("flow_completed") or status.get("returncode") != 0:
+            continue
+        files = [folder / n for n in ("run.json", "job.json", "make.log", "constraint.sdc")]
+        if stage == "mapping-v1":
+            files.extend(folder / rel / n for n in ("1_2_yosys.v", "fp_mapped.rtlil.json"))
+        else:
+            files.extend(folder / rel / ("5_1_grt." + ext) for ext in ("odb","sdc"))
+            if stage == "grt":
+                files.append(folder / "D.v")
+            if stage == "guard":
+                files.append(folder / "reports/asap7/rv32_post_lsu_v1/base/ready_guard_connectivity.json")
+        pack(root, out / "physical", stage, files)
+    for stage, mode in (("grt","mapped"),("guard","global-route")):
+        results = base / stage / ("sta-" + mode)
+        if (results / "summary.json").exists() and json.loads((results / "summary.json").read_bytes()).get("passed"):
+            pack(root, out / "physical", "timing-" + mode, [f for f in results.rglob("*") if f.is_file()])
     measurement = base / "measurement-10000ps-v1"
     if not (measurement / "summary.json").is_file():
         return
