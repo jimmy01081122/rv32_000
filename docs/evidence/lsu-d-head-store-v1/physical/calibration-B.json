@@ -1,0 +1,41 @@
+{
+  "passed": true,
+  "reference": "docs/evidence/2026-10-29/lsu-b-complete-validation/runs/physical-B-v4/guard",
+  "scope": "Replay of the published B database at 10 ns; tool calibration only",
+  "odb_sha256": "315f54db7b69dcfd8f511290991e9989c1b290f057467b53e277208d66bc8426",
+  "records": [
+    {
+      "corner": "TT",
+      "reference_sha256": "b8ad4666e6f087a6edae7e22541b8ccc426b84587971e202e38527aea5375364",
+      "replayed_sha256": "b0780669a579652a8c9530a538ddaff6a5289c6b843f154480fb1a3b15ddf639",
+      "trial": {
+        "period_ps": 10000,
+        "setup_slack_ps": 3398.293660062719,
+        "hold_slack_ps": 39.488357186504025
+      },
+      "standard_cell_area_um2": 21309.821820015095
+    },
+    {
+      "corner": "SS",
+      "reference_sha256": "355925ed062d034987600d5783c5ce415ab0beae8c27285cf8f0dc5155364780",
+      "replayed_sha256": "662d5eb5ab93d902ca1557974188c1576a17d60cb687ad8eb3fceb9a7eee43d2",
+      "trial": {
+        "period_ps": 10000,
+        "setup_slack_ps": 454.04657992760133,
+        "hold_slack_ps": 71.21075979587509
+      },
+      "standard_cell_area_um2": 21309.821820015095
+    },
+    {
+      "corner": "FF",
+      "reference_sha256": "778ad7ef4054e0a5c4e88a8387d0b5ee87f231beb24b2ad565613fd174f7c7fa",
+      "replayed_sha256": "5ffd7451c5a76d6eba67d6982b809f667d02d5b4683cbb39442dd3701e09078d",
+      "trial": {
+        "period_ps": 10000,
+        "setup_slack_ps": 4889.066948617056,
+        "hold_slack_ps": 17.279566735462907
+      },
+      "standard_cell_area_um2": 21309.821820015095
+    }
+  ]
+}
