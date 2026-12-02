@@ -95,6 +95,452 @@
       "problems": [],
       "profile_sha256": "95d2c9ab69ff154fe520c29b85d04fa506cfffb4c9ad79f5587f9cbbdf85119e",
       "memory_audit_sha256": "6e94615be18016c90fe2a36d8c3513b19d331b0d2e40f177a04a2a0017a1318f"
+    },
+    {
+      "family": "fp32",
+      "name": "fft",
+      "elf_sha256": "fb91c70cb5fa040f01f2e7fcd56fd50427fb4defaf81134a73cc814543d7102b",
+      "execution": {
+        "command": [
+          "/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/build-v1/sim-normal/rv32_ooo_sim",
+          "+elf=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/fp32/fft/input.elf",
+          "+max-cycles=100000000",
+          "+core-period-ps=10000",
+          "+imem-response-ps=10000",
+          "+imem-interval-ps=10000",
+          "+dmem-response-ps=10000",
+          "+memory-audit=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/fp32/fft/memory.json",
+          "+profile-core-roi=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/fp32/fft/profile.json"
+        ],
+        "returncode": 0,
+        "log": "build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/fp32/fft/dut.log",
+        "log_sha256": "cff1a999306ca5ef5ae7a9afc1bcba7d872355d2a0c7ca1d156f23ef74f6866b",
+        "wall_seconds": 80.58429719899999
+      },
+      "passed": true,
+      "cycles": 32914,
+      "numeric": {
+        "passed": true,
+        "checked_values": 512,
+        "failed_indices": [],
+        "checksum": "c60690be",
+        "checksum_verified": true,
+        "roi_cycles": 32914,
+        "max_absolute_error": 3.6661736482201945e-06,
+        "max_tolerance_fraction": 0.05977733854629219
+      },
+      "static_image_end": 2147548112,
+      "stack_headroom_bytes": 983712,
+      "problems": [],
+      "profile_sha256": "abde56badc83b52ef0c72b7518b32e39f43263edfbe39b047805030c0bc631cc",
+      "memory_audit_sha256": "fcd918025d28b2f3bd576f83c2d042836122cd73afa0629743f2ecbbfc151ac5"
+    },
+    {
+      "family": "fp32",
+      "name": "pid",
+      "elf_sha256": "22bc6dfaf2603e5348eee853165184f0b9c39af8b239f1cecfdce23b443aa583",
+      "execution": {
+        "command": [
+          "/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/build-v1/sim-normal/rv32_ooo_sim",
+          "+elf=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/fp32/pid/input.elf",
+          "+max-cycles=100000000",
+          "+core-period-ps=10000",
+          "+imem-response-ps=10000",
+          "+imem-interval-ps=10000",
+          "+dmem-response-ps=10000",
+          "+memory-audit=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/fp32/pid/memory.json",
+          "+profile-core-roi=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/fp32/pid/profile.json"
+        ],
+        "returncode": 0,
+        "log": "build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/fp32/pid/dut.log",
+        "log_sha256": "1833cd4b6ad4ac3846644064c3082cf7d643760606363e2e1770e98924a9c17a",
+        "wall_seconds": 3.877813075000006
+      },
+      "passed": true,
+      "cycles": 7742,
+      "numeric": {
+        "passed": true,
+        "checked_values": 515,
+        "failed_indices": [],
+        "checksum": "c5957fb7",
+        "checksum_verified": true,
+        "roi_cycles": 7742,
+        "max_absolute_error": 0.0,
+        "max_tolerance_fraction": 0.0
+      },
+      "static_image_end": 2147492112,
+      "stack_headroom_bytes": 1040000,
+      "problems": [],
+      "profile_sha256": "af4bb09ac76c97aeb0f173be594494fd48b7b4a01e3009b389ead41d2abd6bcd",
+      "memory_audit_sha256": "74ebaee8533ea77e6b677da1afded7c4c44e7c2c96677a3384605b70a52b22ee"
+    },
+    {
+      "family": "fp32",
+      "name": "gemm",
+      "elf_sha256": "9a16655c43124ba4d274e7705236c3fee508332bda9721c423f5ae8e9db83092",
+      "execution": {
+        "command": [
+          "/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/build-v1/sim-normal/rv32_ooo_sim",
+          "+elf=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/fp32/gemm/input.elf",
+          "+max-cycles=100000000",
+          "+core-period-ps=10000",
+          "+imem-response-ps=10000",
+          "+imem-interval-ps=10000",
+          "+dmem-response-ps=10000",
+          "+memory-audit=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/fp32/gemm/memory.json",
+          "+profile-core-roi=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/fp32/gemm/profile.json"
+        ],
+        "returncode": 0,
+        "log": "build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/fp32/gemm/dut.log",
+        "log_sha256": "93a9d03804e0238d2bd5d4b836d35378889d292a6af715eea20f20cad2971853",
+        "wall_seconds": 7.288216023999951
+      },
+      "passed": true,
+      "cycles": 115490,
+      "numeric": {
+        "passed": true,
+        "checked_values": 500,
+        "failed_indices": [],
+        "checksum": "7159f884",
+        "checksum_verified": true,
+        "roi_cycles": 115490,
+        "max_absolute_error": 2.477392552435731e-06,
+        "max_tolerance_fraction": 0.02635152614177249
+      },
+      "static_image_end": 2147504528,
+      "stack_headroom_bytes": 1027600,
+      "problems": [],
+      "profile_sha256": "66abc04a231850e08e49562edf6bad2d7520bd2a52017216af682d212d4619cc",
+      "memory_audit_sha256": "e9f5785a4e23c6c721726e3d81de8ff6c31baa2f69dbfab1d97e40a6842104b5"
+    },
+    {
+      "family": "fp32",
+      "name": "bicg",
+      "elf_sha256": "35c46dd5c424f24982c05034680abd9a9a38ca0c48657e560ccd97471a84a38f",
+      "execution": {
+        "command": [
+          "/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/build-v1/sim-normal/rv32_ooo_sim",
+          "+elf=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/fp32/bicg/input.elf",
+          "+max-cycles=100000000",
+          "+core-period-ps=10000",
+          "+imem-response-ps=10000",
+          "+imem-interval-ps=10000",
+          "+dmem-response-ps=10000",
+          "+memory-audit=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/fp32/bicg/memory.json",
+          "+profile-core-roi=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/fp32/bicg/profile.json"
+        ],
+        "returncode": 0,
+        "log": "build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/fp32/bicg/dut.log",
+        "log_sha256": "b4851d19fdd16b787796c9ce326183101d42b518d1a7af78753ffa7e20bede3d",
+        "wall_seconds": 1.2086382880000315
+      },
+      "passed": true,
+      "cycles": 20620,
+      "numeric": {
+        "passed": true,
+        "checked_values": 80,
+        "failed_indices": [],
+        "checksum": "a9945cbb",
+        "checksum_verified": true,
+        "roi_cycles": 20620,
+        "max_absolute_error": 1.75951965530885e-06,
+        "max_tolerance_fraction": 0.015568917713687243
+      },
+      "static_image_end": 2147500048,
+      "stack_headroom_bytes": 1032080,
+      "problems": [],
+      "profile_sha256": "f604601c92d18a5edcfc3c3160b1687200f1fb1331aae92ace4130a363e1c33d",
+      "memory_audit_sha256": "3f3ba9e7c86843c733a7a6cbd087ab9ff2d2148521e2ef0630bf97768ce477ae"
+    },
+    {
+      "family": "fp32",
+      "name": "cholesky",
+      "elf_sha256": "d3d004ba777fe92ccf0d85d2cdedad7eddc9ede16f630501dace9ddf3e9d383d",
+      "execution": {
+        "command": [
+          "/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/build-v1/sim-normal/rv32_ooo_sim",
+          "+elf=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/fp32/cholesky/input.elf",
+          "+max-cycles=100000000",
+          "+core-period-ps=10000",
+          "+imem-response-ps=10000",
+          "+imem-interval-ps=10000",
+          "+dmem-response-ps=10000",
+          "+memory-audit=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/fp32/cholesky/memory.json",
+          "+profile-core-roi=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/fp32/cholesky/profile.json"
+        ],
+        "returncode": 0,
+        "log": "build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/fp32/cholesky/dut.log",
+        "log_sha256": "038f973a013fe5bd6a120554185f627c3f7dd415ada4752045e5cdd6c8b83725",
+        "wall_seconds": 11.073449308000022
+      },
+      "passed": true,
+      "cycles": 180978,
+      "numeric": {
+        "passed": true,
+        "checked_values": 820,
+        "failed_indices": [],
+        "checksum": "b727bb8d",
+        "checksum_verified": true,
+        "roi_cycles": 180978,
+        "max_absolute_error": 5.423974051010916e-07,
+        "max_tolerance_fraction": 0.002308073677897338,
+        "reconstruction_relative_inf_residual": 5.581309968605261e-08,
+        "positive_diagonal": true
+      },
+      "static_image_end": 2147506320,
+      "stack_headroom_bytes": 1025728,
+      "problems": [],
+      "profile_sha256": "dc1eaf0fc18a04bae233fb877dbe416e6d8140c3f10c147c8b412cc4bc318d04",
+      "memory_audit_sha256": "9377710ceb93de477f8915607f039cbb2e908e7eada8565997bb16c940aeecd5"
+    },
+    {
+      "family": "fp32",
+      "name": "svm",
+      "elf_sha256": "cce4a937dd64b388e6fea04ae59d426e9311dd321c4af21e6b0dee90f3c4e759",
+      "execution": {
+        "command": [
+          "/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/build-v1/sim-normal/rv32_ooo_sim",
+          "+elf=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/fp32/svm/input.elf",
+          "+max-cycles=100000000",
+          "+core-period-ps=10000",
+          "+imem-response-ps=10000",
+          "+imem-interval-ps=10000",
+          "+dmem-response-ps=10000",
+          "+memory-audit=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/fp32/svm/memory.json",
+          "+profile-core-roi=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/fp32/svm/profile.json"
+        ],
+        "returncode": 0,
+        "log": "build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/fp32/svm/dut.log",
+        "log_sha256": "0c6dd93fb7f7f9f6664c7ebe71b52797b58ff217a02ee7ce68742136ab78ad82",
+        "wall_seconds": 1.806430832999979
+      },
+      "passed": true,
+      "cycles": 38294,
+      "numeric": {
+        "passed": true,
+        "checked_values": 100,
+        "failed_indices": [],
+        "checksum": "28464095",
+        "checksum_verified": true,
+        "roi_cycles": 38294,
+        "max_absolute_error": 0.0,
+        "max_tolerance_fraction": null
+      },
+      "static_image_end": 2147491216,
+      "stack_headroom_bytes": 1040880,
+      "problems": [],
+      "profile_sha256": "baf98d31328036dc54eb2546a0cce91ecb265738a3abe387849aefcf5cc86420",
+      "memory_audit_sha256": "78d19457ac3036283bad8936b4e681503d62414da8fcc5758a4b3b4b7701df46"
+    },
+    {
+      "family": "embench",
+      "name": "aha-mont64",
+      "elf_sha256": "646339be04ace2ff6291544862b423f2ea96dfe4dced3313a2abad477d3aff80",
+      "execution": {
+        "command": [
+          "/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/build-v1/sim-normal/rv32_ooo_sim",
+          "+elf=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/embench/aha-mont64/input.elf",
+          "+max-cycles=100000000",
+          "+core-period-ps=10000",
+          "+imem-response-ps=10000",
+          "+imem-interval-ps=10000",
+          "+dmem-response-ps=10000",
+          "+memory-audit=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/embench/aha-mont64/memory.json",
+          "+profile-core-roi=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/embench/aha-mont64/profile.json"
+        ],
+        "returncode": 0,
+        "log": "build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/embench/aha-mont64/dut.log",
+        "log_sha256": "d643c4b7304cafe3b485e45379cb4714c699e5d92afb57650123007c976df88e",
+        "wall_seconds": 108.38853264200003
+      },
+      "passed": true,
+      "cycles": 5354526,
+      "numeric": null,
+      "static_image_end": 2147751760,
+      "stack_headroom_bytes": 780320,
+      "problems": [],
+      "profile_sha256": "126b2330304840001e44f2d3b1a9d9ec11203f46da535812a4db9360a3dcb31c",
+      "memory_audit_sha256": "61b68ad9c0bc32b916abd997c31eb954e68ce2b81cb0bc9a8cc332c4168fb7fd"
+    },
+    {
+      "family": "embench",
+      "name": "crc32",
+      "elf_sha256": "f9301202f690efdcb5051e6b280c79d8aa2961cad46969cadd050fa904ee05ca",
+      "execution": {
+        "command": [
+          "/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/build-v1/sim-normal/rv32_ooo_sim",
+          "+elf=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/embench/crc32/input.elf",
+          "+max-cycles=100000000",
+          "+core-period-ps=10000",
+          "+imem-response-ps=10000",
+          "+imem-interval-ps=10000",
+          "+dmem-response-ps=10000",
+          "+memory-audit=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/embench/crc32/memory.json",
+          "+profile-core-roi=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/embench/crc32/profile.json"
+        ],
+        "returncode": 0,
+        "log": "build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/embench/crc32/dut.log",
+        "log_sha256": "9e5e3122df0ac4493608a1c9ca37bb7d48f514c101d0a1e9fd8508ec8a4f8edd",
+        "wall_seconds": 99.721701457
+      },
+      "passed": true,
+      "cycles": 5054380,
+      "numeric": null,
+      "static_image_end": 2147750160,
+      "stack_headroom_bytes": 782000,
+      "problems": [],
+      "profile_sha256": "71d5637b843c5ad1298e0afc8f6ccb26bf7698ff66efc2e578f8ca1bed905706",
+      "memory_audit_sha256": "1b703f92f82bfe8028feb45be7679dd8b2c7dec46c42a8c5fe4d9bfa7e3e32e6"
+    },
+    {
+      "family": "embench",
+      "name": "cubic",
+      "elf_sha256": "19c60cec9bfb2baf24390771eb58565a057371d6708c0528b63dfc43d137af97",
+      "execution": {
+        "command": [
+          "/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/build-v1/sim-normal/rv32_ooo_sim",
+          "+elf=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/embench/cubic/input.elf",
+          "+max-cycles=100000000",
+          "+core-period-ps=10000",
+          "+imem-response-ps=10000",
+          "+imem-interval-ps=10000",
+          "+dmem-response-ps=10000",
+          "+memory-audit=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/embench/cubic/memory.json",
+          "+profile-core-roi=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/embench/cubic/profile.json"
+        ],
+        "returncode": 0,
+        "log": "build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/embench/cubic/dut.log",
+        "log_sha256": "3b5962c39ab277be19fb252fcf34c98673d5f06d8b1cf7126dc780f7a45500b9",
+        "wall_seconds": 292.399579281
+      },
+      "passed": true,
+      "cycles": 13654194,
+      "numeric": null,
+      "static_image_end": 2147834576,
+      "stack_headroom_bytes": 696496,
+      "problems": [],
+      "profile_sha256": "22395d6be989c732ca7a83c7ef5cab584c4235bcb4521e1f4636c96fbccfce41",
+      "memory_audit_sha256": "dd66941e15cc203b25550d4f5515f66156fc1192a201fe6f8f928a99d9cff524"
+    },
+    {
+      "family": "embench",
+      "name": "edn",
+      "elf_sha256": "896e38b739b9013db07719be16af254e744b2c234451cf9ced4bbdbc2d6de265",
+      "execution": {
+        "command": [
+          "/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/build-v1/sim-normal/rv32_ooo_sim",
+          "+elf=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/embench/edn/input.elf",
+          "+max-cycles=100000000",
+          "+core-period-ps=10000",
+          "+imem-response-ps=10000",
+          "+imem-interval-ps=10000",
+          "+dmem-response-ps=10000",
+          "+memory-audit=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/embench/edn/memory.json",
+          "+profile-core-roi=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/embench/edn/profile.json"
+        ],
+        "returncode": 0,
+        "log": "build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/embench/edn/dut.log",
+        "log_sha256": "cba5ff61e59506f058c6c2dd1e375c1761d9cf25c0bf4cfe1c0b5cd71e2e0bea",
+        "wall_seconds": 82.44284358200002
+      },
+      "passed": true,
+      "cycles": 4188350,
+      "numeric": null,
+      "static_image_end": 2147755408,
+      "stack_headroom_bytes": 775840,
+      "problems": [],
+      "profile_sha256": "e6356a3a6f509c563788ad13f5e393f3abe4b4b7d736b4d026d0914410881317",
+      "memory_audit_sha256": "ca00252da704a260f4c3857f35a30b38c6c20a38d79a2cdbafb3b229c6212646"
+    },
+    {
+      "family": "embench",
+      "name": "huffbench",
+      "elf_sha256": "a11e08cd4b67943abc867ee6a5f21f02913c15d4957c5c5ac46db16f7ae0b4a6",
+      "execution": {
+        "command": [
+          "/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/build-v1/sim-normal/rv32_ooo_sim",
+          "+elf=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/embench/huffbench/input.elf",
+          "+max-cycles=100000000",
+          "+core-period-ps=10000",
+          "+imem-response-ps=10000",
+          "+imem-interval-ps=10000",
+          "+dmem-response-ps=10000",
+          "+memory-audit=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/embench/huffbench/memory.json",
+          "+profile-core-roi=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/embench/huffbench/profile.json"
+        ],
+        "returncode": 0,
+        "log": "build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/embench/huffbench/dut.log",
+        "log_sha256": "516bbe6849f1f8c39f32bf4be2cbdb29abb21048ba81f255009b2deb9565613f",
+        "wall_seconds": 65.35356478100005
+      },
+      "passed": true,
+      "cycles": 3171680,
+      "numeric": null,
+      "static_image_end": 2147761680,
+      "stack_headroom_bytes": 762704,
+      "problems": [],
+      "profile_sha256": "6db1cfa25acf677318b8570ea3e967aa416b9c11db423f903eed7d8b9b64e4fb",
+      "memory_audit_sha256": "3b9e2fe179b5e5996118ef47118c99d6b3e83979474afd03bfdf47c647e75eca"
+    },
+    {
+      "family": "embench",
+      "name": "matmult-int",
+      "elf_sha256": "a68d3088aa484d21d87d2b5892039df135c22d192f019fab483a62a9df515a02",
+      "execution": {
+        "command": [
+          "/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/build-v1/sim-normal/rv32_ooo_sim",
+          "+elf=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/embench/matmult-int/input.elf",
+          "+max-cycles=100000000",
+          "+core-period-ps=10000",
+          "+imem-response-ps=10000",
+          "+imem-interval-ps=10000",
+          "+dmem-response-ps=10000",
+          "+memory-audit=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/embench/matmult-int/memory.json",
+          "+profile-core-roi=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/embench/matmult-int/profile.json"
+        ],
+        "returncode": 0,
+        "log": "build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/embench/matmult-int/dut.log",
+        "log_sha256": "7b7702da52bc66ea56e26482da95b22411f71edb869c6568e969b0d486334c66",
+        "wall_seconds": 80.65771243999995
+      },
+      "passed": true,
+      "cycles": 3769021,
+      "numeric": null,
+      "static_image_end": 2147759568,
+      "stack_headroom_bytes": 771008,
+      "problems": [],
+      "profile_sha256": "e4d3303e7c6d1d4cccb896be7e3c35a8fcc250fade365b9780e2d0283fe8a64a",
+      "memory_audit_sha256": "798b82ebbba5d0c0cc29446b8f089a473eef71277bf673981e3e8b8d026f50e4"
+    },
+    {
+      "family": "embench",
+      "name": "minver",
+      "elf_sha256": "18aacebbf740134d2a42b5550224155b171250ebf3456c087030258ac1e66aff",
+      "execution": {
+        "command": [
+          "/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/build-v1/sim-normal/rv32_ooo_sim",
+          "+elf=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/embench/minver/input.elf",
+          "+max-cycles=100000000",
+          "+core-period-ps=10000",
+          "+imem-response-ps=10000",
+          "+imem-interval-ps=10000",
+          "+dmem-response-ps=10000",
+          "+memory-audit=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/embench/minver/memory.json",
+          "+profile-core-roi=/workspace/rv32_000/build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/embench/minver/profile.json"
+        ],
+        "returncode": 0,
+        "log": "build/experiments/lsu-d-head-store-v1/measurement-10000ps-v1/embench/minver/dut.log",
+        "log_sha256": "2c96e62a4bbfc741b5edefea0cece9aa014fcb34b2410851477fa33920b027ed",
+        "wall_seconds": 21.61736807200009
+      },
+      "passed": true,
+      "cycles": 828785,
+      "numeric": null,
+      "static_image_end": 2147760720,
+      "stack_headroom_bytes": 769376,
+      "problems": [],
+      "profile_sha256": "5df41d56248c2160a3efb1ba102bcce50ecfb9ae8a96453594817ad8f7c9a817",
+      "memory_audit_sha256": "efacd4ed713fc0d7c988e04d6d774b6571bf3272d6e158c9904825ae98044a32"
     }
   ],
   "passed": false
