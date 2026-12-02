@@ -1,0 +1,458 @@
+{
+  "passed": true,
+  "source_commit": "cc1772a339b67451e3640effab9ba1ed5582eefe",
+  "core_period_ps": 10000,
+  "memory_ps": 10000,
+  "measurement_sha256": "ee77659409cf3a43a9a42f42bfaa6102db416f46fab5f70c026b40d112d5a49a",
+  "c_review_sha256": "d1183828aa45f587d0e301478524ad4be38fb711cfd594108e9afb4cabc3d9a1",
+  "provenance": {
+    "validator_sha256": "7fb6e823b208ddeacc17769b4a573a8bb5755ae5465d80da695b1cb1a3ca0394",
+    "build_summary_sha256": "9e084b2de5e5b7d2015a483ff25fc610d3258726234313a1a8b6b274ed01d4d8",
+    "qualification_summary_sha256": "4de46fee28210e65721f49a39a5892004324f68f4d5cf975ce41f197fb5b2f49",
+    "normal_simulator_sha256": "25caae6527e9a325f4a6151c8a1d8276eb5115122b71d0699f473e39e147c0e4",
+    "assert_simulator_sha256": "9dad4ecd79eb8d552ca5cee6a4f6e64b39f379557ed82a4e3a6f94e73d52bded",
+    "directed_cases": 18,
+    "spike_cases": 18,
+    "interface_cases": 48,
+    "fixed_time_controls": 58,
+    "finite_fma_values": 3400,
+    "passed": true
+  },
+  "pin_cases_per_model": 69,
+  "pin_negative_controls": 2,
+  "numeric_values": 3629,
+  "per_pc_matches_c_and_baseline": true,
+  "relative_to_c": {
+    "embench": 1.0012495786123536,
+    "fp32": 0.9999518161183705,
+    "dsp": 0.982075307013666,
+    "matrix_ml": 1.0181537275374273
+  },
+  "relative_to_original": {
+    "embench": 1.0807910255327537,
+    "fp32": 1.111252648971857,
+    "dsp": 1.093253449226737,
+    "matrix_ml": 1.1295481854828882
+  },
+  "records": [
+    {
+      "family": "fp32",
+      "name": "fir",
+      "group": "dsp",
+      "cycles": 65569,
+      "c_cycles": 65569,
+      "baseline_cycles": 74311,
+      "saved": 0,
+      "cycle_partition_d_minus_c": {}
+    },
+    {
+      "family": "fp32",
+      "name": "iir",
+      "group": "dsp",
+      "cycles": 12471,
+      "c_cycles": 12473,
+      "baseline_cycles": 13523,
+      "saved": 2,
+      "cycle_partition_d_minus_c": {
+        "head_wait_fp_load": 2,
+        "store_ack_wait": -4
+      }
+    },
+    {
+      "family": "fp32",
+      "name": "fft",
+      "group": "dsp",
+      "cycles": 32914,
+      "c_cycles": 32748,
+      "baseline_cycles": 40867,
+      "saved": -166,
+      "cycle_partition_d_minus_c": {
+        "head_wait_int_load": 565,
+        "head_wait_int_store": 352,
+        "head_wait_integer_other": 18,
+        "recovery": 2,
+        "rob_empty": 6,
+        "store_ack_wait": -777
+      }
+    },
+    {
+      "family": "fp32",
+      "name": "pid",
+      "group": "dsp",
+      "cycles": 7742,
+      "c_cycles": 7237,
+      "baseline_cycles": 7248,
+      "saved": -505,
+      "cycle_partition_d_minus_c": {
+        "head_wait_fadd": 510,
+        "head_wait_fma": 1020,
+        "head_wait_fp_store": 510,
+        "store_ack_wait": -1535
+      }
+    },
+    {
+      "family": "fp32",
+      "name": "gemm",
+      "group": "matrix_ml",
+      "cycles": 115490,
+      "c_cycles": 123372,
+      "baseline_cycles": 133275,
+      "saved": 7882,
+      "cycle_partition_d_minus_c": {
+        "head_wait_fmul": 120,
+        "head_wait_fp_load": 1260,
+        "head_wait_fp_store": 60,
+        "store_ack_wait": -9322
+      }
+    },
+    {
+      "family": "fp32",
+      "name": "bicg",
+      "group": "matrix_ml",
+      "cycles": 20620,
+      "c_cycles": 20619,
+      "baseline_cycles": 23927,
+      "saved": -1,
+      "cycle_partition_d_minus_c": {
+        "head_wait_branch": 2,
+        "head_wait_fp_load": 40,
+        "recovery": 1,
+        "rob_empty": 2,
+        "store_ack_wait": -44
+      }
+    },
+    {
+      "family": "fp32",
+      "name": "cholesky",
+      "group": "matrix_ml",
+      "cycles": 180978,
+      "c_cycles": 181582,
+      "baseline_cycles": 194161,
+      "saved": 604,
+      "cycle_partition_d_minus_c": {
+        "head_wait_branch": 40,
+        "head_wait_fma": 216,
+        "head_wait_fp_load": 110,
+        "head_wait_fp_store": 108,
+        "store_ack_wait": -1078
+      }
+    },
+    {
+      "family": "fp32",
+      "name": "svm",
+      "group": "matrix_ml",
+      "cycles": 38294,
+      "c_cycles": 38396,
+      "baseline_cycles": 43392,
+      "saved": 102,
+      "cycle_partition_d_minus_c": {
+        "head_wait_integer_other": 1,
+        "store_ack_wait": -103
+      }
+    },
+    {
+      "family": "embench",
+      "name": "aha-mont64",
+      "group": null,
+      "cycles": 5354526,
+      "c_cycles": 5354951,
+      "baseline_cycles": 5356670,
+      "saved": 425,
+      "cycle_partition_d_minus_c": {
+        "store_ack_wait": -425
+      }
+    },
+    {
+      "family": "embench",
+      "name": "crc32",
+      "group": null,
+      "cycles": 5054380,
+      "c_cycles": 5054385,
+      "baseline_cycles": 5402220,
+      "saved": 5,
+      "cycle_partition_d_minus_c": {
+        "head_wait_int_load": 169,
+        "head_wait_integer_other": 174079,
+        "store_ack_wait": -174253
+      }
+    },
+    {
+      "family": "embench",
+      "name": "cubic",
+      "group": null,
+      "cycles": 13654194,
+      "c_cycles": 13709344,
+      "baseline_cycles": 14490894,
+      "saved": 55150,
+      "cycle_partition_d_minus_c": {
+        "head_wait_branch": 510,
+        "head_wait_int_load": 10331,
+        "head_wait_int_store": 19839,
+        "head_wait_integer_other": 48210,
+        "recovery": 3871,
+        "rob_empty": 11613,
+        "store_ack_wait": -149524
+      }
+    },
+    {
+      "family": "embench",
+      "name": "edn",
+      "group": null,
+      "cycles": 4188350,
+      "c_cycles": 4201403,
+      "baseline_cycles": 4754496,
+      "saved": 13053,
+      "cycle_partition_d_minus_c": {
+        "head_wait_int_load": 46458,
+        "head_wait_integer_other": 34017,
+        "store_ack_wait": -93528
+      }
+    },
+    {
+      "family": "embench",
+      "name": "huffbench",
+      "group": null,
+      "cycles": 3171680,
+      "c_cycles": 3175392,
+      "baseline_cycles": 3377028,
+      "saved": 3712,
+      "cycle_partition_d_minus_c": {
+        "head_wait_branch": 451,
+        "head_wait_int_load": 11539,
+        "head_wait_int_store": 22,
+        "head_wait_integer_other": 11044,
+        "store_ack_wait": -26768
+      }
+    },
+    {
+      "family": "embench",
+      "name": "matmult-int",
+      "group": null,
+      "cycles": 3769021,
+      "c_cycles": 3769946,
+      "baseline_cycles": 4193163,
+      "saved": 925,
+      "cycle_partition_d_minus_c": {
+        "head_wait_int_load": 18400,
+        "store_ack_wait": -19325
+      }
+    },
+    {
+      "family": "embench",
+      "name": "minver",
+      "group": null,
+      "cycles": 828785,
+      "c_cycles": 829898,
+      "baseline_cycles": 878777,
+      "saved": 1113,
+      "cycle_partition_d_minus_c": {
+        "head_wait_branch": 1110,
+        "head_wait_fdiv": 2220,
+        "head_wait_fma": -1110,
+        "head_wait_fp_load": 2775,
+        "head_wait_fp_store": -555,
+        "head_wait_integer_other": 555,
+        "store_ack_wait": -6108
+      }
+    },
+    {
+      "family": "embench",
+      "name": "nbody",
+      "group": null,
+      "cycles": 5724045,
+      "c_cycles": 5740792,
+      "baseline_cycles": 5893151,
+      "saved": 16747,
+      "cycle_partition_d_minus_c": {
+        "head_wait_integer_other": 701,
+        "recovery": 300,
+        "rob_empty": 900,
+        "store_ack_wait": -18648
+      }
+    },
+    {
+      "family": "embench",
+      "name": "nettle-aes",
+      "group": null,
+      "cycles": 4755460,
+      "c_cycles": 4758428,
+      "baseline_cycles": 5203513,
+      "saved": 2968,
+      "cycle_partition_d_minus_c": {
+        "head_wait_int_load": 1794,
+        "head_wait_integer_other": 1714,
+        "store_ack_wait": -6476
+      }
+    },
+    {
+      "family": "embench",
+      "name": "nettle-sha256",
+      "group": null,
+      "cycles": 4129874,
+      "c_cycles": 4128929,
+      "baseline_cycles": 4307562,
+      "saved": -945,
+      "cycle_partition_d_minus_c": {
+        "head_wait_branch": 950,
+        "head_wait_int_load": 952,
+        "head_wait_integer_other": 951,
+        "recovery": 475,
+        "rob_empty": 1425,
+        "store_ack_wait": -3808
+      }
+    },
+    {
+      "family": "embench",
+      "name": "nsichneu",
+      "group": null,
+      "cycles": 6913369,
+      "c_cycles": 6913371,
+      "baseline_cycles": 7298679,
+      "saved": 2,
+      "cycle_partition_d_minus_c": {
+        "head_wait_branch": 1230,
+        "store_ack_wait": -1232
+      }
+    },
+    {
+      "family": "embench",
+      "name": "picojpeg",
+      "group": null,
+      "cycles": 4801498,
+      "c_cycles": 4754529,
+      "baseline_cycles": 5300988,
+      "saved": -46969,
+      "cycle_partition_d_minus_c": {
+        "head_wait_branch": 1032,
+        "head_wait_int_load": 61500,
+        "head_wait_int_store": 59148,
+        "head_wait_integer_other": 119542,
+        "head_wait_jump": 12,
+        "recovery": -25,
+        "rob_empty": -75,
+        "store_ack_wait": -194165
+      }
+    },
+    {
+      "family": "embench",
+      "name": "qrduino",
+      "group": null,
+      "cycles": 4350296,
+      "c_cycles": 4351105,
+      "baseline_cycles": 4524180,
+      "saved": 809,
+      "cycle_partition_d_minus_c": {
+        "head_wait_branch": 17515,
+        "head_wait_int_load": 79670,
+        "head_wait_int_store": 255,
+        "head_wait_integer_other": 5890,
+        "recovery": -5,
+        "rob_empty": -15,
+        "store_ack_wait": -104119
+      }
+    },
+    {
+      "family": "embench",
+      "name": "sglib-combined",
+      "group": null,
+      "cycles": 4146918,
+      "c_cycles": 4157187,
+      "baseline_cycles": 4526268,
+      "saved": 10269,
+      "cycle_partition_d_minus_c": {
+        "head_wait_branch": 6873,
+        "head_wait_int_load": 31233,
+        "head_wait_int_store": 58,
+        "head_wait_integer_other": 6061,
+        "head_wait_jump": 29,
+        "store_ack_wait": -54523
+      }
+    },
+    {
+      "family": "embench",
+      "name": "slre",
+      "group": null,
+      "cycles": 4327838,
+      "c_cycles": 4336087,
+      "baseline_cycles": 4902163,
+      "saved": 8249,
+      "cycle_partition_d_minus_c": {
+        "head_wait_branch": 1210,
+        "head_wait_int_load": 660,
+        "head_wait_int_store": 439,
+        "head_wait_integer_other": 3631,
+        "recovery": 110,
+        "rob_empty": 330,
+        "store_ack_wait": -14629
+      }
+    },
+    {
+      "family": "embench",
+      "name": "st",
+      "group": null,
+      "cycles": 6970486,
+      "c_cycles": 6990627,
+      "baseline_cycles": 7165107,
+      "saved": 20141,
+      "cycle_partition_d_minus_c": {
+        "head_wait_int_load": 39,
+        "head_wait_int_store": 26,
+        "head_wait_integer_other": 2626,
+        "recovery": 13,
+        "rob_empty": 39,
+        "store_ack_wait": -22884
+      }
+    },
+    {
+      "family": "embench",
+      "name": "statemate",
+      "group": null,
+      "cycles": 2608403,
+      "c_cycles": 2610364,
+      "baseline_cycles": 3368567,
+      "saved": 1961,
+      "cycle_partition_d_minus_c": {
+        "head_wait_branch": 1964,
+        "head_wait_int_load": 1964,
+        "head_wait_int_store": 1964,
+        "head_wait_integer_other": 2,
+        "recovery": 1,
+        "rob_empty": 3,
+        "store_ack_wait": -7859
+      }
+    },
+    {
+      "family": "embench",
+      "name": "ud",
+      "group": null,
+      "cycles": 2542306,
+      "c_cycles": 2568916,
+      "baseline_cycles": 2775897,
+      "saved": 26610,
+      "cycle_partition_d_minus_c": {
+        "head_wait_int_load": 35476,
+        "head_wait_int_store": -1477,
+        "head_wait_integer_other": 7389,
+        "store_ack_wait": -67998
+      }
+    },
+    {
+      "family": "embench",
+      "name": "wikisort",
+      "group": null,
+      "cycles": 2050575,
+      "c_cycles": 2053957,
+      "baseline_cycles": 2173042,
+      "saved": 3382,
+      "cycle_partition_d_minus_c": {
+        "head_wait_branch": 195,
+        "head_wait_int_load": 5913,
+        "head_wait_int_store": 1084,
+        "head_wait_integer_other": 1455,
+        "recovery": 455,
+        "rob_empty": 1365,
+        "store_ack_wait": -13849
+      }
+    }
+  ]
+}

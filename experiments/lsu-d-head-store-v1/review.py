@@ -15,7 +15,7 @@ from experiment_contract import load_experiment
 from experiment_provenance import measurement_command, retired_work, review_provenance
 from measure_post_lsu_baseline import check_result
 
-EXP = Path(__file__).resolve().parent
+EXP = ROOT / "experiments" / "lsu-d-head-store-v1"
 BASE = ROOT / "build/experiments" / EXP.name
 C_REVIEW = ROOT / "docs/evidence/lsu-c-head-v1/review.json"
 C_SHA = "d1183828aa45f587d0e301478524ad4be38fb711cfd594108e9afb4cabc3d9a1"
