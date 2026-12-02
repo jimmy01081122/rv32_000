@@ -44,3 +44,14 @@ cmp "$b/review-physical.json" docs/evidence/lsu-d-head-store-v1/physical/review.
 ```
 
 To replay the physical review from the repository archives, extract `physical/{mapping-v1,grt,eco,guard,timing-global-route,clock-boundary}.tar.gz` from the evidence directory at the repository root. Then run the two Python review and comparison commands above. This review requires Python and the archived reports and databases.
+
+## System execution time at the qualified clock
+
+The fixed 10,000 ps instruction and data service time applies at both core periods. Keep the 10 ns D run for the cycle comparison with C. Use the 9,900 ps run for D's elapsed-time comparison with the original 10 ns baseline. The reviewer checks the clock boundary against the physical review and computes each speedup from both measured cycle counts and both periods.
+
+```sh
+python3 scripts/measure_cpu_experiment.py --experiment "$e/manifest.json" --build-summary "$b/build-v1/summary.json" --out "$b/measurement-9900ps-v1" --period-ps 9900 --jobs 2
+python3 "$e/review.py" --period-ps 9900 --output "$b/review-9900ps.json"
+```
+
+To replay this score using existing measurements, restore C and D's functional archives as described in the evidence README, including `measurement-9900ps.tar.gz`, then run only the second command and compare the JSON with `docs/evidence/lsu-d-head-store-v1/review-9900ps.json`.

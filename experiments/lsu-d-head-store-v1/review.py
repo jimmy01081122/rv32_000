@@ -30,23 +30,23 @@ def read(path):
     return json.loads(path.read_text())
 
 
-def score(rows, ref):
+def score(rows, ref, period_ps):
     def ratio(subset):
-        return statistics.geometric_mean(r[ref] / r["cycles"] for r in subset)
+        return statistics.geometric_mean((r[ref] / r["cycles"]) * (10000 / period_ps) for r in subset)
     dsp, ml = (ratio(r for r in rows if r["group"] == g) for g in ("dsp", "matrix_ml"))
     return dict(embench=ratio(r for r in rows if r["family"] == "embench"),
                 fp32=math.sqrt(dsp * ml), dsp=dsp, matrix_ml=ml)
 
 
-def review():
+def review(period_ps=10000):
     manifest = EXP / "manifest.json"
     exp, baseline = load_experiment(manifest)
-    measurement = BASE / "measurement-10000ps-v1"
+    measurement = BASE / f"measurement-{period_ps}ps-v1"
     build, qualification = (BASE / part / "summary.json" for part in ("build-v1", "qualification-v1"))
     report = read(measurement / "summary.json")
     require(report["passed"] and report["start"] == report["end"] == read(build)["start"] ==
             read(qualification)["start"] and not report["start"]["status"], "mixed source state")
-    require(report["core_period_ps"] == report["memory_ps"] == 10000, "clock or memory mismatch")
+    require(report["core_period_ps"] == period_ps and report["memory_ps"] == 10000, "clock or memory mismatch")
     provenance, executable = review_provenance(manifest, exp, report, build, qualification)
     for name, expected in {str(manifest.relative_to(ROOT)):sha(manifest), **exp["candidate_rtl_files_sha256"],
                            **exp["physical_inputs_sha256"], **exp["simulation_inputs_sha256"]}.items():
@@ -69,16 +69,19 @@ def review():
             == report["baseline_summary_sha256"], "reference evidence changed")
     prior = [read(path / "summary.json")["records"] for path in (parent, original)]
     rows, values = [], 0
+    memory_audits = []
     for workload, current, c, orig in zip(baseline["workloads"], report["records"], *prior, strict=True):
         family, name = workload["family"], workload["name"]
         require(all((r["family"], r["name"]) == (family, name) and r["passed"] for r in (current, c, orig)), name)
         case = measurement / family / name
         elf, profile, audit, log = [case / f for f in ("input.elf", "profile.json", "memory.json", "dut.log")]
-        measurement_command(current, executable, case, 10000)
+        measurement_command(current, executable, case, period_ps)
         require(sha(elf) == workload["elf_sha256"] and sha(profile) == current["profile_sha256"]
                 and sha(log) == current["execution"]["log_sha256"] and sha(audit) == current["memory_audit_sha256"], name)
         counters = read(profile)
-        checked = check_result(workload, log.read_text(), read(audit), 10000, 10000, elf, counters,
+        memory = read(audit)
+        memory_audits.append(memory)
+        checked = check_result(workload, log.read_text(), memory, period_ps, 10000, elf, counters,
                                require_reference_cycles=False)
         require(not checked["problems"] and checked["cycles"] == current["cycles"], name)
         if checked["numeric"]:
@@ -96,18 +99,37 @@ def review():
                          c_cycles=c["cycles"], baseline_cycles=orig["cycles"], saved=c["cycles"]-current["cycles"],
                          cycle_partition_d_minus_c={k:v for k,v in delta.items() if v}))
     require(len(rows) == 27 and values == 3629, "incomplete workload or numerical checks")
-    return dict(passed=True, source_commit=report["start"]["commit"], core_period_ps=10000, memory_ps=10000,
+    result = dict(passed=True, source_commit=report["start"]["commit"], core_period_ps=period_ps, memory_ps=10000,
                 measurement_sha256=sha(measurement / "summary.json"), c_review_sha256=C_SHA, provenance=provenance,
-                pin_cases_per_model=69, pin_negative_controls=2, numeric_values=values, per_pc_matches_c_and_baseline=True, relative_to_c=score(rows, "c_cycles"),
-                relative_to_original=score(rows, "baseline_cycles"), records=rows)
+                pin_cases_per_model=69, pin_negative_controls=2, numeric_values=values, per_pc_matches_c_and_baseline=True, relative_to_c=score(rows, "c_cycles", period_ps),
+                relative_to_original=score(rows, "baseline_cycles", period_ps), records=rows)
+
+    if period_ps != 10000:
+        physical_file = Path(__file__).resolve().parents[2] / "docs/evidence" / EXP.name / "physical/review.json"
+        physical = read(physical_file)
+        require(physical["source_commit"] == result["source_commit"], "physical source mismatch")
+        trials = {corner: {r["period_ps"]: r["meets_timing"] for r in entry["trials"]}
+                  for corner, entry in physical["corners"].items()}
+        require(set(trials) == {"SS", "TT", "FF"} and all(t[period_ps] for t in trials.values())
+                and not all(t[period_ps - 100] for t in trials.values()), "clock lacks a measured grid boundary")
+        elapsed = {}
+        for port in ("imem", "dmem"):
+            elapsed[port] = {
+                "min_response_ps": min(m[port + "_min_response_ps"] for m in memory_audits),
+                "max_response_ps": max(m[port + "_max_response_ps"] for m in memory_audits),
+            }
+        result.update(reference_period_ps=10000, physical_review_sha256=sha(physical_file),
+                      standard_cell_area_ratio=physical["area_ratio"], observed_memory=elapsed)
+    return result
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path)
-    output = parser.parse_args().output
-    result = review()
-    with output.open("x") as stream:
+    parser.add_argument("--period-ps", type=int, choices=(9900, 10000), default=10000)
+    args = parser.parse_args()
+    result = review(args.period_ps)
+    with args.output.open("x") as stream:
         json.dump(result, stream, indent=2)
         stream.write("\n")
     print(result["relative_to_c"], result["relative_to_original"])

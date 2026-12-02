@@ -11,6 +11,19 @@ D 把符合條件的 store 提早一拍送往資料記憶體。27 項同頻比�
 
 相對 C，21 項週期減少、1 項持平、5 項增加。GEMM 由 123,372 拍降到 115,490 拍，PID 由 7,237 拍升到 7,742 拍，picojpeg 增加 46,969 拍。CRC32 等待 store 確認減少 174,253 拍，等待整數指令增加 174,079 拍，等待整數 load 增加 169 拍，整體只省 5 拍。這些差額都來自同一組互斥週期分類。
 
+## 最短通過週期的實際執行時間
+
+D 在 9.9 ns（101.01 MHz）通過三角 global-route 時序後，用相同的 27 個 ELF 重跑。下表以原始 CPU 在 10 ns 的耗時為分子，D 在指定週期的耗時為分母。每項耗時由實測 ROI 拍數乘上該次的 CPU 週期得到。FP32 採 DSP 與矩陣／ML 各半權重。[9.9 ns 逐項審查](review-9900ps.json) · [原始量測與記憶體稽核](measurement-9900ps.tar.gz)
+
+| 相對原始基線的執行時間加速比 | D 於 10 ns | D 於 9.9 ns | 規劃目標 |
+| --- | ---: | ---: | ---: |
+| Embench 19 項 | 1.080791× | 0.737960× | ≥1.20× |
+| FP32 八項 | 1.111253× | 0.704541× | ≥1.20× |
+
+指令與資料記憶體的服務時間均固定為 10 ns。CPU 在第一個到期或之後的時脈邊緣取樣。在 10 ns 時剛好等一拍，在 9.9 ns 時要等兩拍。27 份 9.9 ns 稽核的最短及最長回應時間，指令埠與資料埠皆為 19.8 ns。全部工作負載的逐 PC 退休指令與次數和 C 及原始基線一致，FP32 通過 3,629 個數值檢查。
+
+本輪面積達標，兩個家族在兩種實測工作點都未達 1.20×。建議保留 D 作實驗，以 C 為同頻架構對照。下一步先補 C 的同流程 global-route，再比對 C、D 的共用位址與請求選擇路徑，釐清新增 store 捷徑的時序代價。
+
 ## 正確性與重播
 
 量測來源為 `cc1772a339b67451e3640effab9ba1ed5582eefe`，CPU RTL 與 `66c09cc` 相同。C、D 各通過 69 個 LSU 接腳控制，兩版都拒絕對方的發送時序。已核對 18 個定向程式、18 個 Spike 差分、48 個 LSU 案例、58 個固定時間案例、3,400 筆有限值 FMA，以及全套工作負載的 3,629 個 FP32 數值。27 項逐 PC 退休工作量與 C 及原始基線相符。sv2v 與展平後的 Yosys 檢查確認 0 個組合迴路。
@@ -21,6 +34,7 @@ D 把符合條件的 store 提早一拍送往資料記憶體。27 項同頻比�
 python3 experiments/lsu-load-arb-v1/verify_archive.py docs/evidence/lsu-c-head-v1
 tar -xzf docs/evidence/lsu-c-head-v1/functional.tar.gz
 dir=docs/evidence/lsu-d-head-store-v1
+(cd "$dir" && sha256sum --quiet -c SHA256SUMS)
 for arc in "$dir"/*.tar.gz "$dir"/embench/*.tar.gz "$dir"/fp32/*.tar.gz; do tar -xzf "$arc"; done
 python3 experiments/lsu-d-head-store-v1/review.py --output build/d-reviewed.json
 cmp build/d-reviewed.json "$dir/review.json"
