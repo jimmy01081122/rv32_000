@@ -1,12 +1,14 @@
 """Bind D's raw 27-case measurement to C, the original baseline and qualification."""
 import argparse
+import hashlib
+import subprocess
 import json
 import math
 import statistics
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path.cwd().resolve()
 sys.path.insert(0, str(ROOT / "scripts"))
 from baseline_contract import sha
 from experiment_contract import load_experiment
@@ -46,6 +48,20 @@ def review():
             read(qualification)["start"] and not report["start"]["status"], "mixed source state")
     require(report["core_period_ps"] == report["memory_ps"] == 10000, "clock or memory mismatch")
     provenance, executable = review_provenance(manifest, exp, report, build, qualification)
+    for name, expected in {str(manifest.relative_to(ROOT)):sha(manifest), **exp["candidate_rtl_files_sha256"],
+                           **exp["physical_inputs_sha256"], **exp["simulation_inputs_sha256"]}.items():
+        source = subprocess.check_output(["git","show",report["start"]["commit"]+":"+name],cwd=ROOT)
+        require(hashlib.sha256(source).hexdigest()==expected, "source commit differs " + name)
+    pins = read(BASE / "pins/summary.json")
+    require(pins["passed"] and pins["parent"]==exp["parent_commit"] and len(pins["records"])==8
+            and all(sha(ROOT/name)==expected for name,expected in pins["inputs"].items()), "pin suite identity")
+    for r in pins["records"]:
+        log=BASE / "pins" / (r["name"]+".log")
+        require(r["passed"] and sha(log)==r["execution"]["log_sha256"], "pin log changed")
+        if r["name"].endswith("-timing"):
+            require(log.read_text().strip()=="PASS 69 cases", "pin coverage")
+        if "-reject-" in r["name"]:
+            require(r["execution"]["returncode"]==1 and "FAIL capture timing" in log.read_text(), "pin negative control")
     parent = ROOT / "build/experiments/lsu-c-head-v1/measurement-10000ps-v1"
     original = ROOT / baseline["measurement"]["formal_evidence"]
     require(sha(C_REVIEW) == C_SHA and sha(parent / "summary.json") == read(C_REVIEW)["measurement_sha256"]
@@ -67,18 +83,22 @@ def review():
         require(not checked["problems"] and checked["cycles"] == current["cycles"], name)
         if checked["numeric"]:
             values += checked["numeric"]["checked_values"]
-        for directory, record in ((parent, c), (original, orig)):
+        for directory, record in ((original, orig), (parent, c)):
             earlier = directory / family / name / "profile.json"
             require(sha(earlier) == record["profile_sha256"], name)
             ref = read(earlier)
             require(retired_work(ref) == retired_work(counters) and ref["retired_classes"] == counters["retired_classes"]
                     and ref["cycles"] == record["cycles"], name)
+        old, new = ref["cycle_partition"], counters["cycle_partition"]
+        delta = {k: new.get(k,0)-old.get(k,0) for k in sorted(old.keys()|new.keys())}
+        require(sum(delta.values())==current["cycles"]-c["cycles"], "unreconciled cycle counts " + name)
         rows.append(dict(family=family, name=name, group=workload.get("group"), cycles=current["cycles"],
-                         c_cycles=c["cycles"], baseline_cycles=orig["cycles"], saved=c["cycles"]-current["cycles"]))
+                         c_cycles=c["cycles"], baseline_cycles=orig["cycles"], saved=c["cycles"]-current["cycles"],
+                         cycle_partition_d_minus_c={k:v for k,v in delta.items() if v}))
     require(len(rows) == 27 and values == 3629, "incomplete workload or numerical checks")
     return dict(passed=True, source_commit=report["start"]["commit"], core_period_ps=10000, memory_ps=10000,
                 measurement_sha256=sha(measurement / "summary.json"), c_review_sha256=C_SHA, provenance=provenance,
-                numeric_values=values, per_pc_matches_c_and_baseline=True, relative_to_c=score(rows, "c_cycles"),
+                pin_cases_per_model=69, pin_negative_controls=2, numeric_values=values, per_pc_matches_c_and_baseline=True, relative_to_c=score(rows, "c_cycles"),
                 relative_to_original=score(rows, "baseline_cycles"), records=rows)
 
 
