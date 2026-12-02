@@ -1,0 +1,301 @@
+{
+  "source_commit": "cc1772a339b67451e3640effab9ba1ed5582eefe",
+  "guard_odb_sha256": "6d7658e2331f87b198f77fd24a511b85fe24058e2b970923a7e73041340c792b",
+  "openroad_sha256": "98ee4c877596e8c2a6f1f76113bb401e8ea1eb666d1db92bdce09a8e33ae5569",
+  "guard_connectivity": {
+    "passed": true,
+    "original_cells": 173834,
+    "final_cells": 173835,
+    "original_pins_checked": 963955,
+    "boundary_ports_checked": 523,
+    "redirected_input_loads": 1,
+    "added_buffer": "rv32_ready_hold_guard22097",
+    "master": "BUFx2_ASAP7_75t_R",
+    "all_other_cells_masters_pins_ports_unchanged": true
+  },
+  "standard_cell_area_um2": 21528.84258001327,
+  "original_standard_cell_area_um2": 22081.118400004027,
+  "area_ratio": 0.9749887750255144,
+  "meets_area_target": true,
+  "corners": {
+    "SS": {
+      "trials": [
+        {
+          "period_ps": 9800,
+          "setup_slack_ps": -56.226135083784975,
+          "hold_slack_ps": 71.3186179631484,
+          "setup_path": {
+            "start": "int_ex0_req_q[190]$_SDFFE_PP0P_",
+            "end": "dmem_req_addr[7]",
+            "group": "reg2out",
+            "slack_ps": -56.23
+          },
+          "hold_path": {
+            "start": "u_rob.event_counter[4]$_SDFF_PP0_",
+            "end": "u_rob.commit_trace[282]$_SDFF_PP0_",
+            "group": "reg2reg",
+            "slack_ps": 71.32
+          },
+          "electrical_and_constraints_clean": true,
+          "meets_timing": false
+        },
+        {
+          "period_ps": 9900,
+          "setup_slack_ps": 43.77387358983244,
+          "hold_slack_ps": 71.3186179631484,
+          "setup_path": {
+            "start": "int_ex0_req_q[190]$_SDFFE_PP0P_",
+            "end": "dmem_req_addr[7]",
+            "group": "reg2out",
+            "slack_ps": 43.77
+          },
+          "hold_path": {
+            "start": "u_rob.event_counter[4]$_SDFF_PP0_",
+            "end": "u_rob.commit_trace[282]$_SDFF_PP0_",
+            "group": "reg2reg",
+            "slack_ps": 71.32
+          },
+          "electrical_and_constraints_clean": true,
+          "meets_timing": true
+        },
+        {
+          "period_ps": 10000,
+          "setup_slack_ps": 143.77388226344985,
+          "hold_slack_ps": 71.3186179631484,
+          "setup_path": {
+            "start": "int_ex0_req_q[190]$_SDFFE_PP0P_",
+            "end": "dmem_req_addr[7]",
+            "group": "reg2out",
+            "slack_ps": 143.77
+          },
+          "hold_path": {
+            "start": "u_rob.event_counter[4]$_SDFF_PP0_",
+            "end": "u_rob.commit_trace[282]$_SDFF_PP0_",
+            "group": "reg2reg",
+            "slack_ps": 71.32
+          },
+          "electrical_and_constraints_clean": true,
+          "meets_timing": true
+        }
+      ],
+      "request_ports_at_10000_ps": {
+        "addr": {
+          "start": "int_ex0_req_q[190]$_SDFFE_PP0P_",
+          "end": "dmem_req_addr[7]",
+          "group": "reg2out",
+          "slack_ps": 143.77
+        },
+        "wdata": {
+          "start": "int_ex0_req_q[190]$_SDFFE_PP0P_",
+          "end": "dmem_req_wdata[27]",
+          "group": "reg2out",
+          "slack_ps": 182.87
+        },
+        "byte_en": {
+          "start": "int_ex0_req_q[190]$_SDFFE_PP0P_",
+          "end": "dmem_req_byte_en[1]",
+          "group": "reg2out",
+          "slack_ps": 275.68
+        },
+        "valid": {
+          "start": "int_ex0_req_q[190]$_SDFFE_PP0P_",
+          "end": "dmem_req_valid",
+          "group": "reg2out",
+          "slack_ps": 320.42
+        },
+        "wen": {
+          "start": "int_ex0_req_q[190]$_SDFFE_PP0P_",
+          "end": "dmem_req_wen",
+          "group": "reg2out",
+          "slack_ps": 370.9
+        }
+      }
+    },
+    "TT": {
+      "trials": [
+        {
+          "period_ps": 9800,
+          "setup_slack_ps": 2849.6538576130292,
+          "hold_slack_ps": 40.017406215427506,
+          "setup_path": {
+            "start": "int_ex0_req_q[190]$_SDFFE_PP0P_",
+            "end": "dmem_req_addr[7]",
+            "group": "reg2out",
+            "slack_ps": 2849.65
+          },
+          "hold_path": {
+            "start": "u_rob.event_counter[4]$_SDFF_PP0_",
+            "end": "u_rob.commit_trace[282]$_SDFF_PP0_",
+            "group": "reg2reg",
+            "slack_ps": 40.02
+          },
+          "electrical_and_constraints_clean": true,
+          "meets_timing": true
+        },
+        {
+          "period_ps": 9900,
+          "setup_slack_ps": 2949.6538662866465,
+          "hold_slack_ps": 40.017406215427506,
+          "setup_path": {
+            "start": "int_ex0_req_q[190]$_SDFFE_PP0P_",
+            "end": "dmem_req_addr[7]",
+            "group": "reg2out",
+            "slack_ps": 2949.65
+          },
+          "hold_path": {
+            "start": "u_rob.event_counter[4]$_SDFF_PP0_",
+            "end": "u_rob.commit_trace[282]$_SDFF_PP0_",
+            "group": "reg2reg",
+            "slack_ps": 40.02
+          },
+          "electrical_and_constraints_clean": true,
+          "meets_timing": true
+        },
+        {
+          "period_ps": 10000,
+          "setup_slack_ps": 3049.653874960264,
+          "hold_slack_ps": 40.017406215427506,
+          "setup_path": {
+            "start": "int_ex0_req_q[190]$_SDFFE_PP0P_",
+            "end": "dmem_req_addr[7]",
+            "group": "reg2out",
+            "slack_ps": 3049.65
+          },
+          "hold_path": {
+            "start": "u_rob.event_counter[4]$_SDFF_PP0_",
+            "end": "u_rob.commit_trace[282]$_SDFF_PP0_",
+            "group": "reg2reg",
+            "slack_ps": 40.02
+          },
+          "electrical_and_constraints_clean": true,
+          "meets_timing": true
+        }
+      ],
+      "request_ports_at_10000_ps": {
+        "addr": {
+          "start": "int_ex0_req_q[190]$_SDFFE_PP0P_",
+          "end": "dmem_req_addr[7]",
+          "group": "reg2out",
+          "slack_ps": 3049.65
+        },
+        "wdata": {
+          "start": "int_ex0_req_q[190]$_SDFFE_PP0P_",
+          "end": "dmem_req_wdata[22]",
+          "group": "reg2out",
+          "slack_ps": 3057.86
+        },
+        "byte_en": {
+          "start": "int_ex0_req_q[190]$_SDFFE_PP0P_",
+          "end": "dmem_req_byte_en[1]",
+          "group": "reg2out",
+          "slack_ps": 3138.41
+        },
+        "valid": {
+          "start": "int_ex0_req_q[190]$_SDFFE_PP0P_",
+          "end": "dmem_req_valid",
+          "group": "reg2out",
+          "slack_ps": 3166.53
+        },
+        "wen": {
+          "start": "int_ex0_req_q[190]$_SDFFE_PP0P_",
+          "end": "dmem_req_wen",
+          "group": "reg2out",
+          "slack_ps": 3195.43
+        }
+      }
+    },
+    "FF": {
+      "trials": [
+        {
+          "period_ps": 9800,
+          "setup_slack_ps": 4460.566156498946,
+          "hold_slack_ps": 9.221040634596545,
+          "setup_path": {
+            "start": "int_ex0_req_q[190]$_SDFFE_PP0P_",
+            "end": "dmem_req_wdata[22]",
+            "group": "reg2out",
+            "slack_ps": 4460.57
+          },
+          "hold_path": {
+            "start": "rst",
+            "end": "u_rename.int_rrat[1][3]$_SDFF_PP0_",
+            "group": "in2reg",
+            "slack_ps": 9.22
+          },
+          "electrical_and_constraints_clean": true,
+          "meets_timing": true
+        },
+        {
+          "period_ps": 9900,
+          "setup_slack_ps": 4560.566165172564,
+          "hold_slack_ps": 9.221040634596545,
+          "setup_path": {
+            "start": "int_ex0_req_q[190]$_SDFFE_PP0P_",
+            "end": "dmem_req_wdata[22]",
+            "group": "reg2out",
+            "slack_ps": 4560.57
+          },
+          "hold_path": {
+            "start": "rst",
+            "end": "u_rename.int_rrat[1][3]$_SDFF_PP0_",
+            "group": "in2reg",
+            "slack_ps": 9.22
+          },
+          "electrical_and_constraints_clean": true,
+          "meets_timing": true
+        },
+        {
+          "period_ps": 10000,
+          "setup_slack_ps": 4660.566173846181,
+          "hold_slack_ps": 9.221040634596545,
+          "setup_path": {
+            "start": "int_ex0_req_q[190]$_SDFFE_PP0P_",
+            "end": "dmem_req_wdata[22]",
+            "group": "reg2out",
+            "slack_ps": 4660.57
+          },
+          "hold_path": {
+            "start": "rst",
+            "end": "u_rename.int_rrat[1][3]$_SDFF_PP0_",
+            "group": "in2reg",
+            "slack_ps": 9.22
+          },
+          "electrical_and_constraints_clean": true,
+          "meets_timing": true
+        }
+      ],
+      "request_ports_at_10000_ps": {
+        "addr": {
+          "start": "int_ex0_req_q[190]$_SDFFE_PP0P_",
+          "end": "dmem_req_addr[7]",
+          "group": "reg2out",
+          "slack_ps": 4669.93
+        },
+        "wdata": {
+          "start": "int_ex0_req_q[190]$_SDFFE_PP0P_",
+          "end": "dmem_req_wdata[22]",
+          "group": "reg2out",
+          "slack_ps": 4660.57
+        },
+        "byte_en": {
+          "start": "int_ex0_req_q[190]$_SDFFE_PP0P_",
+          "end": "dmem_req_byte_en[1]",
+          "group": "reg2out",
+          "slack_ps": 4736.29
+        },
+        "valid": {
+          "start": "int_ex0_req_q[190]$_SDFFE_PP0P_",
+          "end": "dmem_req_valid",
+          "group": "reg2out",
+          "slack_ps": 4755.58
+        },
+        "wen": {
+          "start": "int_ex0_req_q[190]$_SDFFE_PP0P_",
+          "end": "dmem_req_wen",
+          "group": "reg2out",
+          "slack_ps": 4772.69
+        }
+      }
+    }
+  }
+}

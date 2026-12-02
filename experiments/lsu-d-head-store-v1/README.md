@@ -34,3 +34,13 @@ python3 "$e/timing.py" global-route --stage "$b/guard"
 ```
 
 Each timing corner runs in a separate OpenROAD process. The route uses the verified shared FPU, the established 40 ps hold-repair margin and the ready-input guard with a connectivity audit. The timing report records every request-port group alongside the full-core setup and hold reports.
+
+Use the same OpenROAD environment and saved guard database to check the adjacent clock periods. The two trials run in a fresh process per corner with the baseline I/O and clock constraints.
+
+```sh
+bash "$e/check_clock_boundary.sh"
+python3 "$e/review_physical.py" --base "$b" --output "$b/review-physical.json"
+cmp "$b/review-physical.json" docs/evidence/lsu-d-head-store-v1/physical/review.json
+```
+
+To replay the physical review from the repository archives, extract `physical/{mapping-v1,grt,eco,guard,timing-global-route,clock-boundary}.tar.gz` from the evidence directory at the repository root. Then run the two Python review and comparison commands above. This review requires Python and the archived reports and databases.

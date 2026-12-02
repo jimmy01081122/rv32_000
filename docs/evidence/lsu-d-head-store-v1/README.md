@@ -25,3 +25,29 @@ for arc in "$dir"/*.tar.gz "$dir"/embench/*.tar.gz "$dir"/fp32/*.tar.gz; do tar 
 python3 experiments/lsu-d-head-store-v1/review.py --output build/d-reviewed.json
 cmp build/d-reviewed.json "$dir/review.json"
 ```
+
+## 實體時序與面積
+
+同一份 ASAP7 RVT 全核心 global-route 資料庫在 TT 完成佈局、hold 修正與重新繞線，再用 SS、TT、FF 各自還原繞線並估算寄生。標準元件共 173,835 個，面積 **21,528.84 µm²**。原始基線為 22,081.12 µm²，D 為其 **0.974989×**，符合 ≤1.10× 的面積目標。外部 RAM 排除在面積之外。下列數字屬 global-route 研究結果。[實體審查](physical/review.json) · [最終繞線資料庫與接線檢查](physical/guard.tar.gz)
+
+| 製程角 | 10 ns setup 餘裕 | 10 ns hold 餘裕 | 9.9 ns setup 餘裕 | 9.8 ns setup 餘裕 |
+| --- | ---: | ---: | ---: | ---: |
+| SS | +143.77 ps | +71.32 ps | +43.77 ps | −56.23 ps |
+| TT | +3,049.65 ps | +40.02 ps | +2,949.65 ps | +2,849.65 ps |
+| FF | +4,660.57 ps | +9.22 ps | +4,560.57 ps | +4,460.57 ps |
+
+在 100 ps 格點上，三角都通過的最短實測週期為 **9.9 ns（101.01 MHz）**。三個週期的 hold 餘裕相同，約束完整性與電氣違規報告均為空。FF 的最短 hold 路徑從同步重置輸入 `rst` 到 `u_rename.int_rrat[1][3]`。最終 global route 的壅塞報告列出 0 overflow，天線檢查回報 0 個 net 與 pin 違規。[10 ns 完整時序報告](physical/timing-global-route.tar.gz) · [9.8 與 9.9 ns 原始報告](physical/clock-boundary.tar.gz)
+
+SS 最長 setup 路徑從整數 EX0 的執行請求暫存器 `int_ex0_req_q[190]` 到記憶體請求位址 `dmem_req_addr[7]`。第 190 位對應 `uop.imm[0]`，是位址加法的立即數最低位元。SS 各請求輸出中，位址、寫入資料、byte enable、valid 和寫入控制的最差路徑均由此位元起跑。[整數位址計算](../../../rtl/execute/int/rv32_ooo_int_execute.sv) · [LSU 輸出仲裁](../../../rtl/lsu/rv32_ooo_lsu.sv)
+
+| SS 請求輸出 | 10 ns 最小 setup 餘裕 |
+| --- | ---: |
+| `dmem_req_addr[7]` | +143.77 ps |
+| `dmem_req_wdata[27]` | +182.87 ps |
+| `dmem_req_byte_en[1]` | +275.68 ps |
+| `dmem_req_valid` | +320.42 ps |
+| `dmem_req_wen` | +370.90 ps |
+
+五條路徑在 SS 角從發射暫存器輸出（635.51 ps）共用邏輯到 `place12816/Y`（8,222.79 ps），此後到最慢的位址輸出只剩 483.44 ps。若下一輪主攻時脈，優先追查這段共用的 AGU／LSU 請求選擇邏輯。接腳報告中的 `unknown field nets` 是這版 OpenSTA 對額外顯示欄位的提示，逐級 cell pin、fanout、到達時間與 slack 仍可直接核對。[逐級路徑](physical/timing-global-route.tar.gz)
+
+實體封存已在空白目錄解壓，重跑審查所得 JSON 與提交結果逐位元組一致。同頻功能封存也已獨立重播並得到相同結果。[實體審查程式](../../../experiments/lsu-d-head-store-v1/review_physical.py) · [功能審查程式](../../../experiments/lsu-d-head-store-v1/review.py)

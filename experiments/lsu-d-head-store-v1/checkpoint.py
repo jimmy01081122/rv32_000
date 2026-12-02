@@ -89,6 +89,20 @@ def main():
         results = base / stage / ("sta-" + mode)
         if (results / "summary.json").exists() and json.loads((results / "summary.json").read_bytes()).get("passed"):
             pack(root, out / "physical", "timing-" + mode, [f for f in results.rglob("*") if f.is_file()])
+    boundary = base / "guard/clock-boundary"
+    inputs = boundary / "inputs.sha256"
+    if inputs.is_file() and all((boundary / corner / "electrical_9900.rpt").is_file() and
+            (boundary / corner / "clock_trials.json").read_text().strip().endswith("}")
+            for corner in ("SS", "TT", "FF")):
+        pack(root, out / "physical", "clock-boundary", [p for p in boundary.rglob("*") if p.is_file()])
+    qualified = base / "measurement-9900ps-v1"
+    summary = qualified / "summary.json"
+    if summary.is_file():
+        run = json.loads(summary.read_bytes())
+        if run["passed"]:
+            files = [qualified / row["family"] / row["name"] / name for row in run["records"]
+                     for name in ("input.elf", "dut.log", "profile.json", "memory.json")]
+            pack(root, out, "measurement-9900ps", [summary, *files])
     measurement = base / "measurement-10000ps-v1"
     if not (measurement / "summary.json").is_file():
         return
