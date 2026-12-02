@@ -16,7 +16,10 @@ def main():
  parser.add_argument('--sim',type=Path,default=ROOT/'build/sim/rv32_ooo_sim')
  parser.add_argument('--out',type=Path,default=OUT)
  parser.add_argument('--reference-sim',type=Path,default=ROOT/'build/baselines/ap5b-post-lsu-v1/qualified-reference-sim',help='explicit same-CPU legacy reference for candidate model equivalence')
+ parser.add_argument('--interface-fixtures',type=Path,default=ROOT/'build/qualification/lsu-interface',
+                     help='directory containing the six previously built fault ELFs')
  args=parser.parse_args();OUT=args.out.resolve()
+ fault_directory=args.interface_fixtures.resolve()
  if not OUT.is_relative_to(ROOT/'build'):parser.error('output must be under repository build/')
  OUT.mkdir(parents=True,exist_ok=True);summary=OUT/'summary.json';summary.unlink(missing_ok=True)
  rows=[];sim=args.sim.resolve();old=args.reference_sim.resolve()
@@ -38,7 +41,8 @@ def main():
  prior=json.loads((ROOT/'docs/evidence/2026-10-18/lsu-interface-fix/verifier/interface.json').read_text())
  for name in ('sw','sb','sh','fsw','lw','flw'):
   source=next(r for r in prior['records'] if r['name']==f'{name}-ready1-delay1')
-  elf=ROOT/f'build/qualification/lsu-interface/{name}.elf';assert sha(elf)==source['elf_sha256']
+  elf=fault_directory/(name+'.elf')
+  if sha(elf)!=source['elf_sha256']:raise ValueError('frozen fault ELF differs: '+name)
   for core_ps in (5500,3000):
    trace=OUT/f'fault-{name}-{core_ps}.trace';trace.unlink(missing_ok=True)
    addr=source['expected_tval'];mode='load' if name in ('lw','flw') else 'store'

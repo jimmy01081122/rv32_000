@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Complete frozen 27-workload candidate measurement with fixed memory ps."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime,timezone
 import json
 from pathlib import Path
@@ -18,7 +19,9 @@ def main():
     p.add_argument('--build-summary',type=Path,required=True)
     p.add_argument('--out',type=Path,required=True)
     p.add_argument('--period-ps',type=int,required=True)
+    p.add_argument('--jobs',type=int,default=1,help='number of independent workload simulations')
     args=p.parse_args();experiment,baseline=load_experiment(args.experiment)
+    if args.jobs<1:p.error('positive workload job count required')
     if args.period_ps<=0:p.error('positive core period required')
     out=args.out.resolve()
     if not out.is_relative_to(ROOT/'build') or out.exists():p.error('choose fresh output under build/')
@@ -43,9 +46,12 @@ def main():
             'core_period_ps':args.period_ps,'memory_ps':10000,'simulator_sha256':sha(sim),
             'physical_qualification_pending':True,'records':[],'passed':False}
     summary=out/'summary.json'
-    def save():summary.write_text(json.dumps(report,indent=2)+'\n')
+    def save():
+        temporary=summary.with_suffix('.tmp')
+        temporary.write_text(json.dumps(report,indent=2)+'\n')
+        temporary.replace(summary)
     save()
-    for row in baseline['workloads']:
+    def measure(row):
         directory=out/row['family']/row['name'];directory.mkdir(parents=True)
         source=ROOT/row['source_elf']
         if sha(source)!=row['elf_sha256']:raise SystemExit('frozen input ELF changed: '+row['name'])
@@ -68,7 +74,13 @@ def main():
                 check['problems'].append('retired instruction work differs from frozen baseline')
             record.update(check,profile_sha256=sha(profile),memory_audit_sha256=sha(audit),
                           passed=not check['problems'])
-        report['records'].append(record);save();print(row['family'],row['name'],record['passed'],record.get('cycles'),flush=True)
+        return record
+    # Each simulator owns its ELF copy, log and profile. Publish in manifest order.
+    with ThreadPoolExecutor(max_workers=args.jobs) as workers:
+        for record in workers.map(measure,baseline['workloads']):
+            report['records'].append(record)
+            save()
+            print(record['family'],record['name'],record['passed'],record.get('cycles'),flush=True)
     report.update(end=state(),finished_utc=datetime.now(timezone.utc).isoformat())
     report['passed']=(len(report['records'])==27 and all(r['passed'] for r in report['records'])
                       and report['start']==report['end'] and sha(sim)==report['simulator_sha256']

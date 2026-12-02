@@ -43,7 +43,8 @@ def main():
              out/'spike/diff_results.json','all_passed'),
             ('interface',['python3','scripts/check_lsu_interface.py','--sim',str(assertions),'--out',str(out/'interface')],
              out/'interface/summary.json','passed'),
-            ('memory',['python3','scripts/check_memory_time.py','--sim',str(assertions),'--reference-sim',str(normal),'--out',str(out/'memory')],
+            ('memory',['python3','scripts/check_memory_time.py','--sim',str(assertions),'--reference-sim',str(normal),
+                       '--interface-fixtures',str(out/'interface'),'--out',str(out/'memory')],
              out/'memory/summary.json','passed'),
             ('fma',['python3','scripts/check_fma_finite.py','--sim',str(normal),'--out',str(out/'fma')],
              out/'fma/summary.json','all_passed')]
