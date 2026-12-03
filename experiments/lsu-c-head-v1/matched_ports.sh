@@ -4,7 +4,7 @@ set -euo pipefail
 stage=$(realpath "$1")
 export RV32_ROOT="$PWD"
 export RV32_ODB="$stage/results/asap7/rv32_post_lsu_v1/base/5_1_grt.odb"
-export RV32_REPORT_DIR="$stage/matched-ports-ss"
+export RV32_REPORT_DIR="$stage/matched-pairs-ss"
 export RV32_CORNER=SS RV32_PERIODS_PS=10000
 driver=$(realpath "$(dirname "$0")/matched_ports.tcl")
 openroad=/OpenROAD-flow-scripts/tools/install/OpenROAD/bin/openroad

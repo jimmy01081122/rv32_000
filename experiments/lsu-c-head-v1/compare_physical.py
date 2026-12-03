@@ -11,8 +11,12 @@ D = HERE.with_name("lsu-d-head-store-v1")
 sys.path.insert(0, str(D))
 from review_physical import CORNERS, PORTS, check_trials, read, recorded_input, require, review, sha, worst_path
 
-ENDS = dict(addr="dmem_req_addr[7]", wdata="dmem_req_wdata[27]", byte_en="dmem_req_byte_en[1]",
-            valid="dmem_req_valid", wen="dmem_req_wen")
+ENDS = {
+    "C": ("int_ex0_req_q[71]$", dict(addr="dmem_req_addr[17]", wdata="dmem_req_wdata[11]",
+                                     byte_en="dmem_req_byte_en[2]", valid="dmem_req_valid", wen="dmem_req_wen")),
+    "D": ("int_ex0_req_q[190]$", dict(addr="dmem_req_addr[7]", wdata="dmem_req_wdata[27]",
+                                      byte_en="dmem_req_byte_en[1]", valid="dmem_req_valid", wen="dmem_req_wen")),
+}
 
 
 def command(job, experiment, letter):
@@ -32,6 +36,8 @@ def check_flow(c, d):
     shared = {}
     for stage in ("mapping-v1", "grt", "eco", "guard"):
         jobs = [read(folder / stage / "job.json") for folder in (c, d)]
+        for folder, job in zip((c, d), jobs):
+            require(job["command"] == read(folder / stage / "run.json")["command"], stage + " receipt differs")
         require(command(jobs[0], HERE.name, "C") == command(jobs[1], D.name, "D"),
                 stage + " construction command differs")
         require(sha(c / stage / "constraint.sdc") == sha(d / stage / "constraint.sdc"), stage + " constraints")
@@ -77,9 +83,9 @@ def common_prefix(paths):
                 last_shared_arrival_ps=common[-1][2], shared_delay_ps=round(common[-1][2] - common[0][2], 2))
 
 
-def matched(folder, physical, candidate):
+def matched(folder, physical, candidate, reference):
     guard = folder / "guard"
-    dest = guard / "matched-ports-ss"
+    dest = guard / "matched-pairs-ss"
     hashes = {Path(p).name: h for h, p in
               (line.split() for line in (dest / "inputs.sha256").read_text().splitlines())}
     drivers = [HERE / "matched_ports.tcl", *(ROOT / "physical/asap7/baseline" / name
@@ -91,16 +97,18 @@ def matched(folder, physical, candidate):
     original = physical["corners"]["SS"]
     nominal = next(t for t in original["trials"] if t["period_ps"] == 10000)
     require(rerun == [nominal], candidate + " SS replay")
+    start, ends = ENDS[reference]
     per_port, paths = {}, []
     for port in PORTS:
-        report = dest / ("dmem_req_" + port + ".rpt")
+        report = dest / reference / ("dmem_req_" + port + ".rpt")
+        require(report.read_text().count("Startpoint:") == 1, candidate + " ambiguous path " + port)
         path = worst_path(report)
-        require(path["start"].startswith("int_ex0_req_q[190]$") and path["end"] == ENDS[port]
+        require(path["start"].startswith(start) and path["end"] == ends[port]
                 and path["group"] == "reg2out", candidate + " matched path " + port)
         whole = original["request_ports_at_10000_ps"][port]
         require(path["slack_ps"] >= whole["slack_ps"] - 0.011, candidate + " group slack " + port)
-        if candidate == "D":
-            require(path == whole, "D published endpoint changed")
+        if candidate == reference:
+            require(path == whole, candidate + " group minimum differs from the fixed path")
         pins = output_pins(report, path["start"])
         arrival = float(re.search(r"^\s*([\d.]+)\s+data arrival time\s*$", report.read_text(), re.M)[1])
         per_port[port] = dict(**path, launch_output_arrival_ps=pins[0][2], port_arrival_ps=arrival,
@@ -136,18 +144,22 @@ def compare(c, d):
             lowering["rtl_files_sha256"] == read(manifest)["candidate_rtl_files_sha256"] and
             sha(c / "lowering/C.v") == lowering["lowered_rtl_sha256"] ==
             recorded_input(read(c / "mapping-v1/run.json"), "lowering/C.v"), "C lowered RTL")
-    cm, c_prefix = matched(c, cp, "C")
-    dm, d_prefix = matched(d, dp, "D")
-    ports = {}
-    for port in PORTS:
-        cport, dport = cm[port], dm[port]
-        ports[port] = dict(C=cport, D=dport, D_minus_C_slack_ps=round(dport["slack_ps"] - cport["slack_ps"], 2),
-                           D_minus_C_data_delay_ps=round(dport["launch_output_to_port_ps"]
-                                                        - cport["launch_output_to_port_ps"], 2))
+    pairs = {}
+    for reference in ("C", "D"):
+        cm, c_prefix = matched(c, cp, "C", reference)
+        dm, d_prefix = matched(d, dp, "D", reference)
+        ports = {}
+        for port in PORTS:
+            cport, dport = cm[port], dm[port]
+            ports[port] = dict(C=cport, D=dport,
+                               D_minus_C_slack_ps=round(dport["slack_ps"] - cport["slack_ps"], 2),
+                               D_minus_C_data_delay_ps=round(dport["launch_output_to_port_ps"]
+                                                            - cport["launch_output_to_port_ps"], 2))
+        pairs[reference] = dict(ports=ports, shared_prefix={"C": c_prefix, "D": d_prefix})
     return dict(C=cp, D=dp, C_closed_period_ps=closed_period(cp), D_closed_period_ps=closed_period(dp),
                 D_minus_C_area_um2=dp["standard_cell_area_um2"] - cp["standard_cell_area_um2"],
                 D_over_C_area=dp["standard_cell_area_um2"] / cp["standard_cell_area_um2"],
-                matched_SS_ports_10000_ps=ports, matched_shared_prefix={"C": c_prefix, "D": d_prefix},
+                matched_SS_10000_ps_by_reference=pairs,
                 shared_flow_inputs_sha256=shared)
 
 

@@ -17,6 +17,8 @@ fixed-time performance measurement.
 | Document | Purpose |
 | --- | --- |
 | [Project plan](PLAN.md) | Agreed scope, decision process and next milestones |
+| [C and D physical comparison](docs/evidence/lsu-c-head-v1/physical/README.md) | Three-corner global-route timing, area and matched LSU request paths |
+| [Head-store experiment D](docs/evidence/lsu-d-head-store-v1/README.md) | All 27 workloads at 100 and 101.01 MHz with fixed memory service time |
 | [C store retirement timing](docs/evidence/lsu-c-store-diagnosis/README.md) | Operand readiness, bus arbitration, write response and retirement across all 27 workloads |
 | [Head-load retirement experiment C](docs/evidence/lsu-c-head-v1/README.md) | Paired ROOM comparison, complete 27 workloads and structural checks |
 | [ROB-space arbitration results](docs/LSU_ROB_ROOM_REVIEW.md) | Full 100 MHz workload results and parent comparisons |
@@ -59,7 +61,7 @@ Integer and FP execution can overlap; sustained retirement IPC is at most one.
 The `LQ_ENTRIES` and PRF-port constants do not fully describe the instantiated
 structures; see the architecture inventory before changing their values.
 
-This branch tests retirement on a registered external head-load response. At a common simulated 100 MHz it reaches **1.079442× Embench / 1.111306× FP32** relative to the frozen baseline. C has pending physical timing and area measurements. [Results and evidence](docs/evidence/lsu-c-head-v1/README.md).
+C retires a registered external head-load response. D also lets an eligible head store issue on its first aligned AGU edge. At 100 MHz their Embench and FP32 speedups relative to the original baseline are **1.079442× and 1.111306× for C** and **1.080791× and 1.111253× for D**. The paired global-route measurements identify how the shortcut affects the EX0-to-memory path. [Measured timing and area](docs/evidence/lsu-c-head-v1/physical/README.md).
 
 The ROOM parent uses a ROB-space guard on bounded load arbitration. Full-core
 and all27 gates pass at clean `3c87e71`: nominal Embench/FP32 ratios are

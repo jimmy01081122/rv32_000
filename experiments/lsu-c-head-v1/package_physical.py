@@ -19,7 +19,8 @@ def main():
     pack_physical(croot, c, out, "C")
     pack(croot, out, "lowering", [c / "lowering" / name for name in ("C.v", "C.lowering.json", "C.lowering.log")])
     for root, folder, candidate in [(croot, c, "C"), (droot, d, "D")]:
-        pack(root, out, "matched-" + candidate, (folder / "guard/matched-ports-ss").glob("*"))
+        files = (folder / "guard/matched-pairs-ss").rglob("*")
+        pack(root, out, "paired-SS-" + candidate, [p for p in files if p.is_file()])
 
 
 if __name__ == "__main__":

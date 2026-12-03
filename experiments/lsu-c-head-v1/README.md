@@ -100,4 +100,4 @@ bash "$flow/check_clock_boundary.sh" "$(realpath "$c/guard")" "${periods[@]}"
 bash "$drivers/lsu-c-head-v1/matched_ports.sh" "$c/guard"
 ```
 
-From D's source root, restore the published D guard database, then run the same `matched_ports.sh` with `build/experiments/lsu-d-head-store-v1/guard`. The paired reviewer reads C and D stage receipts, confirms common construction and timing inputs, and compares each published D critical endpoint with the same register and output bit on C.
+From D's source root, restore the published D guard database, then run the same `matched_ports.sh` with `build/experiments/lsu-d-head-store-v1/guard`. The paired reviewer reads C and D stage receipts, confirms common construction and timing inputs, and measures both sets of limiting EX0 registers and request output bits on each implementation. [Paired results and archive replay](../../docs/evidence/lsu-c-head-v1/physical/README.md).

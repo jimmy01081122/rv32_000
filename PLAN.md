@@ -1,10 +1,10 @@
 # RV32 OoO 專案計畫
 
-版本 2.27，2026-11-24 UTC。已完成 [C 的 store 退休逐拍診斷](docs/evidence/lsu-c-store-diagnosis/README.md)。後續共同選擇是否測試隊首 store 在 AGU 產生完整資料時提前送出請求。
+版本 2.28，2026-12-03 UTC。C 與 D 已完成同流程 ASAP7 global-route 量測，涵蓋面積、三角時序與兩版 EX0 → LSU 請求接腳的逐條對照。下個架構實驗由使用者共同選擇。[實體比較](docs/evidence/lsu-c-head-v1/physical/README.md)
 
-C 已完成 100 MHz 功能與全 27 項比較，相對原始基線的 Embench／FP32 為 1.079442×／1.111306×。C 的實體時序與面積待測，已具實體資格的父版本為 ROOM。[本輪證據](docs/evidence/lsu-c-head-v1/README.md)
+固定 10 ns 記憶體與 100 MHz CPU，C 的 Embench／FP32 為原基線的 1.079442×／1.111306×，D 為 1.080791×／1.111253×。兩版面積均達標，兩類效能仍低於各 1.20× 的目標。[C 功能成績](docs/evidence/lsu-c-head-v1/README.md) · [D 同頻與提頻成績](docs/evidence/lsu-d-head-store-v1/README.md)
 
-本輪已於 2026-11-13 核准先做 [LSU 仲裁](experiments/lsu-load-arb-v1/README.md)：
+2026-11-13 已核准先做 [LSU 仲裁](experiments/lsu-load-arb-v1/README.md)：
 以 A+B 為父版本，先驗證首次 head-store marking 的有限 load 優先。
 新 RTL 的功能／完整 27 項與獨立複核已完成：名義 100 MHz 下，Embench／FP32
 為原基線的 1.070636×／1.101087×；相對 A+B 是 0.996920×／1.011798×。
@@ -90,7 +90,8 @@ G0 的長篇契約保留於 [歷史文件](docs/archive/README.md)，供追溯�
 | 架構圖 1／3／5 | [既有 profile、FP 發射觀測、native 路徑與 A 同流程研究](docs/OPTIMIZATION_135_STUDY.md)完成 |
 | A+B 與 DIV 診斷 | [A+B 功能／實體／兩個完整操作點](docs/LSU_AB_REVIEW.md)及獨立唯讀整數 DIV／REM 診斷完成；PID 的仲裁互動已由波形定位 |
 | 完整驗證與實體後續 | ACT4、完整 trap／CSR／IEEE-754 覆蓋、詳細繞線與切換活動功耗仍有獨立缺口，見[現況](docs/STATUS.md) |
-| 下一輪架構實驗 | ROB 空間限制完成功能／全 27 項；兩類分數皆優於 A+B 及仲裁 v1，保留個別退步；最短已測合格 9.8 ns，面積 0.973626× 原基線 |
+| ROOM 實驗 | ROB 空間限制完成功能／全 27 項；兩類分數皆優於 A+B 及仲裁 v1，保留個別退步；最短已測合格 9.8 ns，面積 0.973626× 原基線 |
+| C／D 同流程比較 | C 為 9.8 ns、21,442.72 µm²，D 為 9.9 ns、21,528.84 µm²。[交叉路徑與面積](docs/evidence/lsu-c-head-v1/physical/README.md) |
 
 目前 A+B 在 100 MHz 的 Embench／FP32 分數為 **1.073943×／1.088248×**；
 同流程標準元件面積 **21,663.036900 µm²**，原基線比 **0.981066×**。
@@ -103,7 +104,7 @@ A+B 相對 A 的 27 項中 22 項較快、五項較慢；PID 執行時間增加 
 從 A 的 14 cycles 變成 A+B 的 16 cycles。新的實體關鍵路徑在 INT EX0／LSU 輸出，
 FPU 路徑緊接其後；不能直接沿用 B 的時序排序。
 
-下一輪建議共同審查：
+### A+B／ROOM 階段曾評估的方向
 
 1. **ROB 空間限制的操作點**：以完整 27 項與固定記憶體服務評估兩個工作點，建議採用 100 MHz 作下一輪比較。[完整實體結果](docs/LSU_ROB_ROOM_PHYSICAL.md)。
 2. **C 的 registered-load 前瞻**：以 A+B 的 GEMM／Cholesky 剩餘交接等待作 FP32 候選；等待比例不是可省週期。
@@ -112,5 +113,5 @@ FPU 路徑緊接其後；不能直接沿用 B 的時序排序。
 詳見[完整比較及限制](docs/LSU_AB_REVIEW.md)與[目前架構圖](docs/ARCHITECTURE_MAP.md)。
 LSU 仲裁第一版已完成功能驗證與量測，退步逐拍診斷亦完成；ROB 空間限制已獲選擇，
 序號距離仍是未選備案。既有軌跡的條件涵蓋率不是修改後的效能預測。
-C 與整數 DIV／REM 優化仍未選定。
+C 與後續的 D 均已完成實驗。整數 DIV／REM 仍是待選方向。
 記憶體 outstanding、工作負載、評分及基線契約維持不變。

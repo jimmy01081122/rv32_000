@@ -1,5 +1,11 @@
 # 目前已驗證的 critical paths
 
+## C 與 D 的 EX0 → 資料記憶體路徑
+
+100 MHz 的 SS 最差 setup 在 C 為 `int_ex0_req_q[71] → dmem_req_addr[17]`，餘裕 +272.29 ps，在 D 為 `int_ex0_req_q[190] → dmem_req_addr[7]`，餘裕 +143.77 ps。兩個起點分別對應基底運算元的 bit 7 與立即數的 bit 0。各製程角、hold 與固定起訖接腳的結果收錄於同流程比較。[C／D 量測證據](evidence/lsu-c-head-v1/physical/README.md)
+
+## ROOM 參考結果
+
 候選通過 ASAP7 global-route 的三個 corner。在 100 ps 試驗網格上，最短合格週期是 **9.8 ns**（102.04 MHz）。A+B 父版為 9.4 ns。
 
 | Corner | 9.8 ns setup | 9.8 ns hold | 10 ns setup | 10 ns hold |

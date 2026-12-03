@@ -1,10 +1,10 @@
 # Current project status
 
-Current experiment branch `codex/lsu-c-head-lookahead`.
+Current experiment branch `codex/lsu-d-head-store`.
 
-C passes full-core regression and all 27 frozen workloads at a common simulated 100 MHz. It reaches 1.079442× Embench and 1.111306× FP32 relative to the original AP5B baseline. The C area and timing qualification is open. [Results and evidence](evidence/lsu-c-head-v1/README.md).
+C and D have completed full-core regression, the common 27-workload suite and the common ASAP7 global-route flow. Relative to the original baseline at 100 MHz, C reaches 1.079442× Embench and 1.111306× FP32. D reaches 1.080791× and 1.111253×. Both meet the standard-cell area target. The two performance targets remain open. [C workload results](evidence/lsu-c-head-v1/README.md) · [D workload results](evidence/lsu-d-head-store-v1/README.md).
 
-A passive replay of all 27 workloads measured the store operands, address generation, external handshake and registered commit for C. Every successful ROI store retired on its response edge. The proposed next experiment targets the earlier AGU edge when the store is already at the ROB head and the data port is free. [Store timing and fault controls](evidence/lsu-c-store-diagnosis/README.md).
+C retires a successful registered external head-load response. D additionally offers an eligible head store on first AGU capture. The C/D review compares the worst paths of both implementations and measures each limiting register-to-port pair on both routed databases. [C/D physical review](evidence/lsu-c-head-v1/physical/README.md).
 
 ## Completed ROOM parent
 
