@@ -1,4 +1,4 @@
-"""Map D with the project's accepted isolated-FPU synthesis constraints."""
+"""Map the selected core with the project's accepted isolated-FPU synthesis constraints."""
 import argparse
 import importlib.util
 import json
@@ -14,6 +14,7 @@ def load_file(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--candidate", choices=("C", "D"), default="D")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     root = Path.cwd().resolve()
@@ -21,13 +22,14 @@ def main():
     from baseline_contract import sha
     from experiment_contract import load_experiment
     from run_physical_job import execute, write_json
-    manifest = root / "experiments/lsu-d-head-store-v1/manifest.json"
+    experiment_id = {"C": "lsu-c-head-v1", "D": "lsu-d-head-store-v1"}[args.candidate]
+    manifest = root / "experiments" / experiment_id / "manifest.json"
     experiment, _ = load_experiment(manifest)
-    base = root / "build/experiments/lsu-d-head-store-v1"
+    base = root / "build/experiments" / experiment_id
     out = args.out.resolve()
     if not out.is_relative_to(base) or out.exists():
-        raise ValueError("fresh D build directory required")
-    lowered = base / "lowering/D.v"
+        raise ValueError("fresh candidate build directory required")
+    lowered = base / "lowering" / (args.candidate + ".v")
     proof = lowered.with_suffix(".lowering.json")
     data = json.loads(proof.read_text())
     if not (data["passed"] and data["rtl_files_sha256"] == experiment["candidate_rtl_files_sha256"]

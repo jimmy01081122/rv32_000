@@ -45,6 +45,37 @@ def pack(root, directory, name, files):
         shutil.copyfile(temporary.name, output.with_suffix(".tmp"))
         output.with_suffix(".tmp").replace(output)
 
+def pack_physical(root, base, destination, candidate):
+    rel = Path("results/asap7/rv32_post_lsu_v1/base")
+    for stage in ("mapping-v1", "grt", "eco", "guard"):
+        folder = base / stage
+        receipt = folder / "run.json"
+        if not receipt.exists():
+            continue
+        status = json.loads(receipt.read_bytes())
+        if not status.get("flow_completed") or status.get("returncode") != 0:
+            continue
+        files = [folder / n for n in ("run.json", "job.json", "make.log", "constraint.sdc")]
+        if stage == "mapping-v1":
+            files.extend(folder / rel / n for n in ("1_2_yosys.v", "fp_mapped.rtlil.json"))
+        else:
+            files.extend(folder / rel / ("5_1_grt." + ext) for ext in ("odb","sdc"))
+            if stage == "grt":
+                files.append(folder / (candidate + ".v"))
+            if stage == "guard":
+                files.append(folder / "reports/asap7/rv32_post_lsu_v1/base/ready_guard_connectivity.json")
+        pack(root, destination, stage, files)
+    for stage, mode in (("grt","mapped"),("guard","global-route")):
+        results = base / stage / ("sta-" + mode)
+        if (results / "summary.json").exists() and json.loads((results / "summary.json").read_bytes()).get("passed"):
+            pack(root, destination, "timing-" + mode, [f for f in results.rglob("*") if f.is_file()])
+    boundary = base / "guard/clock-boundary"
+    inputs = boundary / "inputs.sha256"
+    if inputs.is_file() and all((boundary / corner / "electrical_9900.rpt").is_file() and
+            (boundary / corner / "clock_trials.json").read_text().strip().endswith("}")
+            for corner in ("SS", "TT", "FF")):
+        pack(root, destination, "clock-boundary", [p for p in boundary.rglob("*") if p.is_file()])
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--root", required=True, type=Path)
@@ -66,35 +97,7 @@ def main():
     structure = lowering / "structural.log"
     if structure.exists() and "Found and expected 0 SCCs." in structure.read_text():
         pack(root, out, "structure", lowering.glob("*"))
-    rel = Path("results/asap7/rv32_post_lsu_v1/base")
-    for stage in ("mapping-v1", "grt", "eco", "guard"):
-        folder = base / stage
-        receipt = folder / "run.json"
-        if not receipt.exists():
-            continue
-        status = json.loads(receipt.read_bytes())
-        if not status.get("flow_completed") or status.get("returncode") != 0:
-            continue
-        files = [folder / n for n in ("run.json", "job.json", "make.log", "constraint.sdc")]
-        if stage == "mapping-v1":
-            files.extend(folder / rel / n for n in ("1_2_yosys.v", "fp_mapped.rtlil.json"))
-        else:
-            files.extend(folder / rel / ("5_1_grt." + ext) for ext in ("odb","sdc"))
-            if stage == "grt":
-                files.append(folder / "D.v")
-            if stage == "guard":
-                files.append(folder / "reports/asap7/rv32_post_lsu_v1/base/ready_guard_connectivity.json")
-        pack(root, out / "physical", stage, files)
-    for stage, mode in (("grt","mapped"),("guard","global-route")):
-        results = base / stage / ("sta-" + mode)
-        if (results / "summary.json").exists() and json.loads((results / "summary.json").read_bytes()).get("passed"):
-            pack(root, out / "physical", "timing-" + mode, [f for f in results.rglob("*") if f.is_file()])
-    boundary = base / "guard/clock-boundary"
-    inputs = boundary / "inputs.sha256"
-    if inputs.is_file() and all((boundary / corner / "electrical_9900.rpt").is_file() and
-            (boundary / corner / "clock_trials.json").read_text().strip().endswith("}")
-            for corner in ("SS", "TT", "FF")):
-        pack(root, out / "physical", "clock-boundary", [p for p in boundary.rglob("*") if p.is_file()])
+    pack_physical(root, base, out / "physical", "D")
     qualified = base / "measurement-9900ps-v1"
     summary = qualified / "summary.json"
     if summary.is_file():

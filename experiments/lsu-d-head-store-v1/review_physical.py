@@ -1,6 +1,7 @@
-"""Review D's archived global-route stages and all independently reported clock trials."""
+"""Review archived global-route stages and all independently reported clock trials."""
 import argparse
 import json
+import math
 import re
 from pathlib import Path
 
@@ -40,7 +41,7 @@ def worst_path(report):
     return min(paths, key=lambda path: path["slack_ps"])
 
 
-def check_stages(base, source):
+def check_stages(base, source, candidate="D"):
     stages = ("mapping-v1", "grt", "eco", "guard")
     expected_stages = ("mapping", "grt", "eco", "guard")
     receipts = {stage: read(base / stage / "run.json") for stage in stages}
@@ -64,7 +65,8 @@ def check_stages(base, source):
                     recorded_input(receipts[next_stage], "5_0_grt_input." + ext), next_stage + " " + ext)
     require(sha(base / "mapping-v1" / RESULT / "1_2_yosys.v") ==
             recorded_input(receipts["grt"], "1_2_yosys.v"), "mapped core")
-    require(sha(base / "grt/D.v") == recorded_input(receipts["grt"], "grt/D.v"), "linked core")
+    linked = f"grt/{candidate}.v"
+    require(sha(base / linked) == recorded_input(receipts["grt"], linked), "linked core")
     for stage, markers in (("eco", ("RV32_GRT_FULL_ROUTE_COMPLETE", "RV32_GRT_ECO_COMPLETE")),
                            ("guard", ("RV32_GUARD_FULL_ROUTE_COMPLETE", "RV32_GUARD_CONNECTIVITY_PASS",
                                       "RV32_GUARD_COMPLETE"))):
@@ -97,9 +99,17 @@ def check_trials(folder, corner, periods):
     return metrics, trials
 
 
-def review(base):
-    functional = read(REPO / "docs/evidence" / HERE.name / "review.json")
-    audit = check_stages(base, functional["source_commit"])
+def c_boundary_periods(timing):
+    # Test the D comparison points and bracket C on the same 100 ps grid.
+    worst = min(read(timing / c / "clock_trials.json")["trials"][0]["setup_slack_ps"] for c in CORNERS)
+    upper = 100 * math.ceil((10000 - worst) / 100)
+    return sorted({9800, 9900, upper - 100, upper} - {10000})
+
+
+def review(base, candidate="D"):
+    experiment = "lsu-c-head-v1" if candidate == "C" else HERE.name
+    functional = read(REPO / "docs/evidence" / experiment / "review.json")
+    audit = check_stages(base, functional["source_commit"], candidate)
     final = base / "guard"
     timing = final / "sta-global-route"
     grid = final / "clock-boundary"
@@ -122,7 +132,8 @@ def review(base):
         require(record["passed"] and record["returncode"] == 0 and
                 {p.name: sha(p) for p in folder.iterdir()} == record["file_hashes"], corner + " reports")
         nominal, common = check_trials(folder, corner, [10000])
-        sweep, boundary = check_trials(grid / corner, corner, [9800, 9900])
+        periods = c_boundary_periods(timing) if candidate == "C" else [9800, 9900]
+        sweep, boundary = check_trials(grid / corner, corner, periods)
         require(nominal["standard_cell_count"] == sweep["standard_cell_count"] == audit["final_cells"],
                 corner + " cell count")
         areas.update([nominal["standard_cell_area_um2"], sweep["standard_cell_area_um2"]])
@@ -144,7 +155,10 @@ def review(base):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--base", type=Path, default=Path("build/experiments") / HERE.name)
+    parser.add_argument("--candidate", choices=("C", "D"), default="D")
+    parser.add_argument("--base", type=Path)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    args.output.write_text(json.dumps(review(args.base), indent=2, allow_nan=False) + "\n")
+    experiment = "lsu-c-head-v1" if args.candidate == "C" else HERE.name
+    base = args.base if args.base else Path("build/experiments") / experiment
+    args.output.write_text(json.dumps(review(base, args.candidate), indent=2, allow_nan=False) + "\n")

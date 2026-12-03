@@ -1,4 +1,4 @@
-"""Build and repair a TT global route from D's measured core and the frozen FPU."""
+"""Build and repair a TT global route from the selected measured core and the frozen FPU."""
 import argparse
 import gzip
 import hashlib
@@ -19,6 +19,7 @@ def require(condition, message):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--candidate", choices=("C", "D"), default="D")
     parser.add_argument("stage", choices=["grt", "eco", "guard"])
     parser.add_argument("--from", dest="prior", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
@@ -31,7 +32,8 @@ def main():
     from link_shared import REL, MODULE, modules, interface
     from compare_mapped import canonical_graph
     here = Path(__file__).resolve()
-    base = root/"build/experiments/lsu-d-head-store-v1"
+    experiment_id = {"C": "lsu-c-head-v1", "D": "lsu-d-head-store-v1"}[args.candidate]
+    base = root / "build/experiments" / experiment_id
     prior, out = args.prior.resolve(), args.out.resolve()
     require(prior.is_relative_to(base) and out.is_relative_to(base) and not out.exists(), "invalid stage directories")
     parent = read(prior/"run.json")
@@ -39,7 +41,7 @@ def main():
     require(parent["stage"]==expected[args.stage] and parent["returncode"]==0 and parent["flow_completed"]
             and parent["input_identities_unchanged"] and sha(prior/"make.log")==parent["log_sha256"],"predecessor failed")
     require(all(sha(Path(p))==h for p,h in parent["inputs"].items()), "input changed since preceding stage")
-    manifest = root/"experiments/lsu-d-head-store-v1/manifest.json"
+    manifest = root / "experiments" / experiment_id / "manifest.json"
     load_experiment(manifest)
     native = root/"experiments/lsu-b-validation-v2"
     policy = load_file(native/"physical.py")
@@ -72,7 +74,7 @@ def main():
         require(set(mapped)=={"rv32_ooo_core",MODULE} and interface(live)==interface(frozen)==unit["interface"]
                 and canonical_graph(frozen)[1]==unit["shared_fpu_graph_sha256"]
                 and hashlib.sha256(fp).hexdigest()==unit["shared_fpu_body_sha256"],"shared FPU interface or graph differs")
-        netlist = out/"D.v"
+        netlist = out / (args.candidate + ".v")
         netlist.write_bytes(mapped["rv32_ooo_core"]+b"\n"+fp+b"\n")
         require(modules(netlist)=={"rv32_ooo_core":mapped["rv32_ooo_core"],MODULE:fp},"linked module body changed")
         inputs.extend([core_file, ref, netlist, fpfile])
