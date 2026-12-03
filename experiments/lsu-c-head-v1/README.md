@@ -74,3 +74,30 @@ checkpoints. To materialize them again, allow 1.31 GB of output space and run
 `python3 experiments/lsu-c-head-v1/restore_ab_files.py`. An optional
 `--destination DIR` restores an independent copy for comparison. The published
 A+B inventory supplies the checkpoint digests.
+
+## C and D physical comparison
+
+Use a clean C source worktree at `47c18f98093e3c5bcadbe26114fca7f249cf6bbe`, the commit used to qualify C's workloads. Run the comparison drivers from the newer worktree containing this README. Both trees need the repository's physical inputs, including the frozen shared FPU. The tool environment is the one documented for D.
+
+From the C source root, set `drivers` to the absolute path of the newer worktree's `experiments` directory. Use fresh build directories.
+
+```sh
+c=build/experiments/lsu-c-head-v1
+flow="$drivers/lsu-d-head-store-v1"
+python3 scripts/lower_baseline_rtl.py --experiment experiments/lsu-c-head-v1/manifest.json --out "$c/lowering/C.v"
+python3 "$flow/map_core.py" --candidate C --out "$c/mapping-v1"
+python3 "$flow/route_core.py" --candidate C grt --from "$c/mapping-v1" --out "$c/grt"
+python3 "$flow/route_core.py" --candidate C eco --from "$c/grt" --out "$c/eco"
+python3 "$flow/route_core.py" --candidate C guard --from "$c/eco" --out "$c/guard"
+python3 "$flow/timing.py" global-route --stage "$c/guard"
+```
+
+Use the 10 ns setup measurement to select the two adjacent 100 ps grid points and include D's 9.8 ns and 9.9 ns trials. The Python helper returns integer periods in ps. Run the following commands in Bash.
+
+```sh
+read -ra periods <<< "$(PYTHONPATH="$flow" python3 -c 'import sys; from pathlib import Path; from review_physical import c_boundary_periods; print(*c_boundary_periods(Path(sys.argv[1])))' "$c/guard/sta-global-route")"
+bash "$flow/check_clock_boundary.sh" "$(realpath "$c/guard")" "${periods[@]}"
+bash "$drivers/lsu-c-head-v1/matched_ports.sh" "$c/guard"
+```
+
+From D's source root, restore the published D guard database, then run the same `matched_ports.sh` with `build/experiments/lsu-d-head-store-v1/guard`. The paired reviewer reads C and D stage receipts, confirms common construction and timing inputs, and compares each published D critical endpoint with the same register and output bit on C.

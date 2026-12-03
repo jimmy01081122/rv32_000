@@ -18,8 +18,14 @@ ENDS = dict(addr="dmem_req_addr[7]", wdata="dmem_req_wdata[27]", byte_en="dmem_r
 def command(job, experiment, letter):
     root = job["cwd"]
     build = f"{root}/build/experiments/{experiment}"
-    return [arg.replace(build + "/", "$BUILD/").replace(root + "/", "$ROOT/")
-            .replace(f"/{letter}.v", "/CORE.v") for arg in job["command"]]
+    normalized = []
+    for arg in job["command"]:
+        if arg == "RV32_ROOT=" + root:
+            normalized.append("RV32_ROOT=$ROOT")
+        else:
+            normalized.append(arg.replace(build + "/", "$BUILD/").replace(root + "/", "$ROOT/")
+                              .replace(f"/{letter}.v", "/CORE.v"))
+    return normalized
 
 
 def check_flow(c, d):
