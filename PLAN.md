@@ -1,6 +1,6 @@
 # RV32 OoO 專案計畫
 
-版本 2.28，2026-12-03 UTC。C 與 D 已完成同流程 ASAP7 global-route 量測，涵蓋面積、三角時序與兩版 EX0 → LSU 請求接腳的逐條對照。下個架構實驗由使用者共同選擇。[實體比較](docs/evidence/lsu-c-head-v1/physical/README.md)
+版本 2.29，2026-12-05 UTC。使用者已選 C、100 MHz 為下一輪架構實驗的比較起點，原始 AP5B 繼續用於判定專案目標。以完整 27 項追蹤 load 寫回、相依指令發射與 ROB 退休，據此共同選擇下一項 RTL 改動。[相依性診斷](docs/evidence/lsu-c-load-dependencies/README.md) · [C／D 實體比較](docs/evidence/lsu-c-head-v1/physical/README.md)
 
 固定 10 ns 記憶體與 100 MHz CPU，C 的 Embench／FP32 為原基線的 1.079442×／1.111306×，D 為 1.080791×／1.111253×。兩版面積均達標，兩類效能仍低於各 1.20× 的目標。[C 功能成績](docs/evidence/lsu-c-head-v1/README.md) · [D 同頻與提頻成績](docs/evidence/lsu-d-head-store-v1/README.md)
 
@@ -15,7 +15,7 @@ PID 改善，但 FFT／statemate 退步。實體資格尚未量測，原基線�
 [ROB 至少兩格可用時才讓行](experiments/lsu-rob-room-v1/README.md)；父／候選各 344
 pin 案例、六個 RTL 負向控制、全核心及完整 27 項均通過。相對 A+B 的兩類分數為
 1.002181×／1.019078×；statemate 殘留退步 0.526%，完整取捨見[審查](docs/LSU_ROB_ROOM_REVIEW.md)。
-建議以此版進入新的共同流程 PPA 資格；目前尚無新時序／面積數字。
+ROOM 後續通過三角 9.8 ns，標準元件面積為 21,498.75 µm²。[ROOM 實體結果](docs/LSU_ROB_ROOM_PHYSICAL.md)
 
 ## 已確認的方向
 

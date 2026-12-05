@@ -12,11 +12,14 @@ equal subgroup weights; its [inputs and numerical contract](docs/FP32_BALANCED_P
 are frozen in the post-LSU v1 contract; all eight pass formal numerical and
 fixed-time performance measurement.
 
+The active optimization branch uses candidate C at 100 MHz with fixed 10 ns memory service. Project speedups and the area limit remain relative to the frozen post-LSU AP5B baseline.
+
 ## Start here
 
 | Document | Purpose |
 | --- | --- |
 | [Project plan](PLAN.md) | Agreed scope, decision process and next milestones |
+| [Load dependencies on C](docs/evidence/lsu-c-load-dependencies/README.md) | Load writeback, dependent issue and blocked ROB-head edges across Embench and FP32 |
 | [C and D physical comparison](docs/evidence/lsu-c-head-v1/physical/README.md) | Three-corner global-route timing, area and matched LSU request paths |
 | [Head-store experiment D](docs/evidence/lsu-d-head-store-v1/README.md) | All 27 workloads at 100 and 101.01 MHz with fixed memory service time |
 | [C store retirement timing](docs/evidence/lsu-c-store-diagnosis/README.md) | Operand readiness, bus arbitration, write response and retirement across all 27 workloads |

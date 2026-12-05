@@ -1,6 +1,6 @@
 # Current project status
 
-Current experiment branch `codex/lsu-d-head-store`.
+The user selected C for continued optimization on 2026-12-05. The active branch `codex/lsu-c-load-dependencies` restores the qualified C RTL from `47c18f9` and uses a 100 MHz CPU with 10 ns memory service. The project targets remain relative to the original post-LSU baseline. [Load dependency measurements and next experiment](evidence/lsu-c-load-dependencies/README.md).
 
 C and D have completed full-core regression, the common 27-workload suite and the common ASAP7 global-route flow. Relative to the original baseline at 100 MHz, C reaches 1.079442× Embench and 1.111306× FP32. D reaches 1.080791× and 1.111253×. Both meet the standard-cell area target. The two performance targets remain open. [C workload results](evidence/lsu-c-head-v1/README.md) · [D workload results](evidence/lsu-d-head-store-v1/README.md).
 
