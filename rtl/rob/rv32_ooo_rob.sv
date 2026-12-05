@@ -28,7 +28,6 @@ module rv32_ooo_rob
   input  completion_t   fp_cmp,
 
   // Store retirement handshake with LSU
-  output logic          head_store_incomplete,
   output logic          sq_retire_valid,
   output rob_tag_t      sq_retire_rob_tag,
   input  logic          sq_retire_ack,
@@ -104,8 +103,6 @@ module rv32_ooo_rob
   wire rob_head_exception = rob_head_completed && head_entry.exception.valid;
 
   // Store retirement handshake
-  assign head_store_incomplete = rob_head_valid && head_entry.is_store &&
-                                 !head_entry.completed && !head_entry.exception.valid;
   assign sq_retire_valid   = rob_head_completed && !rob_head_exception && head_entry.is_store && (current_state == CORE_RUN);
   assign sq_retire_rob_tag = head_entry.tag;
 

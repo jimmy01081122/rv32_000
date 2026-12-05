@@ -36,7 +36,6 @@ module rv32_ooo_lsu
   output logic         lsu_ready,
 
   // Store retirement handshake from ROB
-  input  logic         head_store_incomplete,
   input  logic         sq_retire_valid,
   input  rob_tag_t     sq_retire_rob_tag,
   output logic         sq_retire_ack,
@@ -231,7 +230,7 @@ module rv32_ooo_lsu
     match_sq_idx = '0;
     sq_matched   = 1'b0;
     for (int i = 0; i < SQ_SIZE; i++) begin
-      if (sq[i].valid && (sq[i].rob_tag == agu_req.uop.rob_tag) && !sq_matched) begin
+      if (sq[i].valid && (sq[i].rob_tag.seq == agu_req.uop.rob_tag.seq) && !sq_matched) begin
         match_sq_idx = SQ_IDX_W'(i);
         sq_matched   = 1'b1;
       end
@@ -360,18 +359,6 @@ module rv32_ooo_lsu
   wire can_issue_store = sq_has_send && !in_flight_valid && response_slot_available &&
                         !flush_valid && (core_state == CORE_RUN) && !select_load;
 
-  // A dispatched store at the incomplete ROB head can use an otherwise idle port
-  // when the AGU first supplies its payload. No external ready -> valid path.
-  wire capture_store = !rst && !flush_valid && (core_state == CORE_RUN) &&
-                       head_store_incomplete && agu_valid && agu_req.uop.mem.is_store &&
-                       (agu_req.uop.rob_tag == sq_retire_rob_tag) && !agu_misaligned &&
-                       sq_matched && !sq[match_sq_idx].addr_valid &&
-                       !sq_has_send && !load_request_held &&
-                       !in_flight_valid && response_slot_available;
-  wire [SQ_IDX_W-1:0] request_sq_idx = capture_store ? match_sq_idx : send_sq_idx;
-  wire [3:0] agu_mask = calc_byte_en(agu_addr, agu_req.uop.mem.size);
-  wire [31:0] agu_store_data = format_store_data(agu_req.operand1, agu_addr, agu_req.uop.mem.size);
-
   always_ff @(posedge clk) begin
     if (rst || flush_valid || (core_state != CORE_RUN))
       load_request_held <= 1'b0;
@@ -413,12 +400,6 @@ module rv32_ooo_lsu
         dmem_req_addr    = {sq[send_sq_idx].addr[31:2], 2'b00};
         dmem_req_wdata   = sq[send_sq_idx].data;
         dmem_req_byte_en = sq[send_sq_idx].byte_mask;
-        dmem_req_wen     = 1'b1;
-      end else if (capture_store) begin
-        dmem_req_valid   = 1'b1;
-        dmem_req_addr    = {agu_addr[31:2], 2'b00};
-        dmem_req_wdata   = agu_store_data;
-        dmem_req_byte_en = agu_mask;
         dmem_req_wen     = 1'b1;
       end else if (can_issue_load) begin
         dmem_req_valid   = 1'b1;
@@ -613,8 +594,8 @@ module rv32_ooo_lsu
             sq[target_idx].rob_tag    <= agu_req.uop.rob_tag;
             sq[target_idx].addr_valid <= 1'b1;
             sq[target_idx].addr       <= agu_addr;
-            sq[target_idx].byte_mask  <= agu_mask;
-            sq[target_idx].data       <= agu_store_data;
+            sq[target_idx].byte_mask  <= calc_byte_en(agu_addr, agu_req.uop.mem.size);
+            sq[target_idx].data       <= format_store_data(agu_req.operand1, agu_addr, agu_req.uop.mem.size);
             sq[target_idx].size       <= agu_req.uop.mem.size;
             sq[target_idx].is_fp      <= agu_req.uop.mem.is_fp;
             if (agu_misaligned) begin
@@ -627,11 +608,6 @@ module rv32_ooo_lsu
       end
 
       // ── 7. ROB Store Retirement Marking ────────────────────────────────
-      // Claim the SQ slot on the first offer, including under backpressure.
-      // Its registered payload and store priority then hold until acceptance.
-      if (capture_store) begin
-        sq[match_sq_idx].retired <= 1'b1;
-      end
       if (head_store_mark) begin
         sq[retire_sq_idx].retired <= 1'b1;
       end
@@ -642,10 +618,10 @@ module rv32_ooo_lsu
         if (dmem_req_wen) begin
           in_flight_is_store       <= 1'b1;
           in_flight_killed         <= 1'b0;
-          in_flight_rob_tag           <= sq[request_sq_idx].rob_tag;
-          in_flight_addr              <= capture_store ? agu_addr : sq[send_sq_idx].addr;
-          in_flight_sq_idx            <= request_sq_idx;
-          sq[request_sq_idx].req_sent <= 1'b1;
+          in_flight_rob_tag        <= sq[send_sq_idx].rob_tag;
+          in_flight_addr           <= sq[send_sq_idx].addr;
+          in_flight_sq_idx         <= send_sq_idx;
+          sq[send_sq_idx].req_sent <= 1'b1;
         end else begin
           in_flight_is_store <= 1'b0;
           in_flight_killed   <= flush_valid && is_older_rob(flush_rob_tag, agu_req.uop.rob_tag);
@@ -658,8 +634,6 @@ module rv32_ooo_lsu
       end
 
       // ── 9. Memory Response Handling & Deallocation ─────────────────────
-      if (sq_retire_ack && sq[retire_sq_idx].rsp_done)
-        sq[retire_sq_idx] <= '0;
       if (dmem_rsp_valid && dmem_rsp_ready && in_flight_valid) begin
         in_flight_valid  <= 1'b0;
         in_flight_killed <= 1'b0;
@@ -667,10 +641,7 @@ module rv32_ooo_lsu
           // The response owns the tag after SQ deallocation. On error, do not
           // acknowledge retirement: complete an exception through the registered
           // response buffer first so the ROB observes it before deciding to retire.
-          if (dmem_rsp_error || (sq_retire_ack && retire_sq_idx == in_flight_sq_idx))
-            sq[in_flight_sq_idx] <= '0;
-          else
-            sq[in_flight_sq_idx].rsp_done <= 1'b1;
+          sq[in_flight_sq_idx] <= '0;
           if (dmem_rsp_error) begin
             rsp_buf_valid    <= 1'b1;
             rsp_buf_is_store <= 1'b1;
@@ -732,25 +703,9 @@ module rv32_ooo_lsu
     end
   end
 
-  always_ff @(posedge clk) begin
-    if (!rst && !flush_valid && core_state == CORE_RUN &&
-        $past(!rst && !flush_valid && core_state == CORE_RUN &&
-              dmem_req_valid && dmem_req_wen && !dmem_req_ready)) begin
-      assert (dmem_req_valid && dmem_req_wen && dmem_req_addr == $past(dmem_req_addr) &&
-              dmem_req_byte_en == $past(dmem_req_byte_en) && dmem_req_wdata == $past(dmem_req_wdata))
-        else $error("[LSU D] Backpressured store payload changed");
-    end
-    if (capture_store) begin
-      assert (!sq_retire_ack && !can_issue_store && !can_issue_load &&
-              retire_sq_match && retire_sq_idx == match_sq_idx &&
-              !sq[match_sq_idx].req_sent && !sq[match_sq_idx].retired)
-        else $error("[LSU D] Capture bypass lost exclusive head-store ownership");
-    end
-  end
-
   // B bypass changes request eligibility, never the response/retirement order.
   always_ff @(posedge clk) begin
-    if (!rst && dmem_req_valid && dmem_req_ready && dmem_req_wen && !capture_store && !sq[send_sq_idx].retired) begin
+    if (!rst && dmem_req_valid && dmem_req_ready && dmem_req_wen && !sq[send_sq_idx].retired) begin
       assert (head_store_send && (send_sq_idx == retire_sq_idx) &&
               (sq[send_sq_idx].rob_tag == sq_retire_rob_tag) &&
               !sq_retire_ack && !in_flight_valid &&
@@ -758,7 +713,7 @@ module rv32_ooo_lsu
         else $error("[LSU A+B] Unqualified head-store request or early retirement!");
     end
     if (!rst && $past(!rst && dmem_req_valid && dmem_req_ready && dmem_req_wen &&
-                     !sq[request_sq_idx].retired)) begin
+                     !sq[send_sq_idx].retired)) begin
       assert (in_flight_valid && in_flight_is_store &&
               (in_flight_rob_tag == $past(sq_retire_rob_tag)) &&
               sq[in_flight_sq_idx].retired && sq[in_flight_sq_idx].req_sent)
@@ -852,7 +807,7 @@ module rv32_ooo_lsu
     if (!rst && $past(!rst && rsp_buf_valid && dmem_req_valid && dmem_req_ready)) begin
       assert (in_flight_valid && !rsp_buf_valid && dmem_pending.valid)
         else $error("[LSU A+B] Handoff lost a request or retained the old response!");
-      assert (in_flight_rob_tag == $past(dmem_req_wen ? sq[request_sq_idx].rob_tag : agu_req.uop.rob_tag))
+      assert (in_flight_rob_tag == $past(dmem_req_wen ? sq[send_sq_idx].rob_tag : agu_req.uop.rob_tag))
         else $error("[LSU A+B] New in-flight tag differs from accepted handoff request!");
       assert (in_flight_addr[31:2] == $past(dmem_req_addr[31:2]) &&
               dmem_pending.rob_tag == in_flight_rob_tag)

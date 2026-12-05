@@ -126,7 +126,6 @@ module rv32_ooo_core
   logic [31:0]  agu_addr;
   logic         lsu_ready;
 
-  logic         head_store_incomplete;
   logic         sq_retire_valid;
   rob_tag_t     sq_retire_rob_tag;
   logic         sq_retire_ack;
@@ -418,7 +417,6 @@ module rv32_ooo_core
     .int_cmp              (int_cmp),
     .ld_cmp               (ld_cmp),
     .fp_cmp               (fp_cmp_raw),
-    .head_store_incomplete (head_store_incomplete),
     .sq_retire_valid      (sq_retire_valid),
     .sq_retire_rob_tag    (sq_retire_rob_tag),
     .sq_retire_ack        (sq_retire_ack),
@@ -597,7 +595,6 @@ module rv32_ooo_core
     .fp_cmp            (fp_cmp_raw),
     .ld_cmp            (ld_cmp),
     .lsu_ready         (lsu_ready),
-    .head_store_incomplete (head_store_incomplete),
     .sq_retire_valid   (sq_retire_valid),
     .sq_retire_rob_tag (sq_retire_rob_tag),
     .sq_retire_ack     (sq_retire_ack),
