@@ -1,0 +1,923 @@
+{
+  "build_receipt_sha256": "cb93f924c97902d03ed49ff2bd23b15cfa4ea392e27f9d262f98c102d48b4826",
+  "c_measurement_sha256": "3bcccf9cc3368c8d1ee56fd9fbb0097b7e2d7d816c160b077995036896d62569",
+  "c_reference_sha256": "d1183828aa45f587d0e301478524ad4be38fb711cfd594108e9afb4cabc3d9a1",
+  "cases": [
+    {
+      "counts": {
+        "accepted_responses": 17475,
+        "eligible_fp": 769,
+        "eligible_int": 2,
+        "matched_head_response": 771,
+        "next_edge_confirmed": 771,
+        "not_head": 16159,
+        "reset_recovery_flush_kill": 2,
+        "roi_cycles": 65569,
+        "store_response": 543
+      },
+      "elf_sha256": "5f10e8af6146a6241196a33800a585dd320cf718f9ceca4777193993630fc531",
+      "eligible": 771,
+      "eligible_roi_pct": 1.175860544,
+      "family": "fp32",
+      "name": "fir",
+      "own_inflight_head_cycles": 771,
+      "raw_sha256": {
+        "counts.csv": "c20f56e83d1a27d5e4c755614097692813fc64a3dcb7e7c25eab3f16fe2cb2d0",
+        "dut.log": "ae4a6777e0a419480383689c6d3fdd6396cc89920e7e4cbd10ad68ce35c7e5f1",
+        "memory.json": "a18c0787a89df640058af2fc56e5feb5d3ab63a27743c587a6ffbf6f08a04fe6",
+        "profile.json": "b1bb4f01361b9b834334691e311fdaa2c8a5cbec9cb3f620e54e1844ab22c304",
+        "responses.csv": "ac6efca9e40f660e9bead48152b52d96f7644856b52de707445656e4e5f52cf7"
+      }
+    },
+    {
+      "counts": {
+        "accepted_responses": 2091,
+        "eligible_fp": 21,
+        "eligible_int": 3,
+        "matched_head_response": 24,
+        "next_edge_confirmed": 24,
+        "not_head": 1035,
+        "roi_cycles": 12473,
+        "store_response": 1032
+      },
+      "elf_sha256": "1c6e106298136dd718ba116bf159dc30fc1c9dea906f0fb2430df4340d61a1dd",
+      "eligible": 24,
+      "eligible_roi_pct": 0.192415618,
+      "family": "fp32",
+      "name": "iir",
+      "own_inflight_head_cycles": 24,
+      "raw_sha256": {
+        "counts.csv": "67b688ff883fd5f40430a9788f9b29f3add3cd4afa823afd85df8addf4acb9cc",
+        "dut.log": "dbe3dbf504f641ccb768948175a7e01b1e59fe8efef75692adee6261b366e5e8",
+        "memory.json": "1fa0fac3f50776edac5d1468f221fa128c0ed47b8060dc4b12373f58a9ad66f1",
+        "profile.json": "2a10d23222d495b8daf41432b88f42b2a7776cc13efc1d529f47cffe366317ce",
+        "responses.csv": "bc8edfb667175097266123db48d3994b96887df209b0f4f2d351a2694848b675"
+      }
+    },
+    {
+      "counts": {
+        "accepted_responses": 10276,
+        "eligible_fp": 1150,
+        "eligible_int": 1040,
+        "matched_head_response": 2190,
+        "next_edge_confirmed": 2190,
+        "not_head": 3894,
+        "reset_recovery_flush_kill": 65,
+        "roi_cycles": 32748,
+        "store_response": 4127
+      },
+      "elf_sha256": "fb91c70cb5fa040f01f2e7fcd56fd50427fb4defaf81134a73cc814543d7102b",
+      "eligible": 2190,
+      "eligible_roi_pct": 6.687431294,
+      "family": "fp32",
+      "name": "fft",
+      "own_inflight_head_cycles": 2190,
+      "raw_sha256": {
+        "counts.csv": "73b5bec35cf318c768b41b7ecdb0195b8ff3440f37d3452c14fb5f169e24cacf",
+        "dut.log": "f3f8eeeef3a0687c09f3cf8dbafa85026064c5852ec18745d3c2710cb7ae2f03",
+        "memory.json": "bd6de3e725753977e3f68d7b31dac429d037782054662f186d58ee4c566035e5",
+        "profile.json": "2bf44e37c19a4035e3823c0bf87ebbba596aa0c924d7fa08c9f70d08abc2205b",
+        "responses.csv": "70b165a782922e71761870f297f87a0058531b1eb8df8909789b4c12829fc337"
+      }
+    },
+    {
+      "counts": {
+        "accepted_responses": 1035,
+        "eligible_fp": 5,
+        "matched_head_response": 5,
+        "next_edge_confirmed": 5,
+        "not_head": 514,
+        "reset_recovery_flush_kill": 1,
+        "roi_cycles": 7237,
+        "store_response": 515
+      },
+      "elf_sha256": "22bc6dfaf2603e5348eee853165184f0b9c39af8b239f1cecfdce23b443aa583",
+      "eligible": 5,
+      "eligible_roi_pct": 0.069089402,
+      "family": "fp32",
+      "name": "pid",
+      "own_inflight_head_cycles": 5,
+      "raw_sha256": {
+        "counts.csv": "5b5f7b6b2b4dc20a443bcacfd0e1f16e52c0b691485ffa6ca0b539449cd6c7f1",
+        "dut.log": "ade4984e2876b768721c91b80bb80ee7e95560af5d75d2673446013ac803ed61",
+        "memory.json": "4ba900ee722d46b83e63b250c29327487c5c22a93b71b9a12d97f74dfb4caf1e",
+        "profile.json": "9b8eed21852c93d3780ffd4ada31e53e47cfe34b22333850533727d399d26f57",
+        "responses.csv": "c4efd3a79b877384f80c0d7c837708d12102bad9c796bef6ae7608b8abed8593"
+      }
+    },
+    {
+      "counts": {
+        "accepted_responses": 31603,
+        "eligible_fp": 21721,
+        "matched_head_response": 21721,
+        "next_edge_confirmed": 21721,
+        "not_head": 1882,
+        "roi_cycles": 123372,
+        "store_response": 8000
+      },
+      "elf_sha256": "9a16655c43124ba4d274e7705236c3fee508332bda9721c423f5ae8e9db83092",
+      "eligible": 21721,
+      "eligible_roi_pct": 17.606101871,
+      "family": "fp32",
+      "name": "gemm",
+      "own_inflight_head_cycles": 21721,
+      "raw_sha256": {
+        "counts.csv": "1c8723998646309ec53c2db1e08176a38f589fbd23b58645e2bb77c900a432ad",
+        "dut.log": "32d9a6980b57d33ee24d3ac4097e3427b349a33c38066dd6235f46bc0017c796",
+        "memory.json": "6b365bfbc230e0351f6963b7787ffb86e3e2242d1800ceb11dacb1407d0311a9",
+        "profile.json": "1259ddc7dc215ec3af16b246ebae4fc003a29b66af0545f91c1bea127160a036",
+        "responses.csv": "5d06422b92d0a3f2f83d48077d74475a2b1a27710c32a41a8477bdf787a9023f"
+      }
+    },
+    {
+      "counts": {
+        "accepted_responses": 6591,
+        "eligible_fp": 211,
+        "matched_head_response": 211,
+        "next_edge_confirmed": 211,
+        "not_head": 4703,
+        "reset_recovery_flush_kill": 1,
+        "roi_cycles": 20619,
+        "store_response": 1676
+      },
+      "elf_sha256": "35c46dd5c424f24982c05034680abd9a9a38ca0c48657e560ccd97471a84a38f",
+      "eligible": 211,
+      "eligible_roi_pct": 1.023327998,
+      "family": "fp32",
+      "name": "bicg",
+      "own_inflight_head_cycles": 211,
+      "raw_sha256": {
+        "counts.csv": "15e02a6dc0cf45db1efc8b7a8d7ec3055e72d9b7f601517bbac0b5f5dd29fde0",
+        "dut.log": "c996dcd44e0c6244a439a5bec515883064f965b6b94663e19e8172bcf11fdf81",
+        "memory.json": "35e5763c8f4ac758c9589154db7da2360c02e3080ac366d041ad4e637992430f",
+        "profile.json": "08f5b9b5f43c8fef34168e533c495e65c339bf20cc3cb96eed54dc6a773bcf44",
+        "responses.csv": "0b7033bed7ffb659870e7f9841c8d73bcf65e003a0c49d2737c5b77d4cd1f644"
+      }
+    },
+    {
+      "counts": {
+        "accepted_responses": 34993,
+        "eligible_fp": 16134,
+        "matched_head_response": 16134,
+        "next_edge_confirmed": 16134,
+        "not_head": 7251,
+        "reset_recovery_flush_kill": 40,
+        "roi_cycles": 181582,
+        "store_response": 11568
+      },
+      "elf_sha256": "d3d004ba777fe92ccf0d85d2cdedad7eddc9ede16f630501dace9ddf3e9d383d",
+      "eligible": 16134,
+      "eligible_roi_pct": 8.885241929,
+      "family": "fp32",
+      "name": "cholesky",
+      "own_inflight_head_cycles": 16134,
+      "raw_sha256": {
+        "counts.csv": "ee7361ed9623bb914a5786ce2a3ced4818ebbe2dba99f0c7e5602c05df3589d1",
+        "dut.log": "0cc93b618c6ff6a249bca4ab6300eeff49ebe0adc41f9ed3a0c556a0fb98f482",
+        "memory.json": "9dc4965cae8a43041f6d9ea12040f989d9fb9c7fdca819ca3453c6f5e462970a",
+        "profile.json": "23282769bede5117a388fe6ef2f523f7b1833665e4f1ec35134d515c0517d6f1",
+        "responses.csv": "3c6fc92496a4bc65e31f0e039e131f86a6e655988f10bda83b7190cf8ed9caca"
+      }
+    },
+    {
+      "counts": {
+        "accepted_responses": 10514,
+        "eligible_fp": 1206,
+        "eligible_int": 107,
+        "matched_head_response": 1313,
+        "next_edge_confirmed": 1313,
+        "not_head": 8694,
+        "reset_recovery_flush_kill": 402,
+        "roi_cycles": 38396,
+        "store_response": 105
+      },
+      "elf_sha256": "cce4a937dd64b388e6fea04ae59d426e9311dd321c4af21e6b0dee90f3c4e759",
+      "eligible": 1313,
+      "eligible_roi_pct": 3.419627044,
+      "family": "fp32",
+      "name": "svm",
+      "own_inflight_head_cycles": 1313,
+      "raw_sha256": {
+        "counts.csv": "9b6f8dfbd8508860f4a3433fc35d5ee227c20d55761df01fba9e6fdfd06221f0",
+        "dut.log": "751e8bb05bfd0a3a99dffc18735bb8174f395e81ffe23fec1efeeb2ce7176db1",
+        "memory.json": "ee3ae6921f7558a46f63be37a59fe9109a0375178153068831530f984d530e82",
+        "profile.json": "34d3b9dedb8314290b882826d7eb2a9eb1b929362598757caf7b4b510c83c0d5",
+        "responses.csv": "df8c71da720c7e489a8c7bced834a6155ad802a8e647ed114045baf114df473b"
+      }
+    },
+    {
+      "counts": {
+        "accepted_responses": 11461,
+        "eligible_int": 5501,
+        "matched_head_response": 5501,
+        "next_edge_confirmed": 5501,
+        "not_head": 2132,
+        "reset_recovery_flush_kill": 1270,
+        "roi_cycles": 5354951,
+        "store_response": 2558
+      },
+      "elf_sha256": "646339be04ace2ff6291544862b423f2ea96dfe4dced3313a2abad477d3aff80",
+      "eligible": 5501,
+      "eligible_roi_pct": 0.102727364,
+      "family": "embench",
+      "name": "aha-mont64",
+      "own_inflight_head_cycles": 5501,
+      "raw_sha256": {
+        "counts.csv": "c5c3873b99f63a3677118f4a0e30cf11052ca961fb44b13d385be9fc504bdc89",
+        "dut.log": "f446ee561e4a8a91e9576cc21f348b0558705f5a4b38b05e2c6aa83275071b0a",
+        "memory.json": "6c19fb9b5bd32858f3664356b8b888767cc993bbcd83d9e27421ac673a5f5742",
+        "profile.json": "8ad58dc2df19bf08f48cc0bf3f1f213c52ff6f0a7584be756038263f9ffa90a9",
+        "responses.csv": "c071e377f535ecec054ad718dceaf7f601fbe1622f1f7a9f0d193eb19eb8d9dd"
+      }
+    },
+    {
+      "counts": {
+        "accepted_responses": 522595,
+        "eligible_int": 174254,
+        "matched_head_response": 174254,
+        "next_edge_confirmed": 174254,
+        "not_head": 174082,
+        "reset_recovery_flush_kill": 1,
+        "roi_cycles": 5054385,
+        "store_response": 174258
+      },
+      "elf_sha256": "f9301202f690efdcb5051e6b280c79d8aa2961cad46969cadd050fa904ee05ca",
+      "eligible": 174254,
+      "eligible_roi_pct": 3.447580665,
+      "family": "embench",
+      "name": "crc32",
+      "own_inflight_head_cycles": 174254,
+      "raw_sha256": {
+        "counts.csv": "875948b9f0c534d8079f082ef19033710f5826c0573ee8739565c7907bf1f8f1",
+        "dut.log": "36a648691a7c48b93f3c494308edc5ffe30e107f69afc292f43a3334891821f7",
+        "memory.json": "2e6f609589df67f6f42865d941e4eb3c469277a3dcb016899aa7bf4349e6397c",
+        "profile.json": "2eab2e6857ba6688afe384dd66d1ba98595b0f824e309d939071391c6033aede",
+        "responses.csv": "8b5893242e86123986b37d70170cf8c182bc1212a4616f185ba9afb14436c6d5"
+      }
+    },
+    {
+      "counts": {
+        "accepted_responses": 1128033,
+        "eligible_int": 343449,
+        "matched_head_response": 343449,
+        "next_edge_confirmed": 343449,
+        "not_head": 255187,
+        "reset_recovery_flush_kill": 16621,
+        "roi_cycles": 13709344,
+        "store_response": 512776
+      },
+      "elf_sha256": "19c60cec9bfb2baf24390771eb58565a057371d6708c0528b63dfc43d137af97",
+      "eligible": 343449,
+      "eligible_roi_pct": 2.505218339,
+      "family": "embench",
+      "name": "cubic",
+      "own_inflight_head_cycles": 343449,
+      "raw_sha256": {
+        "counts.csv": "59cf4efde40828a6db600d76f0c563d0bda26ae5b3774561c1b2cf399be9d9e8",
+        "dut.log": "21fa93101329307f6fcb1a4da681e46797219f201366e0e6bd009981a4e3ebc7",
+        "memory.json": "d99058ec6093158aa421185784480c83e683c940c6f40af0481ac7327fc4a598",
+        "profile.json": "257be630d218b114494f0df7cd1605605c4eee4507808b8ea54912916df1a247",
+        "responses.csv": "49afb5b9f65877c353f7b4e45e0554705b5fbddc96ea2c7db59882347fbfbd3c"
+      }
+    },
+    {
+      "counts": {
+        "accepted_responses": 992616,
+        "eligible_int": 61173,
+        "matched_head_response": 61173,
+        "next_edge_confirmed": 61173,
+        "not_head": 839640,
+        "reset_recovery_flush_kill": 610,
+        "roi_cycles": 4201403,
+        "store_response": 91193
+      },
+      "elf_sha256": "896e38b739b9013db07719be16af254e744b2c234451cf9ced4bbdbc2d6de265",
+      "eligible": 61173,
+      "eligible_roi_pct": 1.456013622,
+      "family": "embench",
+      "name": "edn",
+      "own_inflight_head_cycles": 61173,
+      "raw_sha256": {
+        "counts.csv": "a7c53b57e78d63de1e1f25babd3d92caeb1fa872409d599d72155efafd4069c2",
+        "dut.log": "a7ce3a3b0c63b165a88ca943604bbced76bf7821f9fb320aff7bcc77d618a522",
+        "memory.json": "b200537cc336ed2b7104894bea52edff6daeb7cc8e04f94b9cda893da23d3bd8",
+        "profile.json": "0a5a60bbc969b2d75ad9d4474d4f54313a528e41873d1f6bbd0eefabfd5a3cdd",
+        "responses.csv": "3bbe99eef423349b6662f8e2e69e9ad21fb15f741f6e8d18d56000243a18f8e1"
+      }
+    },
+    {
+      "counts": {
+        "accepted_responses": 516508,
+        "eligible_int": 80658,
+        "matched_head_response": 80658,
+        "next_edge_confirmed": 80658,
+        "not_head": 247862,
+        "reset_recovery_flush_kill": 6050,
+        "roi_cycles": 3175392,
+        "store_response": 181938
+      },
+      "elf_sha256": "a11e08cd4b67943abc867ee6a5f21f02913c15d4957c5c5ac46db16f7ae0b4a6",
+      "eligible": 80658,
+      "eligible_roi_pct": 2.540095837,
+      "family": "embench",
+      "name": "huffbench",
+      "own_inflight_head_cycles": 80658,
+      "raw_sha256": {
+        "counts.csv": "86a7dcbe158439f8cb4a5e99e00ca4635b30598af0a14e1c1543120c8308d761",
+        "dut.log": "dcade640c9074c6c875d9aedbfef49e4fbc553031b478490d650f6a6e52fe4b5",
+        "memory.json": "9a6e699d9f25919b55a689df8f7b8a6d45a58746e543e6051c8ac60ef552887d",
+        "profile.json": "04e37531c51984a411bcca510c689a8df5fb437b118e2ed5fba9f637ab6db5db",
+        "responses.csv": "c0fcd2882115fca300be254c916d1250bfec290d2d06f7b8b02da6de4b94bac2"
+      }
+    },
+    {
+      "counts": {
+        "accepted_responses": 883315,
+        "eligible_int": 37731,
+        "matched_head_response": 37731,
+        "next_edge_confirmed": 37731,
+        "not_head": 771971,
+        "roi_cycles": 3769946,
+        "store_response": 73613
+      },
+      "elf_sha256": "a68d3088aa484d21d87d2b5892039df135c22d192f019fab483a62a9df515a02",
+      "eligible": 37731,
+      "eligible_roi_pct": 1.000836617,
+      "family": "embench",
+      "name": "matmult-int",
+      "own_inflight_head_cycles": 37731,
+      "raw_sha256": {
+        "counts.csv": "4f5f205b7bb69b71982154f59c771208a815a394f239f8ea89b23c7649567af2",
+        "dut.log": "feb212d9db3a36925dbdb88fc881fbf16f981a31ccc86ac822cf0b74631c0723",
+        "memory.json": "c48cd2fc0149f6c8c537581490c246e5e8cc7ac90af91e93480710a71947b469",
+        "profile.json": "83004d04577a7643e55e770ec585dc6e50b04cce663a8b15e7f3908b8b572b54",
+        "responses.csv": "640fbd9bbdb7996717c357694fab8bc3cdfb0b0971bbe58e7b74397979f59e4a"
+      }
+    },
+    {
+      "counts": {
+        "accepted_responses": 131568,
+        "eligible_fp": 14436,
+        "eligible_int": 2226,
+        "matched_head_response": 16662,
+        "next_edge_confirmed": 16662,
+        "not_head": 57727,
+        "reset_recovery_flush_kill": 555,
+        "roi_cycles": 829898,
+        "store_response": 56624
+      },
+      "elf_sha256": "18aacebbf740134d2a42b5550224155b171250ebf3456c087030258ac1e66aff",
+      "eligible": 16662,
+      "eligible_roi_pct": 2.007716611,
+      "family": "embench",
+      "name": "minver",
+      "own_inflight_head_cycles": 16662,
+      "raw_sha256": {
+        "counts.csv": "cb18cf29aee2d7f29c690a4c50fc01f877e493106ae52b623e809dd13ede994e",
+        "dut.log": "38da888038d89d84abb8cb9aa9fe490362942b2ee655b4749683c0f6d83bd7f7",
+        "memory.json": "e3c138eb5d56a523f1afc6b02e36aefa1b313986b85e252d0fe36f3ed694fbc6",
+        "profile.json": "a4659fed22f18a37165f278153afadce23f2494a4869a3133d1bc8cb1e620dac",
+        "responses.csv": "ec274b8066245c602d6e01b698065181bd22961a78706cdbc4171f9d5826db51"
+      }
+    },
+    {
+      "counts": {
+        "accepted_responses": 204203,
+        "eligible_int": 98899,
+        "matched_head_response": 98899,
+        "next_edge_confirmed": 98899,
+        "not_head": 19940,
+        "reset_recovery_flush_kill": 4920,
+        "roi_cycles": 5740792,
+        "store_response": 80444
+      },
+      "elf_sha256": "ad6739f77c7f1c54740a8d23d6d8e1ae214f9762851834307d2007045917a9f1",
+      "eligible": 98899,
+      "eligible_roi_pct": 1.722741392,
+      "family": "embench",
+      "name": "nbody",
+      "own_inflight_head_cycles": 98899,
+      "raw_sha256": {
+        "counts.csv": "376fe70ae8856c02f5d5d18cb43ff712c0ea69ed3300f3cde062288e95506fa7",
+        "dut.log": "30ee08c74ba9d6b8683f73adb5ea61fe1183c78ba090560baf15d93219245307",
+        "memory.json": "e22b0b752c89f2adce942609d0fc49cfdf2f65276004280768d2ec9d4ded9068",
+        "profile.json": "a42e2e9f5b61b85e5625a7a23f2228af0706d5c66047b566d34770c89a999321",
+        "responses.csv": "e10abe82c28b50c20158cc28f2bf890315aac4b4b8e3eec7737a7c529d6e90aa"
+      }
+    },
+    {
+      "counts": {
+        "accepted_responses": 838673,
+        "eligible_int": 307796,
+        "matched_head_response": 307796,
+        "next_edge_confirmed": 307796,
+        "not_head": 470883,
+        "reset_recovery_flush_kill": 78,
+        "roi_cycles": 4758428,
+        "store_response": 59916
+      },
+      "elf_sha256": "8f0a391fe5e947776ec30e3712d37970c4d8c3f40cc5adbb8591e5643c1210fd",
+      "eligible": 307796,
+      "eligible_roi_pct": 6.468438736,
+      "family": "embench",
+      "name": "nettle-aes",
+      "own_inflight_head_cycles": 307796,
+      "raw_sha256": {
+        "counts.csv": "ef67802245e65b2e53145845be29acf3f4161194f6731e2d0b495758e064653c",
+        "dut.log": "e762f8722035a54c03f6e1a9d8356f0fd9d5881fe86593749e4b6b894b42e2b2",
+        "memory.json": "0a2c46c852820e23e4b05906a6956a14aed066f64c878f8ade83d242361d336c",
+        "profile.json": "ab290786c4f5ebeaeecbee2e0e4fdc9a6e25984075868b781ae9369721b29ebd",
+        "responses.csv": "e869faf257cb45e03b3d9067080e615cad4834089f890634400d08c3d68a41cc"
+      }
+    },
+    {
+      "counts": {
+        "accepted_responses": 377185,
+        "eligible_int": 43713,
+        "matched_head_response": 43713,
+        "next_edge_confirmed": 43713,
+        "not_head": 220406,
+        "reset_recovery_flush_kill": 476,
+        "roi_cycles": 4128929,
+        "store_response": 112590
+      },
+      "elf_sha256": "dd21a0328aff4b858aa9eca8577c0a8a0d92b916fa308c87b559a355d78efe6d",
+      "eligible": 43713,
+      "eligible_roi_pct": 1.058700695,
+      "family": "embench",
+      "name": "nettle-sha256",
+      "own_inflight_head_cycles": 43713,
+      "raw_sha256": {
+        "counts.csv": "cea3340ddb8847d2737f4ae04530997c8e5abac18a3ed090c6482258c4302940",
+        "dut.log": "9e9944e200ab1b9df075e9a9f9d64486c1f5665fd897587b63ed1421f2bd84c9",
+        "memory.json": "79ed018173bb313e09197abbbe8919155a73ec3b2339821a81bb3ade51296c6b",
+        "profile.json": "3c24fcabe108c827e71995a231228160b86a5887b39eef09b1a3d0f2ef26a415",
+        "responses.csv": "37acf5687bc2417f3e8e8822d85cafa143cf5c132a2d7b9bf9588e00ff0c6345"
+      }
+    },
+    {
+      "counts": {
+        "accepted_responses": 1912979,
+        "eligible_int": 685668,
+        "matched_head_response": 685668,
+        "next_edge_confirmed": 685668,
+        "not_head": 1223614,
+        "roi_cycles": 6913371,
+        "store_response": 3697
+      },
+      "elf_sha256": "1bdf7a8f3fff68ae4cd3eb308633d879ae46a02ef868765f667902b10aef4a66",
+      "eligible": 685668,
+      "eligible_roi_pct": 9.917998036,
+      "family": "embench",
+      "name": "nsichneu",
+      "own_inflight_head_cycles": 685668,
+      "raw_sha256": {
+        "counts.csv": "34d7f0c2519b658c27683fd56a5ffd133614b218605507ce1a0931b0442d41f8",
+        "dut.log": "8aed4a69c611e4861ddc6549cc6869e87c50d15e56ab3794c3c6b017bc74c31a",
+        "memory.json": "14e8382f515bffcf600bd8c73ae45fe7fc8b9c622b62fb0e44a2bf992b2c2404",
+        "profile.json": "746a7dc2cdae5513395f114053af5201f376f3bdbeb868bef905f94b44085f3f",
+        "responses.csv": "95b00a01325be4ebe3bac5404d8d9b5ec5d03f07788fdd93470d983c20467b0f"
+      }
+    },
+    {
+      "counts": {
+        "accepted_responses": 963871,
+        "eligible_int": 86725,
+        "matched_head_response": 86725,
+        "next_edge_confirmed": 86725,
+        "not_head": 426674,
+        "reset_recovery_flush_kill": 4548,
+        "roi_cycles": 4754529,
+        "store_response": 445924
+      },
+      "elf_sha256": "721fa0ec08a47a4affcfc3251e8bee579dd8784b0c0be6f09e8981a19b11455e",
+      "eligible": 86725,
+      "eligible_roi_pct": 1.82405029,
+      "family": "embench",
+      "name": "picojpeg",
+      "own_inflight_head_cycles": 86725,
+      "raw_sha256": {
+        "counts.csv": "3f884bd95d786ad74901c04082119a41376a491bcdada424a7843711dbf08c24",
+        "dut.log": "537fd41eb5a0df561ac19ec5c72b7e08b32b01f2180df33a66f5109c2bd04d8f",
+        "memory.json": "ef54d3f0dcfbb68369922ec87a6da10a034d9993160f142d6c62be852c1c4d12",
+        "profile.json": "f5d55b95bc89bcdc19dd4ab48c3a0dc8b6b5dbbede6a06e7fbf26b70aa847c90",
+        "responses.csv": "e060cb20207152c75fdcdd80e5efacf63db0c02f8c810a722bcd85416b3c70eb"
+      }
+    },
+    {
+      "counts": {
+        "accepted_responses": 624716,
+        "eligible_int": 124669,
+        "matched_head_response": 124669,
+        "next_edge_confirmed": 124669,
+        "not_head": 421671,
+        "reset_recovery_flush_kill": 11479,
+        "roi_cycles": 4351105,
+        "store_response": 66897
+      },
+      "elf_sha256": "e6d28953f0cbf52f35ace14aee266a5acd2566859bce0e0a086a76da211de6ac",
+      "eligible": 124669,
+      "eligible_roi_pct": 2.86522619,
+      "family": "embench",
+      "name": "qrduino",
+      "own_inflight_head_cycles": 124669,
+      "raw_sha256": {
+        "counts.csv": "7cd6a47a4c8c32725d5f7a4e3671b2a87c9b16d61077e4d99b61fbfa35316109",
+        "dut.log": "af3eefaa7f8db07c1c65c432fc0c646747f3324694155c971a0105df4cf7e1cb",
+        "memory.json": "a5621cef2f4151f29f70fc7f8f97f99fa6963aad3944d2be59bb9ba9d883560a",
+        "profile.json": "6e5608e1aac17a2f1a68545e1a4b519c785ceca09ef758a56c0ffcee61f00a3a",
+        "responses.csv": "955e878b518d21e2e32897beb87244bef7f97ebdd1c6ba602278dd4947e99598"
+      }
+    },
+    {
+      "counts": {
+        "accepted_responses": 875314,
+        "eligible_int": 275023,
+        "matched_head_response": 275023,
+        "next_edge_confirmed": 275023,
+        "not_head": 340605,
+        "reset_recovery_flush_kill": 10006,
+        "roi_cycles": 4157187,
+        "store_response": 249680
+      },
+      "elf_sha256": "3b69ad94081db32fe7d92537f25ee82118a6fbe07feee7c83cd262a87327aee6",
+      "eligible": 275023,
+      "eligible_roi_pct": 6.615603291,
+      "family": "embench",
+      "name": "sglib-combined",
+      "own_inflight_head_cycles": 275023,
+      "raw_sha256": {
+        "counts.csv": "fe78046c9b96a5a75a6e0b985091b0b81dfdb7d50a47705278a9361ee1cd8bbc",
+        "dut.log": "71c0b0eb2016ddc727e32617dc15b84b7d4db9acd79280d1ed6658890fc49442",
+        "memory.json": "2b9ca8611c231accd40d6d5f22ab3a0813226c3ed6b70a56d205406eeebb5f19",
+        "profile.json": "fbda0127e078e5d0ff01bb8b8a3586362725e33ae4c5676b37fe1f3a189744a8",
+        "responses.csv": "96d6cc8af9e20d0879e1f325f18b03cf693b63971cdcebc73619e4740dd87abf"
+      }
+    },
+    {
+      "counts": {
+        "accepted_responses": 760996,
+        "eligible_int": 312738,
+        "matched_head_response": 312738,
+        "next_edge_confirmed": 312738,
+        "not_head": 157519,
+        "reset_recovery_flush_kill": 13199,
+        "roi_cycles": 4336087,
+        "store_response": 277540
+      },
+      "elf_sha256": "e3b81e869126d7cc252c4aa482515f51e14f81945a0daa2a7d9392250ccb8769",
+      "eligible": 312738,
+      "eligible_roi_pct": 7.212447536,
+      "family": "embench",
+      "name": "slre",
+      "own_inflight_head_cycles": 312738,
+      "raw_sha256": {
+        "counts.csv": "3f7f1ce5550543c0d1f348beb20f0c74a89aae0f35352414fde0d8d5a0a7e1ab",
+        "dut.log": "8530ae82df4cd18883f448aa91fb70b2adc140fa511b9e98d355d20c25b701dc",
+        "memory.json": "30b63df380580342d01fb53a4911d3d8fb0235ef7e40a8f75db1b6c26622f610",
+        "profile.json": "ab81ab5a587f6f7a73053f1dc7c980958cd6d4f304744a7ec982f6aa67068775",
+        "responses.csv": "fde2967547068e3f201b8db6061efd5f9f2e4ed8a2421f12fb7ffb46cffff461"
+      }
+    },
+    {
+      "counts": {
+        "accepted_responses": 281828,
+        "eligible_int": 119017,
+        "matched_head_response": 119017,
+        "next_edge_confirmed": 119017,
+        "not_head": 41875,
+        "reset_recovery_flush_kill": 2873,
+        "roi_cycles": 6990627,
+        "store_response": 118063
+      },
+      "elf_sha256": "4836e2d559e258a0af8ff49fdfa87b00a1c6b440a28dda2413536c015deef167",
+      "eligible": 119017,
+      "eligible_roi_pct": 1.702522535,
+      "family": "embench",
+      "name": "st",
+      "own_inflight_head_cycles": 119017,
+      "raw_sha256": {
+        "counts.csv": "79c1578b285362dd21d08715421167603b85f8e2e6d2b7c5e6209d0515699fe8",
+        "dut.log": "f03c524cb73adce6895b0fc2117e117178820b7434485d6eeba1650a441085a7",
+        "memory.json": "f15ddd3ef788e919cb3998803483292da78c27cc23026111a176f5d57779bcbd",
+        "profile.json": "de4cb934880d1cfcd17d659bc190e9428459da92cc27fdcf31fbb452e8f6d6cb",
+        "responses.csv": "a8f610a11172fe3ad6459e8347a7163c230ab3f6950fccb4d4a76e6261c8a41e"
+      }
+    },
+    {
+      "counts": {
+        "accepted_responses": 856338,
+        "eligible_int": 106073,
+        "matched_head_response": 106073,
+        "next_edge_confirmed": 106073,
+        "not_head": 251388,
+        "reset_recovery_flush_kill": 3931,
+        "roi_cycles": 2610364,
+        "store_response": 494946
+      },
+      "elf_sha256": "89817da7b119f2d38d64fd49847161968a27319c45071cf7b92986c71017a52e",
+      "eligible": 106073,
+      "eligible_roi_pct": 4.063532902,
+      "family": "embench",
+      "name": "statemate",
+      "own_inflight_head_cycles": 106073,
+      "raw_sha256": {
+        "counts.csv": "67f1cf0d01a8dfe1bf852f3acf1f37362c1daf4f4120541f7b7a0703c545430e",
+        "dut.log": "610aee18efb23200ea7fbb6036236fe18becc69a5e7d4654cd436fcef4739861",
+        "memory.json": "96c2f898f221449fca963ba330e28651a450716303553e84e8b6a5d79ad2846b",
+        "profile.json": "882addbf0eb8c868b3e5aa26609dbf6262d565ea00d8fc338724e7c29aae82ab",
+        "responses.csv": "83b9b8fcef6f1324257b83840b2e4a08dda640eeb991eb9031563c7ceb555c32"
+      }
+    },
+    {
+      "counts": {
+        "accepted_responses": 468558,
+        "eligible_int": 107909,
+        "matched_head_response": 107909,
+        "next_edge_confirmed": 107909,
+        "not_head": 220224,
+        "reset_recovery_flush_kill": 8869,
+        "roi_cycles": 2568916,
+        "store_response": 131556
+      },
+      "elf_sha256": "34a2c84b2c1e37427638a7bc10aa0e3ec9118661dbad7083f1596b0c1fc2bfe7",
+      "eligible": 107909,
+      "eligible_roi_pct": 4.20056553,
+      "family": "embench",
+      "name": "ud",
+      "own_inflight_head_cycles": 107909,
+      "raw_sha256": {
+        "counts.csv": "03af200f5cc5ea89a008b5454cbcfbde5946cc3afcad149303cef0cd5032e991",
+        "dut.log": "aeaac4ce8e6c4da82ebb1a5c7b0cb5d653f3f8c79789e3b0981d263cc3e6b656",
+        "memory.json": "b0ae3cc4f3897784b97c24afd74610d1f049b8ba5630bf4b05e58122a39d6d46",
+        "profile.json": "efc17b7fd9e8bb5dd421c637a792704eda96826b832573f2675e44c67f1001cb",
+        "responses.csv": "1c41b980dec200abcce02e5bf67a46fb48106f3544d670417da32578ba6147ff"
+      }
+    },
+    {
+      "counts": {
+        "accepted_responses": 192731,
+        "eligible_int": 31907,
+        "matched_head_response": 31907,
+        "next_edge_confirmed": 31907,
+        "not_head": 70835,
+        "reset_recovery_flush_kill": 428,
+        "roi_cycles": 2053957,
+        "store_response": 89561
+      },
+      "elf_sha256": "7ed46e9144605bbbe601030d821055443c72ed60e9760cc9627cc1b24f70c6d6",
+      "eligible": 31907,
+      "eligible_roi_pct": 1.553440505,
+      "family": "embench",
+      "name": "wikisort",
+      "own_inflight_head_cycles": 31907,
+      "raw_sha256": {
+        "counts.csv": "12916f370fcbe40cd4a457e89e2d09064063e1c904c04a4f1b1a9cf978c04321",
+        "dut.log": "cb58d42a0bbacd2c827f3ec1e9ea223e4b059079e376cebdb9be3f273a356f9f",
+        "memory.json": "81fcfc12deaa8ce3e73c4e8c7d4507e0471bbe8f2472e3e4a60d7de64866e60d",
+        "profile.json": "0f09c123efb38c7a8cbbdda286c84a8289784507e337ac528bdf6c2f3365556e",
+        "responses.csv": "abbbfdcf3ce5c989f4f2def2b44949a79b42611e2bf97716e15753339d5be734"
+      }
+    }
+  ],
+  "controls": [
+    {
+      "all_response_rows": 6,
+      "counts": {
+        "accepted_responses": 7,
+        "eligible_int": 1,
+        "matched_head_response": 1,
+        "next_edge_confirmed": 1,
+        "not_head": 5,
+        "roi_cycles": 102,
+        "store_response": 1
+      },
+      "dmem_ps": 10000,
+      "elf_sha256": "f07f80e4a659c2fd4d30c409a6feaf8c64d4bf7219e07cce28bcdf5d2e303da7",
+      "name": "subwords",
+      "precise_traps": [],
+      "request_ready_period": 1,
+      "wave_sha256": "c86db18311c9dc31fd3bf411022421133b3938e1ea8d060f56d1fec4178ad255"
+    },
+    {
+      "all_response_rows": 6,
+      "counts": {
+        "accepted_responses": 7,
+        "eligible_fp": 1,
+        "eligible_int": 4,
+        "eligible_x0": 1,
+        "matched_head_response": 6,
+        "next_edge_confirmed": 6,
+        "roi_cycles": 207,
+        "store_response": 1
+      },
+      "dmem_ps": 200000,
+      "elf_sha256": "f07f80e4a659c2fd4d30c409a6feaf8c64d4bf7219e07cce28bcdf5d2e303da7",
+      "name": "subwords-slow",
+      "precise_traps": [],
+      "request_ready_period": 3,
+      "wave_sha256": "e0db950f13b0189de84dd130934c1638e884ed8bc44fceb79f2e920d8e788cd4"
+    },
+    {
+      "all_response_rows": 4,
+      "counts": {
+        "accepted_responses": 6,
+        "eligible_int": 2,
+        "error_response": 1,
+        "matched_head_response": 2,
+        "next_edge_confirmed": 2,
+        "not_head": 1,
+        "roi_cycles": 141,
+        "store_response": 2
+      },
+      "dmem_ps": 10000,
+      "elf_sha256": "70ecbc3c1ef0e4dd354d75d2ac5415db60114cd530ff5917074c85425c02481a",
+      "name": "lw-fault",
+      "precise_traps": [
+        [
+          42,
+          2147483744,
+          5,
+          2147483940
+        ]
+      ],
+      "request_ready_period": 1,
+      "wave_sha256": "7dd8db5e31cc06eb441ecd68244ec2b0f447120695ae94e6981a665adc3cbbc2"
+    },
+    {
+      "all_response_rows": 4,
+      "counts": {
+        "accepted_responses": 6,
+        "eligible_int": 2,
+        "error_response": 1,
+        "matched_head_response": 3,
+        "next_edge_confirmed": 2,
+        "not_head": 1,
+        "roi_cycles": 165,
+        "store_response": 2
+      },
+      "dmem_ps": 40000,
+      "elf_sha256": "3f43f87231395412252d4107788ed072e62965cf13a5c90e707fd25a67ab6d45",
+      "name": "flw-fault",
+      "precise_traps": [
+        [
+          46,
+          2147483744,
+          5,
+          2147483940
+        ]
+      ],
+      "request_ready_period": 4,
+      "wave_sha256": "15da830a48b8c2e3f9709dfe82139b9f2379599376fefb3a7297864c4753b7b9"
+    },
+    {
+      "all_response_rows": 1012,
+      "counts": {
+        "accepted_responses": 1986,
+        "eligible_int": 37,
+        "matched_head_response": 37,
+        "next_edge_confirmed": 37,
+        "not_head": 966,
+        "reset_recovery_flush_kill": 9,
+        "roi_cycles": 10419,
+        "store_response": 974
+      },
+      "dmem_ps": 40000,
+      "elf_sha256": "905825fb1ea0ea07fd2fb1a0d5503cb8d2781feb708efe2577b48c9a0d50d67e",
+      "name": "redirect",
+      "precise_traps": [],
+      "request_ready_period": 1,
+      "wave_sha256": "4ceac6692347966ff8755acab912a10311199cf4f0addcff72ebb00af2592074"
+    }
+  ],
+  "core_period_ps": 10000,
+  "families": {
+    "embench": {
+      "accepted_load_responses": 9319714,
+      "eligible": 3019565,
+      "equal_workload_mean_roi_pct": 3.2771293,
+      "equal_workload_roi_pct_by_destination": {
+        "eligible_fp": 0.091552151,
+        "eligible_int": 3.185577148,
+        "eligible_x0": 0.0
+      },
+      "one_cycle_subtraction_ratio_to_C": 1.034234577,
+      "one_cycle_subtraction_ratio_to_original": 1.116396424,
+      "pooled_eligible_pct_of_accepted_load_responses": 32.399760336,
+      "totals": {
+        "accepted_responses": 12543488,
+        "eligible_fp": 14436,
+        "eligible_int": 3005129,
+        "matched_head_response": 3019565,
+        "next_edge_confirmed": 3019565,
+        "not_head": 6214235,
+        "reset_recovery_flush_kill": 85914,
+        "roi_cycles": 89459611,
+        "store_response": 3223774
+      },
+      "workloads": 19
+    },
+    "fp32": {
+      "accepted_load_responses": 87012,
+      "eligible": 42369,
+      "equal_workload_mean_roi_pct": 4.882386962,
+      "equal_workload_roi_pct_by_destination": {
+        "eligible_fp": 4.447194026,
+        "eligible_int": 0.435192937,
+        "eligible_x0": 0.0
+      },
+      "one_cycle_subtraction_ratio_to_C": 1.05330341,
+      "one_cycle_subtraction_ratio_to_original": 1.170542606,
+      "pooled_eligible_pct_of_accepted_load_responses": 48.693283685,
+      "totals": {
+        "accepted_responses": 114578,
+        "eligible_fp": 41217,
+        "eligible_int": 1152,
+        "matched_head_response": 42369,
+        "next_edge_confirmed": 42369,
+        "not_head": 44132,
+        "reset_recovery_flush_kill": 511,
+        "roi_cycles": 481996,
+        "store_response": 27566
+      },
+      "workloads": 8
+    }
+  },
+  "guard_probes": [
+    {
+      "edge": 35,
+      "mode": "other_sequence",
+      "observed": "not_head",
+      "original": "eligible_int"
+    },
+    {
+      "edge": 35,
+      "mode": "head_exception",
+      "observed": "head_state_blocked",
+      "original": "eligible_int"
+    },
+    {
+      "edge": 35,
+      "mode": "flush",
+      "observed": "reset_recovery_flush_kill",
+      "original": "eligible_int"
+    },
+    {
+      "edge": 119,
+      "mode": "killed",
+      "observed": "reset_recovery_flush_kill",
+      "original": "eligible_fp"
+    },
+    {
+      "edge": 35,
+      "mode": "not_ready",
+      "observed": null,
+      "original": "eligible_int"
+    },
+    {
+      "edge": 119,
+      "mode": "error",
+      "observed": "error_response",
+      "original": "eligible_fp"
+    },
+    {
+      "edge": 35,
+      "mode": "completion_busy",
+      "observed": "lsu_completion_busy",
+      "original": "eligible_int"
+    },
+    {
+      "edge": 35,
+      "mode": "int_lane_busy",
+      "observed": "lsu_completion_busy",
+      "original": "eligible_int"
+    },
+    {
+      "edge": 119,
+      "mode": "fp_lane_busy",
+      "observed": "lsu_completion_busy",
+      "original": "eligible_fp"
+    },
+    {
+      "edge": 35,
+      "mode": "int_collision",
+      "observed": "other_writer_same_destination",
+      "original": "eligible_int"
+    },
+    {
+      "edge": 119,
+      "mode": "fp_collision",
+      "observed": "other_writer_same_destination",
+      "original": "eligible_fp"
+    },
+    {
+      "edge": 35,
+      "mode": "independent_write",
+      "observed": "eligible_int",
+      "original": "eligible_int"
+    }
+  ],
+  "memory_ps": 10000,
+  "prior_load_review_sha256": "19b57d73cf47818747553a7d4379d06b7bd53f517cdada328c2d40f491b4ae29",
+  "source_commit": "47c18f98093e3c5bcadbe26114fca7f249cf6bbe"
+}

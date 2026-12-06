@@ -19,6 +19,7 @@ The active optimization branch uses candidate C at 100 MHz with fixed 10 ns memo
 | Document | Purpose |
 | --- | --- |
 | [Project plan](PLAN.md) | Agreed scope, decision process and next milestones |
+| [Incoming load responses on C](docs/evidence/lsu-c-response-eligibility/README.md) | Eligible ROB-head responses by destination, write-port checks and next-edge retirement |
 | [Load dependencies on C](docs/evidence/lsu-c-load-dependencies/README.md) | Load writeback, dependent issue and blocked ROB-head edges across Embench and FP32 |
 | [C and D physical comparison](docs/evidence/lsu-c-head-v1/physical/README.md) | Three-corner global-route timing, area and matched LSU request paths |
 | [Head-store experiment D](docs/evidence/lsu-d-head-store-v1/README.md) | All 27 workloads at 100 and 101.01 MHz with fixed memory service time |

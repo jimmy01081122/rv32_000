@@ -1,6 +1,6 @@
 # RV32 OoO 專案計畫
 
-版本 2.29，2026-12-05 UTC。使用者已選 C、100 MHz 為下一輪架構實驗的比較起點，原始 AP5B 繼續用於判定專案目標。以完整 27 項追蹤 load 寫回、相依指令發射與 ROB 退休，據此共同選擇下一項 RTL 改動。[相依性診斷](docs/evidence/lsu-c-load-dependencies/README.md) · [C／D 實體比較](docs/evidence/lsu-c-head-v1/physical/README.md)
+版本 2.30，2026-12-06 UTC。使用者已選 C、100 MHz 為下一輪架構實驗的比較起點，原始 AP5B 繼續用於判定專案目標。已逐拍核對完整 27 項的外部 load 回應、隊首完整 tag、寫回埠及下一拍實際退休結果。下一項共同決策為是否實作「成功回應當拍退休隊首 load」的獨立 RTL 實驗。[回應資格與決策依據](docs/evidence/lsu-c-response-eligibility/README.md) · [相依性診斷](docs/evidence/lsu-c-load-dependencies/README.md) · [C／D 實體比較](docs/evidence/lsu-c-head-v1/physical/README.md)
 
 固定 10 ns 記憶體與 100 MHz CPU，C 的 Embench／FP32 為原基線的 1.079442×／1.111306×，D 為 1.080791×／1.111253×。兩版面積均達標，兩類效能仍低於各 1.20× 的目標。[C 功能成績](docs/evidence/lsu-c-head-v1/README.md) · [D 同頻與提頻成績](docs/evidence/lsu-d-head-store-v1/README.md)
 
