@@ -1,6 +1,8 @@
 # RV32 OoO 專案計畫
 
-版本 2.30，2026-12-06 UTC。使用者已選 C、100 MHz 為下一輪架構實驗的比較起點，原始 AP5B 繼續用於判定專案目標。已逐拍核對完整 27 項的外部 load 回應、隊首完整 tag、寫回埠及下一拍實際退休結果。下一項共同決策為是否實作「成功回應當拍退休隊首 load」的獨立 RTL 實驗。[回應資格與決策依據](docs/evidence/lsu-c-response-eligibility/README.md) · [相依性診斷](docs/evidence/lsu-c-load-dependencies/README.md) · [C／D 實體比較](docs/evidence/lsu-c-head-v1/physical/README.md)
+版本 2.31，2026-12-12 UTC。以使用者選定的 C、100 MHz、固定 10 ns 記憶體為起點，已完成 E「成功回應當拍寫回與退休隊首 load」獨立實驗。相對原始 AP5B，Embench／FP32 為 **1.092029×／1.130845×**，標準元件面積 **0.991344×**。兩類效能仍需改善。共用實體流程出現 FF hold 違規，另加一顆 rst 緩衝器並重新全域繞線後通過 100 MHz 三角檢查。[E 的完整證據](docs/evidence/lsu-e-incoming-head-v1/README.md)
+
+E 相對 C 有 26 項改善，CRC32 慢 3.431%。建議保留 E 為下一輪候選，先觀測整數 IQ 的 ready、發射順序與 MUL 相依鏈，再共同決定是否改動發射策略。[C 的回應資格](docs/evidence/lsu-c-response-eligibility/README.md) · [相依性診斷](docs/evidence/lsu-c-load-dependencies/README.md) · [C／D 實體比較](docs/evidence/lsu-c-head-v1/physical/README.md)
 
 固定 10 ns 記憶體與 100 MHz CPU，C 的 Embench／FP32 為原基線的 1.079442×／1.111306×，D 為 1.080791×／1.111253×。兩版面積均達標，兩類效能仍低於各 1.20× 的目標。[C 功能成績](docs/evidence/lsu-c-head-v1/README.md) · [D 同頻與提頻成績](docs/evidence/lsu-d-head-store-v1/README.md)
 
@@ -92,8 +94,11 @@ G0 的長篇契約保留於 [歷史文件](docs/archive/README.md)，供追溯�
 | 完整驗證與實體後續 | ACT4、完整 trap／CSR／IEEE-754 覆蓋、詳細繞線與切換活動功耗仍有獨立缺口，見[現況](docs/STATUS.md) |
 | ROOM 實驗 | ROB 空間限制完成功能／全 27 項；兩類分數皆優於 A+B 及仲裁 v1，保留個別退步；最短已測合格 9.8 ns，面積 0.973626× 原基線 |
 | C／D 同流程比較 | C 為 9.8 ns、21,442.72 µm²，D 為 9.9 ns、21,528.84 µm²。[交叉路徑與面積](docs/evidence/lsu-c-head-v1/physical/README.md) |
+| E 的成功回應當拍退休 | [完整驗證與三角時序](docs/evidence/lsu-e-incoming-head-v1/README.md)完成，保留原始違規與修正後資料庫 |
 
-目前 A+B 在 100 MHz 的 Embench／FP32 分數為 **1.073943×／1.088248×**；
+### A+B 歷史結果
+
+A+B 在 100 MHz 的 Embench／FP32 分數為 **1.073943×／1.088248×**；
 同流程標準元件面積 **21,663.036900 µm²**，原基線比 **0.981066×**。
 最短已測合格 9.4 ns，相鄰 9.3 ns SS 實測失敗；100 MHz 與 9.4 ns 兩點各完成
 27 項及 3,629 數值／per-PC 工作量審查。固定 10 ns 記憶體在提頻點需跨兩拍，

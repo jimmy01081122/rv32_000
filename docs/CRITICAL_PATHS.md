@@ -1,5 +1,9 @@
 # 目前已驗證的 critical paths
 
+## E 的 FP EX0 與 reset 路徑
+
+100 MHz、ASAP7 全域繞線估算。共用流程在 FF 的 `rst → u_int_prf.gen_int_prf_storage[30].entry_q[6]` 出現 −4.83 ps hold。額外加入一顆非反相緩衝器並完整重新全域繞線後，同一條路徑為 +7.59 ps。SS 最差 setup 移至 `fp_ex0_req_q[87] → u_fp_execute/cmp_data[107]`，餘裕 +547.57 ps。新檢查的九組回應輸入路徑最小餘裕為 +5,061.88 ps。[E 修正前後時序與回應路徑](evidence/lsu-e-incoming-head-v1/README.md)
+
 ## C 與 D 的 EX0 → 資料記憶體路徑
 
 100 MHz 的 SS 最差 setup 在 C 為 `int_ex0_req_q[71] → dmem_req_addr[17]`，餘裕 +272.29 ps，在 D 為 `int_ex0_req_q[190] → dmem_req_addr[7]`，餘裕 +143.77 ps。兩個起點分別對應基底運算元的 bit 7 與立即數的 bit 0。各製程角、hold 與固定起訖接腳的結果收錄於同流程比較。[C／D 量測證據](evidence/lsu-c-head-v1/physical/README.md)

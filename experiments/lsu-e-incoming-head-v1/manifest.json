@@ -55,7 +55,7 @@
     "fp32_time_speedup_geomean_min": 1.2,
     "standard_cell_area_ratio_max": 1.1
   },
-  "hypothesis": "An aligned incomplete ROB-head store may issue during its first AGU capture, shortening time to a successful memory response.",
+  "hypothesis": "An eligible successful external load response at the ROB head can write back and retire on its handshake edge, one cycle earlier than C.",
   "tooling_reference_commit": "89be789d66e5eb1caddb7dcbeaa443b696eefb67",
   "reference_variants": {
     "baseline": "58a4159da0372b3286758be1e6c1b50f9f28cc27",

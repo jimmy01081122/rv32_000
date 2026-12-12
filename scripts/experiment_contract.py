@@ -55,7 +55,7 @@ def validate_experiment(contract):
         parent_rtl=json.loads(parent.read_text())['candidate_rtl_files_sha256']
         changes={n for n,h in contract['candidate_rtl_files_sha256'].items() if parent_rtl.get(n)!=h}
         if changes!=ROOM_RTL:
-            raise ValueError('candidate changes differ from the isolated D delta')
+            raise ValueError('candidate changes differ from the isolated C-to-candidate delta')
     if set(contract.get('allowed_rtl_changes',[]))!=allowed:
         raise ValueError('only the experiment-specific approved RTL scope is allowed')
     if (sha(MANIFEST)!=contract['baseline_manifest_sha256']

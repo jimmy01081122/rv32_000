@@ -12,13 +12,14 @@ equal subgroup weights; its [inputs and numerical contract](docs/FP32_BALANCED_P
 are frozen in the post-LSU v1 contract; all eight pass formal numerical and
 fixed-time performance measurement.
 
-The active optimization branch uses candidate C at 100 MHz with fixed 10 ns memory service. Project speedups and the area limit remain relative to the frozen post-LSU AP5B baseline.
+This branch evaluates candidate E against the selected parent C at 100 MHz with fixed 10 ns memory service. Project speedups and the area limit remain relative to the frozen post-LSU AP5B baseline.
 
 ## Start here
 
 | Document | Purpose |
 | --- | --- |
 | [Project plan](PLAN.md) | Agreed scope, decision process and next milestones |
+| [Incoming head-load experiment E](docs/evidence/lsu-e-incoming-head-v1/README.md) | All 27 workloads, CRC32 issue order, response paths and reset hold repair |
 | [Incoming load responses on C](docs/evidence/lsu-c-response-eligibility/README.md) | Eligible ROB-head responses by destination, write-port checks and next-edge retirement |
 | [Load dependencies on C](docs/evidence/lsu-c-load-dependencies/README.md) | Load writeback, dependent issue and blocked ROB-head edges across Embench and FP32 |
 | [C and D physical comparison](docs/evidence/lsu-c-head-v1/physical/README.md) | Three-corner global-route timing, area and matched LSU request paths |
@@ -64,6 +65,8 @@ The active optimization branch uses candidate C at 100 MHz with fixed 10 ns memo
 Integer and FP execution can overlap; sustained retirement IPC is at most one.
 The `LQ_ENTRIES` and PRF-port constants do not fully describe the instantiated
 structures; see the architecture inventory before changing their values.
+
+E can write back and retire an eligible head load on the incoming response edge. At 100 MHz E reaches **1.092029× Embench and 1.130845× FP32** relative to AP5B. One additional reset buffer resolves the FF hold violation at global route. Area is **0.991344×** AP5B. [E measurements and limitations](docs/evidence/lsu-e-incoming-head-v1/README.md).
 
 C retires a registered external head-load response. D also lets an eligible head store issue on its first aligned AGU edge. At 100 MHz their Embench and FP32 speedups relative to the original baseline are **1.079442× and 1.111306× for C** and **1.080791× and 1.111253× for D**. The paired global-route measurements identify how the shortcut affects the EX0-to-memory path. [Measured timing and area](docs/evidence/lsu-c-head-v1/physical/README.md).
 

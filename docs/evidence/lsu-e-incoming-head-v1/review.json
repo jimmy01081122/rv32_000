@@ -1,0 +1,485 @@
+{
+  "source_commit": "15f9ee3316647d5191906659786b33805ba3060e",
+  "period_ps": 10000,
+  "memory_ps": 10000,
+  "provenance": {
+    "validator_sha256": "7fb6e823b208ddeacc17769b4a573a8bb5755ae5465d80da695b1cb1a3ca0394",
+    "build_summary_sha256": "424335d1a706e7f27a8f3ce91a9e7992cee54ef2384869ef79a69c69c579c3e5",
+    "qualification_summary_sha256": "58e66702af732c164ec258bc369e939808e1fd8d8b4e5f6331b846c898cd1d04",
+    "normal_simulator_sha256": "94a924ad5736f33e71559729acde3784369acff156f7efc695d3c1dc6e805c65",
+    "assert_simulator_sha256": "6e190e488e180b1d8f85fe4749f70f6f5af90afe2baedf0f3b756a93f4809870",
+    "directed_cases": 18,
+    "spike_cases": 18,
+    "interface_cases": 48,
+    "fixed_time_controls": 58,
+    "finite_fma_values": 3400,
+    "passed": true
+  },
+  "controls": {
+    "pin_cases": 22,
+    "paired_waveforms": 5,
+    "flat_scc": 0
+  },
+  "numeric_values": 3629,
+  "per_pc_retired_work_matches": true,
+  "measurement_sha256": "f98da93c140085dd09c80eb978a92ff1861f08c994504ab39f88b862e5c0f8e5",
+  "speedup": {
+    "C": {
+      "embench": 1.0116600576908716,
+      "fp32": 1.0175816410698384
+    },
+    "original": {
+      "embench": 1.0920285357399016,
+      "fp32": 1.1308447826751373
+    }
+  },
+  "records": [
+    {
+      "name": "fir",
+      "family": "fp32",
+      "group": "dsp",
+      "original": 74311,
+      "C": 65569,
+      "E": 65056
+    },
+    {
+      "name": "iir",
+      "family": "fp32",
+      "group": "dsp",
+      "original": 13523,
+      "C": 12473,
+      "E": 12468
+    },
+    {
+      "name": "fft",
+      "family": "fp32",
+      "group": "dsp",
+      "original": 40867,
+      "C": 32748,
+      "E": 32397
+    },
+    {
+      "name": "pid",
+      "family": "fp32",
+      "group": "dsp",
+      "original": 7248,
+      "C": 7237,
+      "E": 7236
+    },
+    {
+      "name": "gemm",
+      "family": "fp32",
+      "group": "matrix_ml",
+      "original": 133275,
+      "C": 123372,
+      "E": 116050
+    },
+    {
+      "name": "bicg",
+      "family": "fp32",
+      "group": "matrix_ml",
+      "original": 23927,
+      "C": 20619,
+      "E": 20535
+    },
+    {
+      "name": "cholesky",
+      "family": "fp32",
+      "group": "matrix_ml",
+      "original": 194161,
+      "C": 181582,
+      "E": 172806
+    },
+    {
+      "name": "svm",
+      "family": "fp32",
+      "group": "matrix_ml",
+      "original": 43392,
+      "C": 38396,
+      "E": 38187
+    },
+    {
+      "name": "aha-mont64",
+      "family": "embench",
+      "group": null,
+      "original": 5356670,
+      "C": 5354951,
+      "E": 5352835
+    },
+    {
+      "name": "crc32",
+      "family": "embench",
+      "group": null,
+      "original": 5402220,
+      "C": 5054385,
+      "E": 5227784
+    },
+    {
+      "name": "cubic",
+      "family": "embench",
+      "group": null,
+      "original": 14490894,
+      "C": 13709344,
+      "E": 13599111
+    },
+    {
+      "name": "edn",
+      "family": "embench",
+      "group": null,
+      "original": 4754496,
+      "C": 4201403,
+      "E": 4187569
+    },
+    {
+      "name": "huffbench",
+      "family": "embench",
+      "group": null,
+      "original": 3377028,
+      "C": 3175392,
+      "E": 3116474
+    },
+    {
+      "name": "matmult-int",
+      "family": "embench",
+      "group": null,
+      "original": 4193163,
+      "C": 3769946,
+      "E": 3750623
+    },
+    {
+      "name": "minver",
+      "family": "embench",
+      "group": null,
+      "original": 878777,
+      "C": 829898,
+      "E": 823233
+    },
+    {
+      "name": "nbody",
+      "family": "embench",
+      "group": null,
+      "original": 5893151,
+      "C": 5740792,
+      "E": 5711184
+    },
+    {
+      "name": "nettle-aes",
+      "family": "embench",
+      "group": null,
+      "original": 5203513,
+      "C": 4758428,
+      "E": 4748754
+    },
+    {
+      "name": "nettle-sha256",
+      "family": "embench",
+      "group": null,
+      "original": 4307562,
+      "C": 4128929,
+      "E": 4121801
+    },
+    {
+      "name": "nsichneu",
+      "family": "embench",
+      "group": null,
+      "original": 7298679,
+      "C": 6913371,
+      "E": 6304031
+    },
+    {
+      "name": "picojpeg",
+      "family": "embench",
+      "group": null,
+      "original": 5300988,
+      "C": 4754529,
+      "E": 4733485
+    },
+    {
+      "name": "qrduino",
+      "family": "embench",
+      "group": null,
+      "original": 4524180,
+      "C": 4351105,
+      "E": 4282819
+    },
+    {
+      "name": "sglib-combined",
+      "family": "embench",
+      "group": null,
+      "original": 4526268,
+      "C": 4157187,
+      "E": 4013544
+    },
+    {
+      "name": "slre",
+      "family": "embench",
+      "group": null,
+      "original": 4902163,
+      "C": 4336087,
+      "E": 4222011
+    },
+    {
+      "name": "st",
+      "family": "embench",
+      "group": null,
+      "original": 7165107,
+      "C": 6990627,
+      "E": 6952703
+    },
+    {
+      "name": "statemate",
+      "family": "embench",
+      "group": null,
+      "original": 3368567,
+      "C": 2610364,
+      "E": 2582867
+    },
+    {
+      "name": "ud",
+      "family": "embench",
+      "group": null,
+      "original": 2775897,
+      "C": 2568916,
+      "E": 2558569
+    },
+    {
+      "name": "wikisort",
+      "family": "embench",
+      "group": null,
+      "original": 2173042,
+      "C": 2053957,
+      "E": 2039738
+    }
+  ],
+  "diagnosis": {
+    "pid": {
+      "cycle_partition_delta": {
+        "head_wait_fp_load": -1
+      },
+      "largest_pc_shifts": [
+        {
+          "pc": "800001c0",
+          "insn": "00462007",
+          "delta": -1
+        },
+        {
+          "pc": "800001a4",
+          "insn": "800017b7",
+          "delta": 0
+        },
+        {
+          "pc": "800001a8",
+          "insn": "0b878793",
+          "delta": 0
+        },
+        {
+          "pc": "800001ac",
+          "insn": "80002637",
+          "delta": 0
+        },
+        {
+          "pc": "800001b0",
+          "insn": "8cc60613",
+          "delta": 0
+        }
+      ]
+    },
+    "gemm": {
+      "cycle_partition_delta": {
+        "head_wait_fma": 620,
+        "head_wait_fp_load": -7941,
+        "head_wait_integer_other": 1,
+        "store_ack_wait": -2
+      },
+      "largest_pc_shifts": [
+        {
+          "pc": "8000021c",
+          "insn": "00062007",
+          "delta": -6600
+        },
+        {
+          "pc": "8000022c",
+          "insn": "00b775c3",
+          "delta": 620
+        },
+        {
+          "pc": "80000224",
+          "insn": "00052607",
+          "delta": -600
+        },
+        {
+          "pc": "800001e0",
+          "insn": "0007a787",
+          "delta": -440
+        },
+        {
+          "pc": "80000200",
+          "insn": "00072707",
+          "delta": -300
+        }
+      ]
+    },
+    "crc32": {
+      "cycle_partition_delta": {
+        "head_wait_int_load": -174252,
+        "head_wait_integer_other": 347651
+      },
+      "largest_pc_shifts": [
+        {
+          "pc": "80000a9c",
+          "insn": "0007a783",
+          "delta": -174080
+        },
+        {
+          "pc": "800007f8",
+          "insn": "02f50533",
+          "delta": 173740
+        },
+        {
+          "pc": "8000080c",
+          "insn": "00155513",
+          "delta": 173740
+        },
+        {
+          "pc": "800007ec",
+          "insn": "0c472503",
+          "delta": -171
+        },
+        {
+          "pc": "800007f4",
+          "insn": "e6d78793",
+          "delta": 171
+        }
+      ],
+      "schedule": {
+        "C": {
+          "first_issue": 107,
+          "last_issue": 5054326,
+          "intervals": 174079,
+          "patterns": [
+            {
+              "period": 29,
+              "xor": 4,
+              "lui": 3,
+              "addi": 5,
+              "mul": 7,
+              "srli": 16,
+              "lw_retire": 3,
+              "count": 173740
+            },
+            {
+              "period": 42,
+              "xor": 4,
+              "lui": 16,
+              "addi": 18,
+              "mul": 20,
+              "srli": 29,
+              "lw_retire": 3,
+              "count": 170
+            },
+            {
+              "period": 51,
+              "xor": 4,
+              "lui": 3,
+              "addi": 5,
+              "mul": 29,
+              "srli": 38,
+              "lw_retire": 3,
+              "count": 169
+            }
+          ]
+        },
+        "E": {
+          "first_issue": 107,
+          "last_issue": 5227727,
+          "intervals": 174079,
+          "patterns": [
+            {
+              "period": 30,
+              "xor": 3,
+              "lui": 4,
+              "addi": 6,
+              "mul": 8,
+              "srli": 17,
+              "lw_retire": 2,
+              "count": 173740
+            },
+            {
+              "period": 41,
+              "xor": 3,
+              "lui": 15,
+              "addi": 17,
+              "mul": 19,
+              "srli": 28,
+              "lw_retire": 2,
+              "count": 170
+            },
+            {
+              "period": 50,
+              "xor": 3,
+              "lui": 4,
+              "addi": 25,
+              "mul": 28,
+              "srli": 37,
+              "lw_retire": 2,
+              "count": 169
+            }
+          ]
+        }
+      },
+      "paired_periods": [
+        {
+          "C": 29,
+          "E": 30,
+          "count": 173740
+        },
+        {
+          "C": 42,
+          "E": 41,
+          "count": 170
+        },
+        {
+          "C": 51,
+          "E": 50,
+          "count": 169
+        }
+      ],
+      "outside_intervals_delta": -2
+    },
+    "nsichneu": {
+      "cycle_partition_delta": {
+        "head_wait_branch": -189574,
+        "head_wait_int_load": -419770,
+        "recovery": 1,
+        "rob_empty": 3
+      },
+      "largest_pc_shifts": [
+        {
+          "pc": "80000ac4",
+          "insn": "01cf1463",
+          "delta": -3693
+        },
+        {
+          "pc": "80000ae4",
+          "insn": "01cf1463",
+          "delta": -3693
+        },
+        {
+          "pc": "80000b04",
+          "insn": "01cf1463",
+          "delta": -3693
+        },
+        {
+          "pc": "80000b24",
+          "insn": "01cf1463",
+          "delta": -3693
+        },
+        {
+          "pc": "80000b44",
+          "insn": "01cf1463",
+          "delta": -3693
+        }
+      ]
+    }
+  }
+}

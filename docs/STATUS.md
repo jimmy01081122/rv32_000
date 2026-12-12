@@ -1,6 +1,10 @@
 # Current project status
 
-The user selected C for continued optimization on 2026-12-05. The active branch `codex/lsu-c-load-dependencies` restores the qualified C RTL from `47c18f9` and uses a 100 MHz CPU with 10 ns memory service. The project targets remain relative to the original post-LSU baseline. [Load dependency measurements](evidence/lsu-c-load-dependencies/README.md) · [Incoming response eligibility and RTL decision](evidence/lsu-c-response-eligibility/README.md).
+The active branch `codex/lsu-e-incoming-head` evaluates E against the selected C parent at 100 MHz with fixed 10 ns memory service. E retires a successful, eligible head load on the incoming response edge. At `15f9ee3`, 26 of 27 workloads improve relative to C. CRC32 takes 3.431% longer. The full trace shows that the load-dependent XOR issues earlier while the multiply chain starts later. [E results and paired traces](evidence/lsu-e-incoming-head-v1/README.md) · [C response study](evidence/lsu-c-response-eligibility/README.md).
+
+E reaches **1.092029× Embench and 1.130845× FP32** relative to the original AP5B baseline. Both 1.20× goals remain open. The common global-route flow fails FF hold by 4.83 ps. An additional reset buffer and full global reroute recover positive hold slack (+7.59 ps) at 100 MHz with area **0.991344×** baseline. This E-specific repair is tracked separately. The next proposed study is a passive integer issue-queue analysis before selecting another RTL change.
+
+## Selected parent and comparison
 
 C and D have completed full-core regression, the common 27-workload suite and the common ASAP7 global-route flow. Relative to the original baseline at 100 MHz, C reaches 1.079442× Embench and 1.111306× FP32. D reaches 1.080791× and 1.111253×. Both meet the standard-cell area target. The two performance targets remain open. [C workload results](evidence/lsu-c-head-v1/README.md) · [D workload results](evidence/lsu-d-head-store-v1/README.md).
 

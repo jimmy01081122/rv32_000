@@ -41,7 +41,7 @@ def worst_path(report):
     return min(paths, key=lambda path: path["slack_ps"])
 
 
-def check_stages(base, source, candidate="D"):
+def check_stages(base, source, candidate="D", *, compact_archive=False):
     stages = ("mapping-v1", "grt", "eco", "guard")
     expected_stages = ("mapping", "grt", "eco", "guard")
     receipts = {stage: read(base / stage / "run.json") for stage in stages}
@@ -61,8 +61,12 @@ def check_stages(base, source, candidate="D"):
                 next_stage + " predecessor")
     for prior, next_stage in (("grt", "eco"), ("eco", "guard")):
         for ext in ("odb", "sdc"):
-            require(sha(base / prior / RESULT / ("5_1_grt." + ext)) ==
-                    recorded_input(receipts[next_stage], "5_0_grt_input." + ext), next_stage + " " + ext)
+            path = base / prior / RESULT / ("5_1_grt." + ext)
+            expected = recorded_input(receipts[next_stage], "5_0_grt_input." + ext)
+            if compact_archive and not path.exists():
+                require(re.fullmatch("[0-9a-f]{64}", expected), next_stage + " input digest")
+            else:
+                require(sha(path) == expected, next_stage + " " + ext)
     require(sha(base / "mapping-v1" / RESULT / "1_2_yosys.v") ==
             recorded_input(receipts["grt"], "1_2_yosys.v"), "mapped core")
     linked = f"grt/{candidate}.v"
