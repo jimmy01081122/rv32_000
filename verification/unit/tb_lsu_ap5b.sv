@@ -58,6 +58,9 @@ module tb_lsu_ap5b;
   // Instantiate DUT
   rv32_ooo_lsu dut (
     .head_store_incomplete(1'b0),
+    `ifdef RV32_INCOMING_HEAD_PORTS
+    .head_load_open(1'b0), .incoming_head_load(),
+    `endif
     .load_bypass_room(1'b1),
     .clk               (clk),
     .rst               (rst),

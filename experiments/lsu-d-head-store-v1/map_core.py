@@ -14,7 +14,7 @@ def load_file(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--candidate", choices=("C", "D"), default="D")
+    parser.add_argument("--candidate", choices=("C", "D", "E"), default="D")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     root = Path.cwd().resolve()
@@ -22,7 +22,7 @@ def main():
     from baseline_contract import sha
     from experiment_contract import load_experiment
     from run_physical_job import execute, write_json
-    experiment_id = {"C": "lsu-c-head-v1", "D": "lsu-d-head-store-v1"}[args.candidate]
+    experiment_id = {"C": "lsu-c-head-v1", "D": "lsu-d-head-store-v1", "E": "lsu-e-incoming-head-v1"}[args.candidate]
     manifest = root / "experiments" / experiment_id / "manifest.json"
     experiment, _ = load_experiment(manifest)
     base = root / "build/experiments" / experiment_id

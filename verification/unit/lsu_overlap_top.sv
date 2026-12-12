@@ -51,6 +51,9 @@ module lsu_overlap_top
   wire head_store_incomplete = 1'b0;
   rv32_ooo_lsu dut (
     .*,
+    `ifdef RV32_INCOMING_HEAD_PORTS
+    .head_load_open(1'b0), .incoming_head_load(),
+    `endif
     .load_bypass_room(1'b1),
     .clk(clk), .rst(rst), .core_state(run ? CORE_RUN : BRANCH_ROLLBACK),
     .dmem_pending(pending), .disp_valid(1'b0), .disp_uop('0),

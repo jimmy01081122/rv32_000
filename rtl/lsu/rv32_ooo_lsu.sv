@@ -4,6 +4,7 @@
 // AP5B: Registered Load Response & LSU Timing Decoupling
 // Architecture Spec §20–§22 | Uop Spec §21–§22
 
+`define RV32_INCOMING_HEAD_PORTS
 module rv32_ooo_lsu
   import rv32_ooo_params::*;
   import rv32_ooo_types::*;
@@ -14,6 +15,8 @@ module rv32_ooo_lsu
   input  core_state_e core_state,
   // At least two ROB slots free; affects only a new first-head bypass.
   input  logic        load_bypass_room,
+  input  logic        head_load_open,
+  output logic        incoming_head_load,
 
   // dmem pending record — drives ROB alias guard (arch_spec §15.2)
   output dmem_pending_t dmem_pending,
@@ -432,6 +435,17 @@ module rv32_ooo_lsu
   wire fwd_reg_flushed      = flush_valid && is_older_rob(flush_rob_tag, fwd_reg_req.uop.rob_tag);
   wire misalign_reg_flushed = flush_valid && is_older_rob(flush_rob_tag, misalign_reg_req.uop.rob_tag);
 
+  // The ROB supplies its registered head identity on sq_retire_rob_tag even
+  // when the head is a load. All existing LSU completion sources have priority.
+  function automatic logic writes_load_dst(input completion_t cmp, input renamed_dst_t dst);
+    return dst.valid && cmp.valid && cmp.result_valid && cmp.result_domain == dst.domain &&
+           cmp.result_phys == dst.new_phys;
+  endfunction
+  assign incoming_head_load = head_load_open && in_flight_valid && !in_flight_is_store &&
+      in_flight_rob_tag == sq_retire_rob_tag && dmem_rsp_valid && dmem_rsp_ready &&
+      !dmem_rsp_error && !flush_valid && !in_flight_killed && !fwd_reg_valid && !misalign_reg_valid &&
+      !writes_load_dst(int_cmp, in_flight_load_req.uop.dst) && !writes_load_dst(fp_cmp, in_flight_load_req.uop.dst);
+
   assign lsu_can_accept_fwd      = !fwd_reg_valid || fwd_reg_ack;
   assign lsu_can_accept_misalign = !misalign_reg_valid || misalign_reg_ack;
 
@@ -475,6 +489,14 @@ module rv32_ooo_lsu
       ld_cmp.exception.valid = 1'b1;
       ld_cmp.exception.cause = EXC_LOAD_ADDR_MISALIGNED;
       ld_cmp.exception.tval  = misalign_reg_addr;
+    end else if (incoming_head_load) begin
+      ld_cmp.valid         = 1'b1;
+      ld_cmp.rob_tag       = in_flight_rob_tag;
+      ld_cmp.result_valid  = in_flight_load_req.uop.dst.valid;
+      ld_cmp.result_domain = in_flight_load_req.uop.dst.domain;
+      ld_cmp.result_phys   = in_flight_load_req.uop.dst.new_phys;
+      ld_cmp.result_data   = extract_load_data(dmem_rsp_rdata, in_flight_addr[1:0],
+          in_flight_load_req.uop.mem.size, in_flight_load_req.uop.mem.load_ext);
     end
   end
 
@@ -656,7 +678,7 @@ module rv32_ooo_lsu
           end
         end else begin
           // External load response
-          if (!kill_in_flight) begin
+          if (!kill_in_flight && !incoming_head_load) begin
             rsp_buf_valid    <= 1'b1;
             rsp_buf_is_store <= 1'b0;
             rsp_buf_rdata    <= dmem_rsp_rdata;
@@ -719,6 +741,11 @@ module rv32_ooo_lsu
               sq[in_flight_sq_idx].retired && sq[in_flight_sq_idx].req_sent)
         else $error("[LSU B] Accepted head store lost tracking or marking!");
     end
+  end
+
+  always_ff @(posedge clk) begin
+    if (!rst && $past(!rst && incoming_head_load))
+      assert (!rsp_buf_valid && !in_flight_valid);
   end
 
   // Assertion 1: accepted request remains tracked until response handshake

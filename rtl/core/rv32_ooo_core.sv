@@ -403,12 +403,14 @@ module rv32_ooo_core
     .frm                  (frm)
   );
 
-  logic lsu_load_bypass_room;
+  logic lsu_load_bypass_room, head_load_open, incoming_head_load;
   rv32_ooo_rob u_rob (
     .clk                  (clk),
     .rst                  (rst),
     .core_state           (core_state),
     .lsu_load_bypass_room  (lsu_load_bypass_room),
+    .head_load_open    (head_load_open),
+    .incoming_head_load(incoming_head_load),
     .dmem_pending         (dmem_pending),
     .alloc_valid          (rob_alloc_valid),
     .alloc_uop            (rob_alloc_uop),
@@ -585,6 +587,8 @@ module rv32_ooo_core
     .rst               (rst),
     .core_state        (core_state),
     .load_bypass_room  (lsu_load_bypass_room),
+    .head_load_open    (head_load_open),
+    .incoming_head_load(incoming_head_load),
     .dmem_pending      (dmem_pending),
     .disp_valid        (int_disp_valid),
     .disp_uop          (int_disp_uop),

@@ -55,6 +55,9 @@ module lsu_marking_top
   logic head_store_incomplete;
   rv32_ooo_rob room_rob (
     .*,
+    `ifdef RV32_INCOMING_HEAD_PORTS
+    .head_load_open(), .incoming_head_load(1'b0),
+    `endif
     .clk(clk), .rst(rst), .core_state(), .lsu_load_bypass_room(room_available),
     .dmem_pending('0), .alloc_valid(room_alloc_valid), .alloc_uop(room_uop),
     .alloc_ready(room_alloc_ready), .alloc_rob_tag(room_tag),
@@ -95,6 +98,9 @@ module lsu_marking_top
   rv32_ooo_lsu dut (
     .*,
 `ifdef ROOM_CANDIDATE
+    `ifdef RV32_INCOMING_HEAD_PORTS
+    .head_load_open(1'b0), .incoming_head_load(),
+    `endif
     .load_bypass_room(room_available),
 `endif
     .clk(clk), .rst(rst), .core_state(run ? CORE_RUN : BRANCH_ROLLBACK),

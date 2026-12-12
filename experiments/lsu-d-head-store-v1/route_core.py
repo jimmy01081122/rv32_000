@@ -19,7 +19,7 @@ def require(condition, message):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--candidate", choices=("C", "D"), default="D")
+    parser.add_argument("--candidate", choices=("C", "D", "E"), default="D")
     parser.add_argument("stage", choices=["grt", "eco", "guard"])
     parser.add_argument("--from", dest="prior", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
@@ -32,7 +32,7 @@ def main():
     from link_shared import REL, MODULE, modules, interface
     from compare_mapped import canonical_graph
     here = Path(__file__).resolve()
-    experiment_id = {"C": "lsu-c-head-v1", "D": "lsu-d-head-store-v1"}[args.candidate]
+    experiment_id = {"C": "lsu-c-head-v1", "D": "lsu-d-head-store-v1", "E": "lsu-e-incoming-head-v1"}[args.candidate]
     base = root / "build/experiments" / experiment_id
     prior, out = args.prior.resolve(), args.out.resolve()
     require(prior.is_relative_to(base) and out.is_relative_to(base) and not out.exists(), "invalid stage directories")

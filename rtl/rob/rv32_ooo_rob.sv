@@ -2,6 +2,7 @@
 // Circular buffer (16 entries), in-order retirement, safe store retirement protocol, commit trace
 // Architecture Spec §15, §23, §24, §25, §29 | Uop Spec §20
 
+`define RV32_INCOMING_HEAD_PORTS
 module rv32_ooo_rob
   import rv32_ooo_params::*;
   import rv32_ooo_types::*;
@@ -12,6 +13,8 @@ module rv32_ooo_rob
   output core_state_e core_state,
   // Registered occupancy only: never depends on current request/retirement ready.
   output logic        lsu_load_bypass_room,
+  output logic        head_load_open,
+  input  logic        incoming_head_load,
 
   // dmem pending record (§15.2) — alias guard
   input  dmem_pending_t dmem_pending,
@@ -111,18 +114,22 @@ module rv32_ooo_rob
   // Retirement signals
   // Only a successful registered response for the oldest load may retire early.
   // Recovery is decided by registered head state, independently of this preview.
-  wire retire_buffered_load = !rst && (current_state == CORE_RUN) && rob_head_valid &&
-                              head_entry.is_load && !head_entry.completed && !head_entry.exception.valid &&
+  assign head_load_open = !rst && (current_state == CORE_RUN) && rob_head_valid &&
+                          head_entry.is_load && !head_entry.completed && !head_entry.exception.valid;
+  wire retire_buffered_load = head_load_open &&
                               dmem_pending.buffered_load_valid && (dmem_pending.buffered_load_tag == head_entry.tag);
   wire retire_completed = rob_head_completed && !rob_head_exception && store_ready_to_retire && (current_state == CORE_RUN);
 
-  wire can_retire = retire_completed || retire_buffered_load;
+  wire can_retire = retire_completed || retire_buffered_load || incoming_head_load;
   assign retire_valid = can_retire;
   always_comb begin
     retire_entry = head_entry;
     if (retire_buffered_load) begin
       retire_entry.completed = 1'b1;
       retire_entry.result_data = dmem_pending.buffered_load_data;
+    end else if (incoming_head_load) begin
+      retire_entry.completed = 1'b1;
+      retire_entry.result_data = ld_cmp.result_data;
     end
   end
   assign retire_fp_valid     = retire_completed && head_entry.fp_flags_valid;
@@ -333,6 +340,10 @@ module rv32_ooo_rob
 
 `ifndef SYNTHESIS
   always_ff @(posedge clk) begin
+    if (incoming_head_load) begin
+      assert (head_load_open && !retire_buffered_load && !retire_completed && ld_cmp.valid &&
+              ld_cmp.rob_tag == head_entry.tag && !ld_cmp.exception.valid);
+    end
     if (retire_buffered_load) begin
       assert (ld_cmp.valid && !ld_cmp.exception.valid && ld_cmp.rob_tag == head_entry.tag &&
               ld_cmp.result_data == retire_entry.result_data && !head_entry.is_store &&
