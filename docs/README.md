@@ -1,6 +1,6 @@
 # Documentation index
 
-Updated 2026-11-18 (Asia/Taipei). Begin with current documents below. A historical PASS or
+Updated 2026-12-12 (UTC). Begin with current documents below. A historical PASS or
 signoff label applies only to the source/configuration and checks in that record.
 
 ## Current documents
@@ -9,6 +9,9 @@ signoff label applies only to the source/configuration and checks in that record
 | --- | --- |
 | [Project README](../README.md) | Entry point and development commands |
 | [Project plan](../PLAN.md) | Agreed direction, review process, proposed targets and milestones |
+| [Mobile SoC](MOBILE_SOC.md) | Proposed architecture, RTOS, multimedia and 3D integration |
+| [Device access ordering](evidence/soc-mmio-preflight/README.md) | Data-port and retirement evidence on CPU E |
+| [CPU E](evidence/lsu-e-incoming-head-v1/README.md) | Last CPU-only implementation and measurements |
 | [ROB-space results](LSU_ROB_ROOM_REVIEW.md) | Complete functional and 27-workload comparison, with links to physical qualification |
 | [ROB-space arbitration](../experiments/lsu-rob-room-v1/README.md) | Frozen occupancy-guard experiment and reproduction commands |
 | [Arbitration results](LSU_ARBITRATION_REVIEW.md) | Full-set parent comparison, individual regressions and next choice |
@@ -17,7 +20,7 @@ signoff label applies only to the source/configuration and checks in that record
 | [Critical paths](CRITICAL_PATHS.md) | Verified parent setup/hold inventory with raw report identities |
 | [Status](STATUS.md) | Evidence and unresolved implementation/verification gaps |
 | [A+B experiment and divider diagnosis](LSU_AB_REVIEW.md) | Complete functional/PPA/two-clock evidence, PID arbitration mechanism and read-only DIV diagnosis |
-| [Current architecture map](ARCHITECTURE_MAP.md) | Current A+B diagram, source-checked capacities and candidate optimization directions |
+| [A+B architecture map](ARCHITECTURE_MAP.md) | Current A+B diagram, source-checked capacities and candidate optimization directions |
 | [Current bottlenecks and proposals](BOTTLENECK_ANALYSIS.md) | Latest A+B update with retained B study, full-suite wait positions and candidate choices |
 | [Directions 1/3/5 first study](OPTIMIZATION_135_STUDY.md) | Completed A same-flow physical/two-clock comparison, FP scheduling observations and native path analysis |
 | [Architecture](../architecture_spec.md) | Implemented structures and architectural obligations |

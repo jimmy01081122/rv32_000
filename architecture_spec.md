@@ -1,8 +1,6 @@
 # RV32 OoO architecture: implementation and requirements
 
-Version 0.11 — 2026-11-16 (Asia/Taipei). Status: AP5B baseline frozen; independent A, B and A+B parent experiments research-qualified; active bounded-arbitration candidate has completed functional/all27 cycle review, with physical qualification unmeasured. A+B completed shared-flow physical and both full workload operating points. Performance targets remain unmet.
-
-See the [current A+B architecture map and candidate directions](docs/ARCHITECTURE_MAP.md) for a source-checked diagram.
+CPU inventory updated 2026-12-12. See [E](docs/evidence/lsu-e-incoming-head-v1/README.md) for the current load response path and measured CPU scope. The [SoC proposal](docs/MOBILE_SOC.md) records integration work separately. The [A+B architecture map](docs/ARCHITECTURE_MAP.md) covers an earlier CPU revision.
 
 This document distinguishes observed RTL structure from required architectural
 behavior. Describing an implementation does not certify its correctness.

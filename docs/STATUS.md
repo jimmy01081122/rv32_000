@@ -1,8 +1,16 @@
 # Current project status
 
-The active branch `codex/lsu-e-incoming-head` evaluates E against the selected C parent at 100 MHz with fixed 10 ns memory service. E retires a successful, eligible head load on the incoming response edge. At `15f9ee3`, 26 of 27 workloads improve relative to C. CRC32 takes 3.431% longer. The full trace shows that the load-dependent XOR issues earlier while the multiply chain starts later. [E results and paired traces](evidence/lsu-e-incoming-head-v1/README.md) · [C response study](evidence/lsu-c-response-eligibility/README.md).
+## Mobile SoC transition · 2026-12-12
 
-E reaches **1.092029× Embench and 1.130845× FP32** relative to the original AP5B baseline. Both 1.20× goals remain open. The common global-route flow fails FF hold by 4.83 ps. An additional reset buffer and full global reroute recover positive hold slack (+7.59 ps) at 100 MHz with area **0.991344×** baseline. This E-specific repair is tracked separately. The next proposed study is a passive integer issue-queue analysis before selecting another RTL change.
+The [project plan](../PLAN.md) now targets a RISC-V mobile communication device with a software-driven 3D simulation. The [SoC design](MOBILE_SOC.md) is a proposal. The current CPU and testbench still run bare-metal ELFs. There is no integrated AXI4-Lite fabric, interrupt controller, multimedia subsystem, RTOS or 3D front end in this revision.
+
+The [first diagnostic](evidence/soc-mmio-preflight/README.md) demonstrates why the CPU needs device access ordering. Both E simulators accept a wrong-path load at the data port even though it never retires. Review the device ordering rule and bridge interface before connecting peripherals with read side effects. The integer issue study is deferred.
+
+## Last CPU experiment
+
+The branch `codex/lsu-e-incoming-head` evaluated E against the selected C parent at 100 MHz with fixed 10 ns memory service. E retires a successful, eligible head load on the incoming response edge. At `15f9ee3`, 26 of 27 workloads improve relative to C. CRC32 takes 3.431% longer. The full trace shows that the load-dependent XOR issues earlier while the multiply chain starts later. [E results and paired traces](evidence/lsu-e-incoming-head-v1/README.md) · [C response study](evidence/lsu-c-response-eligibility/README.md).
+
+E reaches **1.092029× Embench and 1.130845× FP32** relative to the original AP5B baseline. Both 1.20× goals remain open. The common global-route flow fails FF hold by 4.83 ps. An additional reset buffer and full global reroute recover positive hold slack (+7.59 ps) at 100 MHz with area **0.991344×** baseline. This E-specific repair is tracked separately.
 
 ## Selected parent and comparison
 

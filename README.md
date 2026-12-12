@@ -1,24 +1,30 @@
-# RV32 OoO CPU research project
+# RISC-V mobile communication SoC
 
-A scalar, single-retirement-width RISC-V core targeting RV32IMF + Zicsr,
-developed with SystemVerilog and open-source simulation and ASIC design tools.
-The execution environment is bare metal. This is an architecture and PPA research
-project; tape-out is outside the agreed scope.
+The project aims to build an interactive mobile communication device around our
+SystemVerilog RV32 core. The planned SoC connects display, input, video, audio
+and communication devices through AXI4-Lite control registers. Firmware, drivers,
+an RTOS port, a custom RTOS and applications will drive a simulated 3D handset.
 
-General embedded performance and single-precision floating-point performance
-are equally important project objectives. Workload qualification and the post-LSU AP5B baseline are frozen for independent architecture experiments.
-The selected FP32 set has four control/DSP and four matrix/ML kernels with
-equal subgroup weights; its [inputs and numerical contract](docs/FP32_BALANCED_PROPOSAL.md)
-are frozen in the post-LSU v1 contract; all eight pass formal numerical and
-fixed-time performance measurement.
-
-This branch evaluates candidate E against the selected parent C at 100 MHz with fixed 10 ns memory service. Project speedups and the area limit remain relative to the frozen post-LSU AP5B baseline.
+**Current state** — The available implementation is a bare-metal scalar
+out-of-order RV32IMF + Zicsr target with a Verilator testbench. The SoC bus,
+peripherals, RTOS ports and 3D client are planned. The first diagnostic reproduced
+an accepted wrong-path read at the CPU data port. Device ordering is the first
+integration issue. Development uses open-source tools and the current host.
+Tape-out remains outside the agreed scope.
 
 ## Start here
 
 | Document | Purpose |
 | --- | --- |
 | [Project plan](PLAN.md) | Agreed scope, decision process and next milestones |
+| [SoC architecture and demo](docs/MOBILE_SOC.md) | Proposed hardware, software, 3D data flow and acceptance tests |
+| [Device ordering diagnostic](docs/evidence/soc-mmio-preflight/README.md) | Reproduce the speculative access hazard on E |
+| [Current status](docs/STATUS.md) | Implementation evidence, gaps and next decisions |
+
+## CPU research archive
+
+| Document | Purpose |
+| --- | --- |
 | [Incoming head-load experiment E](docs/evidence/lsu-e-incoming-head-v1/README.md) | All 27 workloads, CRC32 issue order, response paths and reset hold repair |
 | [Incoming load responses on C](docs/evidence/lsu-c-response-eligibility/README.md) | Eligible ROB-head responses by destination, write-port checks and next-edge retirement |
 | [Load dependencies on C](docs/evidence/lsu-c-load-dependencies/README.md) | Load writeback, dependent issue and blocked ROB-head edges across Embench and FP32 |
@@ -30,9 +36,8 @@ This branch evaluates candidate E against the selected parent C at 100 MHz with 
 | [LSU arbitration experiment](experiments/lsu-load-arb-v1/README.md) | Full functional/cycle results; FP32 gain and Embench regression, physical gate unmeasured |
 | [Arbitration regression diagnosis](docs/LSU_ARBITRATION_DIAGNOSIS.md) | Raw-cycle store costs, cancelled speculative reads and proposed ROB-space guard |
 | [Current critical paths](docs/CRITICAL_PATHS.md) | ROB-space setup/hold paths and archived A+B comparison |
-| [Current status](docs/STATUS.md) | Measured checks, implementation drift and open verification gaps |
 | [A+B experiment and divider diagnosis](docs/LSU_AB_REVIEW.md) | Completed functional/PPA/two-clock results, PID arbitration mechanism and next choices |
-| [Current architecture diagram](docs/ARCHITECTURE_MAP.md) | A+B datapath, capacities, measured bottlenecks and candidate improvement directions |
+| [A+B architecture diagram](docs/ARCHITECTURE_MAP.md) | A+B datapath, capacities, measured bottlenecks and candidate improvement directions |
 | [Earlier bottleneck study](docs/BOTTLENECK_ANALYSIS.md) | November 6 B-reference analysis and links to the completed A+B result |
 | [Directions 1/3/5 first study](docs/OPTIMIZATION_135_STUDY.md) | Completed isolated A common-flow comparison, verified FP observations and native path analysis |
 | [Architecture](architecture_spec.md) | Current implementation inventory and architectural requirements |
@@ -48,7 +53,7 @@ This branch evaluates candidate E against the selected parent C at 100 MHz with 
 | [Session handoff](docs/SESSION_HANDOFF.md) | Environment bring-up evidence and reproduction details |
 | [Documentation index](docs/README.md) | Current documents and historical references |
 
-## Implementation snapshot
+## CPU implementation snapshot
 
 | Component | Current implementation |
 | --- | --- |
@@ -126,9 +131,9 @@ then runs matched off/fast qualifications on the same RTL. The
 The approved main FP32 policy is `-ffp-contract=fast -fno-fast-math` (also the
 qualifier default); use `--fp-contract off` for sensitivity checks. The post-LSU
 baseline is frozen. Independent A, B and A+B studies now have complete
-functional and global-route research reviews; the [current comparison](docs/LSU_AB_REVIEW.md)
+functional and global-route research reviews; the [A+B comparison](docs/LSU_AB_REVIEW.md)
 uses shared FPU mapping, hold40 and the same ready guard. Both performance
-goals remain unmet. A+B is the qualified parent for the new arbitration experiment at 100 MHz,
+goals remain unmet. A+B was the qualified parent for the arbitration experiment at 100 MHz,
 with five individual regressions against A retained for review. Faster qualified
 CPU clocks require two cycles to sample the fixed 10 ns memory service and
 produce slower system time on these complete suites.

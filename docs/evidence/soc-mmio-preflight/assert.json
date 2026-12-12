@@ -1,0 +1,68 @@
+{
+  "gcc": "15.2.0",
+  "sim_sha256": "6e190e488e180b1d8f85fe4749f70f6f5af90afe2baedf0f3b756a93f4809870",
+  "probe_sha256": "895a4045cb083d3bfe4266b761c4e8ea3e450f39db5cea2205265641e4221562",
+  "address": "0x40000000",
+  "cases": [
+    {
+      "case": "load-live-ready1",
+      "retired": 1,
+      "accepted": 1,
+      "matches": true,
+      "elf_sha256": "009eb2ed1da87551d4694feb050fb5bee9ef8f6b256f09721677e6e7fbc372bb"
+    },
+    {
+      "case": "load-squashed-ready1",
+      "retired": 0,
+      "accepted": 1,
+      "matches": false,
+      "elf_sha256": "99dc2f693e5374e32a86708c3ddf362317a590b758e5a385d12619b2fe566e72"
+    },
+    {
+      "case": "store-live-ready1",
+      "retired": 1,
+      "accepted": 1,
+      "matches": true,
+      "elf_sha256": "d846ed2f936ee6498ae36dcb0d18045fce7a2763166702c36a87dc3f27f699c4"
+    },
+    {
+      "case": "store-squashed-ready1",
+      "retired": 0,
+      "accepted": 0,
+      "matches": true,
+      "elf_sha256": "9e47a66adaa2c64a3f82ffe7bcc2818f4f340cfbdcee96bdae3c4e6dc651e7e2"
+    },
+    {
+      "case": "load-live-ready4",
+      "retired": 1,
+      "accepted": 1,
+      "matches": true,
+      "elf_sha256": "009eb2ed1da87551d4694feb050fb5bee9ef8f6b256f09721677e6e7fbc372bb"
+    },
+    {
+      "case": "load-squashed-ready4",
+      "retired": 0,
+      "accepted": 1,
+      "matches": false,
+      "elf_sha256": "99dc2f693e5374e32a86708c3ddf362317a590b758e5a385d12619b2fe566e72"
+    },
+    {
+      "case": "store-live-ready4",
+      "retired": 1,
+      "accepted": 1,
+      "matches": true,
+      "elf_sha256": "d846ed2f936ee6498ae36dcb0d18045fce7a2763166702c36a87dc3f27f699c4"
+    },
+    {
+      "case": "store-squashed-ready4",
+      "retired": 0,
+      "accepted": 0,
+      "matches": true,
+      "elf_sha256": "9e47a66adaa2c64a3f82ffe7bcc2818f4f340cfbdcee96bdae3c4e6dc651e7e2"
+    }
+  ],
+  "violations": [
+    "load-squashed-ready1",
+    "load-squashed-ready4"
+  ]
+}
