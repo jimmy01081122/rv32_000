@@ -6,8 +6,10 @@ and communication devices through AXI4-Lite control registers. Firmware, drivers
 an RTOS port, a custom RTOS and applications will drive a simulated 3D handset.
 
 **Current state** — The available implementation is a bare-metal scalar
-out-of-order RV32IMF + Zicsr target with a Verilator testbench. The SoC bus,
-peripherals, RTOS ports and 3D client are planned. The first diagnostic reproduced
+out-of-order RV32IMF + Zicsr target with a Verilator testbench. The [bare-metal text prototype](verification/soc/text_pair/README.md)
+runs two RV32 instances with separate AXI4-Lite master bridges and simulated
+peripherals. Text comes first, followed by voice and video. RTOS selection
+is deferred. The full interconnect, device RTL and 3D client remain planned. The first diagnostic reproduced
 an accepted wrong-path read at the CPU data port. Device ordering is the first
 integration issue. Development uses open-source tools and the current host.
 Tape-out remains outside the agreed scope.
@@ -18,6 +20,7 @@ Tape-out remains outside the agreed scope.
 | --- | --- |
 | [Project plan](PLAN.md) | Agreed scope, decision process and next milestones |
 | [SoC architecture and demo](docs/MOBILE_SOC.md) | Proposed hardware, software, 3D data flow and acceptance tests |
+| [Two-node text exchange](verification/soc/text_pair/README.md) | Bare-metal firmware, bridge checks, backpressure and negative controls |
 | [Device ordering diagnostic](docs/evidence/soc-mmio-preflight/README.md) | Reproduce the speculative access hazard on E |
 | [Current status](docs/STATUS.md) | Implementation evidence, gaps and next decisions |
 

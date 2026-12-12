@@ -2,7 +2,9 @@
 
 ## Mobile SoC transition · 2026-12-12
 
-The [project plan](../PLAN.md) now targets a RISC-V mobile communication device with a software-driven 3D simulation. The [SoC design](MOBILE_SOC.md) is a proposal. The current CPU and testbench still run bare-metal ELFs. There is no integrated AXI4-Lite fabric, interrupt controller, multimedia subsystem, RTOS or 3D front end in this revision.
+The [project plan](../PLAN.md) now targets a RISC-V mobile communication device with a software-driven 3D simulation. The selected communication sequence is text between two simulated devices, then voice and video. Hardware interfaces and bare-metal firmware come first. RTOS selection is deferred.
+
+The [two-node prototype](../verification/soc/text_pair/README.md) uses two independent RTL CPUs and AXI4-Lite master bridges. Both firmwares run on their own simulated RAM. The link and peripheral slave are host models. The fixed message exchange works with split write channels and delayed responses. Disconnection and corruption suppress the reply. Interactive text entry, reconnect, a complete fabric, interrupts, multimedia and 3D remain open. See the [SoC proposal](MOBILE_SOC.md).
 
 The [first diagnostic](evidence/soc-mmio-preflight/README.md) demonstrates why the CPU needs device access ordering. Both E simulators accept a wrong-path load at the data port even though it never retires. Review the device ordering rule and bridge interface before connecting peripherals with read side effects. The integer issue study is deferred.
 

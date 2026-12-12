@@ -1,0 +1,5 @@
+PASS bridge transactions=147 midflight_resets=3
+PASS normal tick=574 A_received=[B: Hello A!] B_received=[A: Hello B!] A_status=0 B_status=0
+PASS stalled tick=835 A_received=[B: Hello A!] B_received=[A: Hello B!] A_status=0 B_status=0
+PASS cut tick=20000 A_received=[] B_received=[] A_status=-1 B_status=-1
+PASS corrupt tick=20000 A_received=[] B_received=[] A_status=-1 B_status=1
