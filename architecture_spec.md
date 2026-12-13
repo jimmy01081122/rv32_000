@@ -39,12 +39,12 @@ them is a qualification issue, not an implicit specification change.
 | Instruction FIFO / request tracking | 8 / 4 entries | [frontend](rtl/frontend/rv32_ooo_frontend.sv) |
 | Predictor | 64-entry direct-mapped BTB, 64-entry two-bit BHT; no RAS storage | frontend |
 | Store queue | 16 `sq_slot_t` slots | [LSU](rtl/lsu/rv32_ooo_lsu.sv) |
-| Load tracking | One in-flight record and one AP5B response buffer | LSU |
+| Load tracking | One in-flight record, one response buffer and 16 deferred device read slots | LSU |
 | External data transactions | `MAX_DMEM_OUTSTANDING=1` | parameters and LSU |
 
 Important parameter/implementation differences:
 
-- `LQ_ENTRIES=16` and `lq_entry_t` exist, but no 16-entry load queue is instantiated.
+- `LQ_ENTRIES=16` and `lq_entry_t` exist, but no general load queue is instantiated.
   Rename's LQ/SQ tag fields are zeroed; the LSU tracks stores using its local slots
   and ROB identities. These fields are not evidence of working generation-tagged queues.
 - `INT_PRF_READ_PORTS=3`, `INT_PRF_WRITE_PORTS=1` and
@@ -95,44 +95,39 @@ including instruction faults, release slots without entering decode. The native
 port assumes at least one cycle of response latency and a joint reset with the
 memory adapter. See the [fetch regressions](verification/soc/cache_preflight/README.md).
 
-The data side admits one
-external transaction. The frozen AP5B baseline blocks new data requests while a
-response buffer is valid. A, including the current A+B composition, permits a new request on the same edge
-that a successful registered response is consumed, only with no external
-in-flight transaction and no flush. Faulting or unconsumed responses continue
-to block requests. This does not bypass the external response register or
-accept a second external outstanding transaction. `dmem_pending.valid` covers
-the old buffered response before the handoff edge and the new in-flight request
-after it, with the corresponding tag. Isolated A retains the baseline SQ marking protocol.
+The data port admits one external transaction. A successful buffered RAM
+response may hand off to a new RAM request in the same cycle. A faulting or
+unconsumed response blocks new requests. The [E implementation](experiments/lsu-e-incoming-head-v1/README.md)
+can retire a successful authorized load on the incoming response edge.
+Buffered completion remains available when that path is busy.
 
-Isolated B retains the baseline response-buffer exclusion. Its store change,
-also present in A+B, lets a RUN-state ROB-head store with full tag match, captured
-address/data, no exception and no flush request in its SQ-marking cycle. Successful response still
-precedes retirement. A+B combines both mechanisms while retaining store priority
-when a store and an otherwise eligible load compete for the single data port.
-The [complete A+B review](docs/LSU_AB_REVIEW.md) records the resulting PID
-regression, same-flow physical qualification and both full workload points.
-The current candidate adds a bounded load opportunity at first head-store marking,
-then uses the marked bit to restore store priority. An offered external load is
-held through backpressure until handshake or recovery; safety/disambiguation
-guards remain in force. The selected ROB-space refinement additionally requires
-at least two free ROB slots for a new first-head bypass. ROB exports
-`lsu_load_bypass_room = (rob_count <= 14)` through core wiring to LSU's
-`load_bypass_room`; this compares the existing registered count and adds no state.
-The held-load branch and uncontended loads ignore this pressure gate. See the
-[active experiment](experiments/lsu-rob-room-v1/README.md).
-The independent [ROB-space physical results](docs/LSU_ROB_ROOM_PHYSICAL.md) give its timing and standard-cell area. No C head
-lookahead has been implemented. The frozen
-baseline includes neither A nor B.
+Ordinary loads may issue speculatively and forward from a covering older
+store. Unresolved or partially overlapping older stores block them. A new
+eligible RAM read can bypass a store on the first head-store marking cycle
+if at least two ROB slots are free. A held RAM request retains ownership
+through backpressure until acceptance or recovery.
 
-The LSU checks older stores, forwards from a fully covering older store, and
-stalls on unresolved or partial-overlap dependencies. Stores require ROB-head
-authorization. External loads advance upstream only on a data request handshake;
-internal forwarding/misalignment uses its own buffered acceptance path. Successful
-stores acknowledge retirement on the response handshake. A store error suppresses
-that acknowledgement and transfers tag/address ownership to the AP5B response
-buffer for a cause-7 exception completion before ROB trap entry; it writes no PRF
-result. Load errors retain cause 5. `mtval` preserves the original byte address.
+The [prototype device window](experiments/soc-mmio-order-v1/README.md) covers
+`0x40000000` through `0x40000fff` on the data port. It accepts naturally
+aligned words only. A narrow access raises load/store access fault (5/7).
+Misalignment takes precedence (4/6). A local fault produces no external
+request. The SQ reports local store faults to the ROB through the LSU
+completion bus and withholds the retirement acknowledgement.
+
+A valid device load leaves EX0 when captured in the slot indexed by its ROB
+index. Each slot holds the full ROB tag, word offset and destination. Only
+the valid, incomplete and exception-free head load with an exact tag match
+may request a read. There is no store forwarding for these reads. A held
+RAM offer, active transaction or buffered response must drain first.
+Acceptance transfers the slot to the normal in-flight record. Recovery
+clears unissued slots. The ROB currently recovers only at retirement.
+
+Stores require ROB-head authorization. The external response acknowledges
+a successful store. A failed response delivers the precise access exception
+through the response buffer. `mtval` preserves the original byte address.
+The device model defines what an accepted transaction does on error. The
+CPU cannot undo the transaction. The final address map, fetch restrictions
+at the SoC decoder and IRQ behavior are still open.
 
 The default simulation model updates memory on accepted stores. Optional ready
 throttling and one-shot address-selected load/store faults support the

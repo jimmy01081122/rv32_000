@@ -1,0 +1,161 @@
+{
+  "scope": "Native CPU regression, 10 ns core and memory. No physical timing claim.",
+  "commit": "48eb160d7992e4deab24b299b7073735c26e4b17",
+  "build_and_qualification": {
+    "validator_sha256": "7fb6e823b208ddeacc17769b4a573a8bb5755ae5465d80da695b1cb1a3ca0394",
+    "build_summary_sha256": "e29419747b289d350b8a1fb253bdada7050bd45fdc97f5ed4206a444fb5a9c54",
+    "qualification_summary_sha256": "3161df26e3b5bf0bf1c726603dc27bd876139922ec20d8e5fe72d4edbcb0234d",
+    "normal_simulator_sha256": "e90db9a833ae2143750c0a413c2b08f30235c68f34ba00d10127f82041fba9b4",
+    "assert_simulator_sha256": "9a8e62123cabf578e95faa95c46e42848c91ee25abee34492c23c93b1f4833b4",
+    "directed_cases": 18,
+    "spike_cases": 18,
+    "interface_cases": 48,
+    "fixed_time_controls": 58,
+    "finite_fma_values": 3400,
+    "passed": true
+  },
+  "measurement_sha256": "3a93baba801981072e51a3403c3ae0bb50f5266e73017758d8c8f38c2eef001f",
+  "identical_to_fetch_recovery": [
+    "cycles",
+    "profile.json",
+    "memory.json"
+  ],
+  "checked_fp32_values": 3629,
+  "workloads": [
+    {
+      "family": "fp32",
+      "name": "fir",
+      "cycles": 65056
+    },
+    {
+      "family": "fp32",
+      "name": "iir",
+      "cycles": 12468
+    },
+    {
+      "family": "fp32",
+      "name": "fft",
+      "cycles": 32397
+    },
+    {
+      "family": "fp32",
+      "name": "pid",
+      "cycles": 7236
+    },
+    {
+      "family": "fp32",
+      "name": "gemm",
+      "cycles": 116050
+    },
+    {
+      "family": "fp32",
+      "name": "bicg",
+      "cycles": 20535
+    },
+    {
+      "family": "fp32",
+      "name": "cholesky",
+      "cycles": 172806
+    },
+    {
+      "family": "fp32",
+      "name": "svm",
+      "cycles": 38187
+    },
+    {
+      "family": "embench",
+      "name": "aha-mont64",
+      "cycles": 5352835
+    },
+    {
+      "family": "embench",
+      "name": "crc32",
+      "cycles": 5227784
+    },
+    {
+      "family": "embench",
+      "name": "cubic",
+      "cycles": 13599111
+    },
+    {
+      "family": "embench",
+      "name": "edn",
+      "cycles": 4187569
+    },
+    {
+      "family": "embench",
+      "name": "huffbench",
+      "cycles": 3116474
+    },
+    {
+      "family": "embench",
+      "name": "matmult-int",
+      "cycles": 3750623
+    },
+    {
+      "family": "embench",
+      "name": "minver",
+      "cycles": 823233
+    },
+    {
+      "family": "embench",
+      "name": "nbody",
+      "cycles": 5711184
+    },
+    {
+      "family": "embench",
+      "name": "nettle-aes",
+      "cycles": 4748754
+    },
+    {
+      "family": "embench",
+      "name": "nettle-sha256",
+      "cycles": 4121801
+    },
+    {
+      "family": "embench",
+      "name": "nsichneu",
+      "cycles": 6304031
+    },
+    {
+      "family": "embench",
+      "name": "picojpeg",
+      "cycles": 4733485
+    },
+    {
+      "family": "embench",
+      "name": "qrduino",
+      "cycles": 4282819
+    },
+    {
+      "family": "embench",
+      "name": "sglib-combined",
+      "cycles": 4013544
+    },
+    {
+      "family": "embench",
+      "name": "slre",
+      "cycles": 4222011
+    },
+    {
+      "family": "embench",
+      "name": "st",
+      "cycles": 6952703
+    },
+    {
+      "family": "embench",
+      "name": "statemate",
+      "cycles": 2582867
+    },
+    {
+      "family": "embench",
+      "name": "ud",
+      "cycles": 2558569
+    },
+    {
+      "family": "embench",
+      "name": "wikisort",
+      "cycles": 2039738
+    }
+  ]
+}

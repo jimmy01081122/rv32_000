@@ -9,9 +9,10 @@ an RTOS port, a custom RTOS and applications will drive a simulated 3D handset.
 out-of-order RV32IMF + Zicsr target with a Verilator testbench. The [bare-metal text prototype](verification/soc/text_pair/README.md)
 runs two RV32 instances with separate AXI4-Lite master bridges and simulated
 peripherals. Text comes first, followed by voice and video. RTOS selection
-is deferred. The full interconnect, device RTL and 3D client remain planned. The first diagnostic reproduced
-an accepted wrong-path read at the CPU data port. Device ordering is the first
-integration issue. Development uses open-source tools and the current host.
+is deferred. The full interconnect, device RTL and 3D client remain planned. The [device-ordering regression](experiments/soc-mmio-order-v1/README.md) verifies
+ordered reads and writes in the provisional 4 KiB device window. The complete
+address map and peripheral access rules are still under review.
+Development uses open-source tools and the current host.
 Tape-out remains outside the agreed scope.
 
 ## Start here
@@ -70,7 +71,7 @@ Tape-out remains outside the agreed scope.
 | Frontend | 8-entry instruction FIFO, 4-entry fetch tracking, 64-entry BTB and 64-entry two-bit BHT |
 | Integer / FP PRF interfaces | 4 read / 3 write ports; 4 read / 2 write ports |
 | Store queue | 16 allocated slots |
-| Load tracking | One external transaction plus AP5B response buffer; no allocated 16-entry LQ |
+| Load tracking | One external transaction, one response buffer and 16 ROB-indexed slots for deferred device reads |
 | Data-memory requests | At most one outstanding transaction |
 
 Integer and FP execution can overlap; sustained retirement IPC is at most one.

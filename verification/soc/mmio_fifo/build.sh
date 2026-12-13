@@ -2,9 +2,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
 src=verification/soc/mmio_fifo
-modes=(base)
+modes=(current)
 if [[ ${1:-} == --study ]]; then
-    modes+=(hold head)
+    modes=(base hold head)
 elif [[ $# -ne 0 ]]; then
     echo "usage: $0 [--study]" >&2
     exit 2

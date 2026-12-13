@@ -10,7 +10,9 @@ The [two-node prototype](../verification/soc/text_pair/README.md) uses two indep
 
 [Fetch recovery](../experiments/soc-fetch-recovery-v1/README.md) at `8f73048` keeps old-path requests in order until their responses arrive and restricts CSR interrupt restoration to MRET. Both builds passed all 48 [pre-cache cases](../verification/soc/cache_preflight/README.md). At the nominal 10 ns operating point all 27 cycle counts, ROI profiles and memory audits match E. Physical timing and area have not been rerun for this revision.
 
-The [first diagnostic](evidence/soc-mmio-preflight/README.md) demonstrates why the CPU needs device access ordering. Both E simulators and the repaired core accept a wrong-path load at the data port even though it never retires. The [AXI4-Lite FIFO study](../verification/soc/mmio_fifo/README.md) now reproduces a lost FIFO item, a load forwarded from a store without reading the device, and two loads that consume items in reverse program order. Waiting in EX0 for the ROB head stalls older instructions in the test variant. Waiting before issue for every load passes all ten cases but delays ordinary RAM reads. Production RTL is unchanged. Device ordering remains open. The integer issue study is deferred.
+[Device ordering](../experiments/soc-mmio-order-v1/README.md) at `48eb160` addresses the [original data-port hazard](evidence/soc-mmio-preflight/README.md) for the test window `0x40000000–0x40000fff`. Device reads wait in ROB-indexed slots and issue only with full head-tag authorization. Device stores use the existing head-store path. Narrow accesses and misaligned stores now trap before a transaction can reach this device. RAM retains speculative reads. Both builds passed the native ordering, fault and mixed-traffic tests. All ten [AXI4-Lite FIFO cases](../verification/soc/mmio_fifo/README.md) pass. At 10 ns core and memory, all 27 workload cycle counts, memory audits and profiles match the fetch-recovery parent. The two-node exchange takes 58 more ticks under normal timing and 80 more with stalls. Area and timing are unmeasured for this RTL.
+
+The next S1 decisions concern the device map, decode errors, legal widths and register semantics. The integer issue study is deferred.
 
 ## Last CPU experiment
 
@@ -149,7 +151,7 @@ remain preserved. Both performance goals remain unmet.
 
 | Topic | Current finding | Follow-up |
 | --- | --- | --- |
-| LQ | Parameter/type declarations exist; no allocated LQ array | Review actual load tracking before queue/outstanding-request changes |
+| LQ | 16 deferred device read slots. No general load queue | Review actual load tracking before queue/outstanding-request changes |
 | Store queue | 16 local `sq_slot_t` entries; package proposal differs | Document and test allocation, forwarding, retirement and flush identities |
 | PRF ports | Integer 4R/3W, FP 4R/2W; some constants still describe G0 | Reconcile configuration semantics in a separately reviewed code change |
 | Frontend | Dynamic BTB/BHT, four tracked fetches, no RAS storage | Measure predictor/recovery behavior before optimization |

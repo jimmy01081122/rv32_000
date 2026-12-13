@@ -11,6 +11,7 @@ signoff label applies only to the source/configuration and checks in that record
 | [Project plan](../PLAN.md) | Agreed direction, review process, proposed targets and milestones |
 | [Mobile SoC](MOBILE_SOC.md) | Proposed architecture, RTOS, multimedia and 3D integration |
 | [Fetch recovery](../experiments/soc-fetch-recovery-v1/README.md) | Delayed instruction responses, FENCE.I and the 27-workload regression against E |
+| [Device ordering implementation](../experiments/soc-mmio-order-v1/README.md) | ROB-head authorization, precise faults, RAM and device regression |
 | [AXI4-Lite FIFO tests](../verification/soc/mmio_fifo/README.md) | FIFO read side effects and progress under backpressure |
 | [Device access ordering](evidence/soc-mmio-preflight/README.md) | Data-port and retirement evidence on CPU E |
 | [CPU E](evidence/lsu-e-incoming-head-v1/README.md) | Parent of the fetch fix and most recent global-route measurements |

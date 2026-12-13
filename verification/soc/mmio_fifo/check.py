@@ -41,7 +41,9 @@ def main():
     parser.add_argument("--study", action="store_true",
                         help="Require the exact failures and reference behavior of the original study")
     options = parser.parse_args()
-    modes = ("base", "hold", "head") if options.study else ("base",)
+    modes = ("base", "hold", "head") if options.study else ("current",)
+    target = OUT / ("study.json" if options.study else "safety.json")
+    target.unlink(missing_ok=True)
     records, failures = [], []
     for mode in modes:
         for timing in ("fast", "slow"):
@@ -49,6 +51,13 @@ def main():
                 row = sample(mode, test, timing)
                 passed = bool(row["done"] and (row["bus"], row["loads"]) == expected
                               and not row["forwarded"])
+                if not options.study:
+                    # The independent RAM read must still overlap DIVU. FIFO
+                    # reads cannot be accepted until the older division retires.
+                    if test == "RAM":
+                        passed = passed and 0 < row["first_ar"] < row["div_retire"]
+                    else:
+                        passed = passed and row["first_ar"] > row["div_retire"]
                 name = f"{mode}/{timing}/{test}"
                 end = {"RAM": 24, "FORWARD": 32}.get(test, 36) if row["done"] else 12
                 pcs = [off for off in range(0, end + 4, 4) if test != "SQUASH" or off != 20]
@@ -58,7 +67,6 @@ def main():
                 records.append(dict(name=name, passed=passed, **row))
                 if not (historical(mode, test, row, passed) if options.study else passed):
                     failures.append(name)
-    target = OUT / ("study.json" if options.study else "safety.json")
     target.write_text(json.dumps(records, indent=2) + "\n")
     if failures:
         raise SystemExit(f"Unexpected results: {failures}")

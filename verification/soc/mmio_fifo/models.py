@@ -1,5 +1,7 @@
 """Generate isolated negative controls and an all-load reference under build/."""
 from pathlib import Path
+import hashlib
+import subprocess
 import sys
 
 out = Path("build/soc/mmio-study")
@@ -17,6 +19,18 @@ def model(mode):
     dst = out / mode
     dst.mkdir(parents=True, exist_ok=True)
     files = rtl.copy()
+    # The controls were defined on the pre-fix LSU. Keep them separate
+    # from the current RTL and require the original source bytes.
+    if mode in ("base", "hold", "head"):
+        name = "rtl/lsu/rv32_ooo_lsu.sv"
+        revision = "070ef2fa9496070c0f43443484a0bcb0e75c0fdf"
+        source = subprocess.check_output(["git", "show", f"{revision}:{name}"])
+        if hashlib.sha256(source).hexdigest() != "69a37d3ea575f43b206f2f6df559de2a5926796da1819e72d590fc7e294d8ab5":
+            raise ValueError("Historical LSU source changed")
+        saved = dst / Path(name).name
+        saved.write_bytes(source)
+        files[files.index(name)] = str(saved)
+
 
     def patch(module, changes):
         src, = [f for f in files if f.endswith("/" + module + ".sv")]
@@ -48,7 +62,7 @@ def model(mode):
         patch("rv32_ooo_core", [
             ("rv32_ooo_int_iq u_int_iq (", "rv32_ooo_int_iq u_int_iq (\n"
              "    .head_load_open, .head_tag(sq_retire_rob_tag),")])
-    elif mode != "base":
+    elif mode not in ("base", "current"):
         raise ValueError(mode)
 
     # Export observations from the existing unmodified CPU/bridge fixture.

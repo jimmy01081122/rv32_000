@@ -1,0 +1,24 @@
+{
+  "pins": "PASS cycles=49491 reverse_order_loads=8192 slots=16 concurrent=1 RAM_backpressure=1 flush=1 reset=1",
+  "simulators": {
+    "normal": "e90db9a833ae2143750c0a413c2b08f30235c68f34ba00d10127f82041fba9b4",
+    "assert": "9a8e62123cabf578e95faa95c46e42848c91ee25abee34492c23c93b1f4833b4"
+  },
+  "native": {
+    "count": 8,
+    "results_sha256": "f4740d9d9e4f0f01175a7509c546bb8582355c401a551a34aa02661b7d6b5be6"
+  },
+  "fault": {
+    "count": 40,
+    "results_sha256": "eda788eddf95ac24cb14dfc4fe0d14da8b86d7f7b79b22074a883744eab933d2"
+  },
+  "mixed": {
+    "elf": "25d9dcc0a0bc8bc95faa091745e59ee39a6d94889b3080747ba59daa5ab9fc1d",
+    "trace": "34860ff4d74fdcf3fc798d9517ec87db7afd0ee6c70e44d9ce56db475f0e1f8d",
+    "retired": 5133,
+    "device_reads": 768,
+    "device_writes": 512,
+    "accepted_ram_reads": 257,
+    "retired_ram_reads": 256
+  }
+}
