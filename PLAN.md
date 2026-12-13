@@ -1,6 +1,6 @@
 # RISC-V 行動通訊 SoC 專案計畫
 
-版本 3.6，2026-12-13 UTC
+版本 3.7，2026-12-13 UTC
 
 **目標是讓使用者能在互動式 3D 模擬中操作一台由自研 RISC-V 處理器執行軟體的行動通訊裝置。** 系統需整合 AXI4-Lite 匯流排、顯示、輸入、視訊、音訊與通訊周邊，並提供從啟動程式、驅動、RTOS、服務到應用程式的完整軟體堆疊。專案包含自研 RTOS，並以現有 RTOS 做整合參考。
 
@@ -12,7 +12,7 @@
 
 [雙端裸機原型](verification/soc/text_pair/README.md)已在兩個 CPU 實例上完成固定文字問答。接收端使用讀取不會清除的測試暫存器。接下來要處理正式裝置的存取順序，並驗證任意文字輸入與連線恢復。
 
-[原生指令埠修正](experiments/soc-fetch-recovery-v1/README.md)已處理重導後的舊回應及 FENCE.I 的 CSR 副作用，並維持 E 在原記憶體時序下的 27 項週期結果。S1 的裝置存取排序仍待實作。
+[原生指令埠修正](experiments/soc-fetch-recovery-v1/README.md)已處理重導後的舊回應及 FENCE.I 的 CSR 副作用，並維持 E 在原記憶體時序下的 27 項週期結果。[S1 裝置順序實驗](verification/soc/mmio_fifo/README.md)已重現 FIFO 資料遺失、漏讀與顛倒。正式裝置存取排序仍待選定方案並實作。
 
 ## 已確認的架構方向
 

@@ -1,0 +1,714 @@
+[
+  {
+    "name": "base/fast/SQUASH",
+    "passed": false,
+    "done": 1,
+    "bus": "RR",
+    "loads": [
+      34
+    ],
+    "retired_offsets": [
+      0,
+      4,
+      8,
+      12,
+      16,
+      24,
+      28,
+      32,
+      36
+    ],
+    "forwarded": 0,
+    "blocked_tail": 0,
+    "div_retire": 52,
+    "first_ar": 20,
+    "last_retire": 72
+  },
+  {
+    "name": "base/fast/LIVE",
+    "passed": true,
+    "done": 1,
+    "bus": "RR",
+    "loads": [
+      17,
+      34
+    ],
+    "retired_offsets": [
+      0,
+      4,
+      8,
+      12,
+      16,
+      20,
+      24,
+      28,
+      32,
+      36
+    ],
+    "forwarded": 0,
+    "blocked_tail": 0,
+    "div_retire": 52,
+    "first_ar": 20,
+    "last_retire": 70
+  },
+  {
+    "name": "base/fast/FORWARD",
+    "passed": false,
+    "done": 1,
+    "bus": "W",
+    "loads": [
+      99
+    ],
+    "retired_offsets": [
+      0,
+      4,
+      8,
+      12,
+      16,
+      20,
+      24,
+      28,
+      32
+    ],
+    "forwarded": 1,
+    "blocked_tail": 0,
+    "div_retire": 52,
+    "first_ar": 0,
+    "last_retire": 63
+  },
+  {
+    "name": "base/fast/REORDER",
+    "passed": false,
+    "done": 1,
+    "bus": "RR",
+    "loads": [
+      34,
+      17
+    ],
+    "retired_offsets": [
+      0,
+      4,
+      8,
+      12,
+      16,
+      20,
+      24,
+      28,
+      32,
+      36
+    ],
+    "forwarded": 0,
+    "blocked_tail": 0,
+    "div_retire": 52,
+    "first_ar": 22,
+    "last_retire": 66
+  },
+  {
+    "name": "base/fast/RAM",
+    "passed": true,
+    "done": 1,
+    "bus": "M",
+    "loads": [
+      2147484343
+    ],
+    "retired_offsets": [
+      0,
+      4,
+      8,
+      12,
+      16,
+      20,
+      24
+    ],
+    "forwarded": 0,
+    "blocked_tail": 0,
+    "div_retire": 52,
+    "first_ar": 20,
+    "last_retire": 58
+  },
+  {
+    "name": "base/slow/SQUASH",
+    "passed": false,
+    "done": 1,
+    "bus": "RR",
+    "loads": [
+      34
+    ],
+    "retired_offsets": [
+      0,
+      4,
+      8,
+      12,
+      16,
+      24,
+      28,
+      32,
+      36
+    ],
+    "forwarded": 0,
+    "blocked_tail": 0,
+    "div_retire": 52,
+    "first_ar": 21,
+    "last_retire": 80
+  },
+  {
+    "name": "base/slow/LIVE",
+    "passed": true,
+    "done": 1,
+    "bus": "RR",
+    "loads": [
+      17,
+      34
+    ],
+    "retired_offsets": [
+      0,
+      4,
+      8,
+      12,
+      16,
+      20,
+      24,
+      28,
+      32,
+      36
+    ],
+    "forwarded": 0,
+    "blocked_tail": 0,
+    "div_retire": 52,
+    "first_ar": 21,
+    "last_retire": 80
+  },
+  {
+    "name": "base/slow/FORWARD",
+    "passed": false,
+    "done": 1,
+    "bus": "W",
+    "loads": [
+      99
+    ],
+    "retired_offsets": [
+      0,
+      4,
+      8,
+      12,
+      16,
+      20,
+      24,
+      28,
+      32
+    ],
+    "forwarded": 1,
+    "blocked_tail": 0,
+    "div_retire": 52,
+    "first_ar": 0,
+    "last_retire": 69
+  },
+  {
+    "name": "base/slow/REORDER",
+    "passed": false,
+    "done": 1,
+    "bus": "RR",
+    "loads": [
+      34,
+      17
+    ],
+    "retired_offsets": [
+      0,
+      4,
+      8,
+      12,
+      16,
+      20,
+      24,
+      28,
+      32,
+      36
+    ],
+    "forwarded": 0,
+    "blocked_tail": 0,
+    "div_retire": 52,
+    "first_ar": 25,
+    "last_retire": 76
+  },
+  {
+    "name": "base/slow/RAM",
+    "passed": true,
+    "done": 1,
+    "bus": "M",
+    "loads": [
+      2147484343
+    ],
+    "retired_offsets": [
+      0,
+      4,
+      8,
+      12,
+      16,
+      20,
+      24
+    ],
+    "forwarded": 0,
+    "blocked_tail": 0,
+    "div_retire": 52,
+    "first_ar": 21,
+    "last_retire": 61
+  },
+  {
+    "name": "hold/fast/SQUASH",
+    "passed": false,
+    "done": 0,
+    "bus": "",
+    "loads": [],
+    "retired_offsets": [
+      0,
+      4,
+      8,
+      12
+    ],
+    "forwarded": 0,
+    "blocked_tail": 459,
+    "div_retire": 52,
+    "first_ar": 0,
+    "last_retire": 52
+  },
+  {
+    "name": "hold/fast/LIVE",
+    "passed": false,
+    "done": 0,
+    "bus": "",
+    "loads": [],
+    "retired_offsets": [
+      0,
+      4,
+      8,
+      12
+    ],
+    "forwarded": 0,
+    "blocked_tail": 459,
+    "div_retire": 52,
+    "first_ar": 0,
+    "last_retire": 52
+  },
+  {
+    "name": "hold/fast/FORWARD",
+    "passed": true,
+    "done": 1,
+    "bus": "WR",
+    "loads": [
+      17
+    ],
+    "retired_offsets": [
+      0,
+      4,
+      8,
+      12,
+      16,
+      20,
+      24,
+      28,
+      32
+    ],
+    "forwarded": 0,
+    "blocked_tail": 0,
+    "div_retire": 52,
+    "first_ar": 59,
+    "last_retire": 67
+  },
+  {
+    "name": "hold/fast/REORDER",
+    "passed": false,
+    "done": 0,
+    "bus": "",
+    "loads": [],
+    "retired_offsets": [
+      0,
+      4,
+      8,
+      12
+    ],
+    "forwarded": 0,
+    "blocked_tail": 459,
+    "div_retire": 52,
+    "first_ar": 0,
+    "last_retire": 52
+  },
+  {
+    "name": "hold/fast/RAM",
+    "passed": true,
+    "done": 1,
+    "bus": "M",
+    "loads": [
+      2147484343
+    ],
+    "retired_offsets": [
+      0,
+      4,
+      8,
+      12,
+      16,
+      20,
+      24
+    ],
+    "forwarded": 0,
+    "blocked_tail": 0,
+    "div_retire": 52,
+    "first_ar": 20,
+    "last_retire": 58
+  },
+  {
+    "name": "hold/slow/SQUASH",
+    "passed": false,
+    "done": 0,
+    "bus": "",
+    "loads": [],
+    "retired_offsets": [
+      0,
+      4,
+      8,
+      12
+    ],
+    "forwarded": 0,
+    "blocked_tail": 459,
+    "div_retire": 52,
+    "first_ar": 0,
+    "last_retire": 52
+  },
+  {
+    "name": "hold/slow/LIVE",
+    "passed": false,
+    "done": 0,
+    "bus": "",
+    "loads": [],
+    "retired_offsets": [
+      0,
+      4,
+      8,
+      12
+    ],
+    "forwarded": 0,
+    "blocked_tail": 459,
+    "div_retire": 52,
+    "first_ar": 0,
+    "last_retire": 52
+  },
+  {
+    "name": "hold/slow/FORWARD",
+    "passed": true,
+    "done": 1,
+    "bus": "WR",
+    "loads": [
+      17
+    ],
+    "retired_offsets": [
+      0,
+      4,
+      8,
+      12,
+      16,
+      20,
+      24,
+      28,
+      32
+    ],
+    "forwarded": 0,
+    "blocked_tail": 0,
+    "div_retire": 52,
+    "first_ar": 65,
+    "last_retire": 80
+  },
+  {
+    "name": "hold/slow/REORDER",
+    "passed": false,
+    "done": 0,
+    "bus": "",
+    "loads": [],
+    "retired_offsets": [
+      0,
+      4,
+      8,
+      12
+    ],
+    "forwarded": 0,
+    "blocked_tail": 459,
+    "div_retire": 52,
+    "first_ar": 0,
+    "last_retire": 52
+  },
+  {
+    "name": "hold/slow/RAM",
+    "passed": true,
+    "done": 1,
+    "bus": "M",
+    "loads": [
+      2147484343
+    ],
+    "retired_offsets": [
+      0,
+      4,
+      8,
+      12,
+      16,
+      20,
+      24
+    ],
+    "forwarded": 0,
+    "blocked_tail": 0,
+    "div_retire": 52,
+    "first_ar": 21,
+    "last_retire": 61
+  },
+  {
+    "name": "head/fast/SQUASH",
+    "passed": true,
+    "done": 1,
+    "bus": "R",
+    "loads": [
+      17
+    ],
+    "retired_offsets": [
+      0,
+      4,
+      8,
+      12,
+      16,
+      24,
+      28,
+      32,
+      36
+    ],
+    "forwarded": 0,
+    "blocked_tail": 0,
+    "div_retire": 52,
+    "first_ar": 64,
+    "last_retire": 72
+  },
+  {
+    "name": "head/fast/LIVE",
+    "passed": true,
+    "done": 1,
+    "bus": "RR",
+    "loads": [
+      17,
+      34
+    ],
+    "retired_offsets": [
+      0,
+      4,
+      8,
+      12,
+      16,
+      20,
+      24,
+      28,
+      32,
+      36
+    ],
+    "forwarded": 0,
+    "blocked_tail": 0,
+    "div_retire": 52,
+    "first_ar": 57,
+    "last_retire": 74
+  },
+  {
+    "name": "head/fast/FORWARD",
+    "passed": true,
+    "done": 1,
+    "bus": "WR",
+    "loads": [
+      17
+    ],
+    "retired_offsets": [
+      0,
+      4,
+      8,
+      12,
+      16,
+      20,
+      24,
+      28,
+      32
+    ],
+    "forwarded": 0,
+    "blocked_tail": 0,
+    "div_retire": 52,
+    "first_ar": 60,
+    "last_retire": 68
+  },
+  {
+    "name": "head/fast/REORDER",
+    "passed": true,
+    "done": 1,
+    "bus": "RR",
+    "loads": [
+      17,
+      34
+    ],
+    "retired_offsets": [
+      0,
+      4,
+      8,
+      12,
+      16,
+      20,
+      24,
+      28,
+      32,
+      36
+    ],
+    "forwarded": 0,
+    "blocked_tail": 0,
+    "div_retire": 52,
+    "first_ar": 59,
+    "last_retire": 72
+  },
+  {
+    "name": "head/fast/RAM",
+    "passed": true,
+    "done": 1,
+    "bus": "M",
+    "loads": [
+      2147484343
+    ],
+    "retired_offsets": [
+      0,
+      4,
+      8,
+      12,
+      16,
+      20,
+      24
+    ],
+    "forwarded": 0,
+    "blocked_tail": 0,
+    "div_retire": 52,
+    "first_ar": 55,
+    "last_retire": 63
+  },
+  {
+    "name": "head/slow/SQUASH",
+    "passed": true,
+    "done": 1,
+    "bus": "R",
+    "loads": [
+      17
+    ],
+    "retired_offsets": [
+      0,
+      4,
+      8,
+      12,
+      16,
+      24,
+      28,
+      32,
+      36
+    ],
+    "forwarded": 0,
+    "blocked_tail": 0,
+    "div_retire": 52,
+    "first_ar": 65,
+    "last_retire": 80
+  },
+  {
+    "name": "head/slow/LIVE",
+    "passed": true,
+    "done": 1,
+    "bus": "RR",
+    "loads": [
+      17,
+      34
+    ],
+    "retired_offsets": [
+      0,
+      4,
+      8,
+      12,
+      16,
+      20,
+      24,
+      28,
+      32,
+      36
+    ],
+    "forwarded": 0,
+    "blocked_tail": 0,
+    "div_retire": 52,
+    "first_ar": 57,
+    "last_retire": 88
+  },
+  {
+    "name": "head/slow/FORWARD",
+    "passed": true,
+    "done": 1,
+    "bus": "WR",
+    "loads": [
+      17
+    ],
+    "retired_offsets": [
+      0,
+      4,
+      8,
+      12,
+      16,
+      20,
+      24,
+      28,
+      32
+    ],
+    "forwarded": 0,
+    "blocked_tail": 0,
+    "div_retire": 52,
+    "first_ar": 65,
+    "last_retire": 80
+  },
+  {
+    "name": "head/slow/REORDER",
+    "passed": true,
+    "done": 1,
+    "bus": "RR",
+    "loads": [
+      17,
+      34
+    ],
+    "retired_offsets": [
+      0,
+      4,
+      8,
+      12,
+      16,
+      20,
+      24,
+      28,
+      32,
+      36
+    ],
+    "forwarded": 0,
+    "blocked_tail": 0,
+    "div_retire": 52,
+    "first_ar": 61,
+    "last_retire": 88
+  },
+  {
+    "name": "head/slow/RAM",
+    "passed": true,
+    "done": 1,
+    "bus": "M",
+    "loads": [
+      2147484343
+    ],
+    "retired_offsets": [
+      0,
+      4,
+      8,
+      12,
+      16,
+      20,
+      24
+    ],
+    "forwarded": 0,
+    "blocked_tail": 0,
+    "div_retire": 52,
+    "first_ar": 57,
+    "last_retire": 72
+  }
+]

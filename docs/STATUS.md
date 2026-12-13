@@ -10,7 +10,7 @@ The [two-node prototype](../verification/soc/text_pair/README.md) uses two indep
 
 [Fetch recovery](../experiments/soc-fetch-recovery-v1/README.md) at `8f73048` keeps old-path requests in order until their responses arrive and restricts CSR interrupt restoration to MRET. Both builds passed all 48 [pre-cache cases](../verification/soc/cache_preflight/README.md). At the nominal 10 ns operating point all 27 cycle counts, ROI profiles and memory audits match E. Physical timing and area have not been rerun for this revision.
 
-The [first diagnostic](evidence/soc-mmio-preflight/README.md) demonstrates why the CPU needs device access ordering. Both E simulators and the repaired core accept a wrong-path load at the data port even though it never retires. Review the device ordering rule and bridge interface before connecting peripherals with read side effects. The integer issue study is deferred.
+The [first diagnostic](evidence/soc-mmio-preflight/README.md) demonstrates why the CPU needs device access ordering. Both E simulators and the repaired core accept a wrong-path load at the data port even though it never retires. The [AXI4-Lite FIFO study](../verification/soc/mmio_fifo/README.md) now reproduces a lost FIFO item, a load forwarded from a store without reading the device, and two loads that consume items in reverse program order. Waiting in EX0 for the ROB head stalls older instructions in the test variant. Waiting before issue for every load passes all ten cases but delays ordinary RAM reads. Production RTL is unchanged. Device ordering remains open. The integer issue study is deferred.
 
 ## Last CPU experiment
 
