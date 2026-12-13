@@ -108,7 +108,9 @@ module rv32_ooo_core
   rob_tag_t     rollback_rob_tag;
 
   logic         trap_valid;
-  logic         mret_valid;
+  // The ROB uses one recovery event for MRET and FENCE.I. Only a retiring
+  // MRET is allowed to restore the machine interrupt-enable state.
+  logic         mret_or_fence_i;
   logic [31:0]  trap_pc, trap_cause, trap_tval;
   logic [31:0]  mtvec_out, mepc_out;
 
@@ -137,7 +139,7 @@ module rv32_ooo_core
   logic         flush_valid;
   rob_tag_t     flush_rob_tag;
 
-  assign flush_valid   = rollback_valid || trap_valid || mret_valid;
+  assign flush_valid   = rollback_valid || trap_valid || mret_or_fence_i;
   assign flush_rob_tag = rollback_rob_tag;
 
   // =========================================================================
@@ -346,7 +348,7 @@ module rv32_ooo_core
     if (trap_valid) begin
       redirect_valid = 1'b1;
       redirect_pc    = mtvec_out;
-    end else if (mret_valid) begin
+    end else if (mret_or_fence_i) begin
       redirect_valid = 1'b1;
       redirect_pc    = (retire_entry.op == UOP_FENCE_I) ? (retire_entry.pc + 32'd4) : mepc_out;
     end else if (rollback_valid) begin
@@ -399,7 +401,7 @@ module rv32_ooo_core
     .rollback_valid       (rollback_valid),
     .rollback_rob_tag     (rollback_rob_tag),
     .trap_recovery_valid  (trap_valid),
-    .mret_recovery_valid  (mret_valid),
+    .mret_recovery_valid  (mret_or_fence_i),
     .frm                  (frm)
   );
 
@@ -433,7 +435,7 @@ module rv32_ooo_core
     .rollback_valid       (rollback_valid),
     .rollback_rob_tag     (rollback_rob_tag),
     .trap_valid           (trap_valid),
-    .mret_valid           (mret_valid),
+    .mret_valid           (mret_or_fence_i),
     .trap_pc              (trap_pc),
     .trap_cause           (trap_cause),
     .trap_tval            (trap_tval)
@@ -635,7 +637,7 @@ module rv32_ooo_core
     .trap_cause          (trap_cause),
     .trap_tval           (trap_tval),
     .mtvec_out           (mtvec_out),
-    .mret_valid          (mret_valid),
+    .mret_valid          (mret_or_fence_i && retire_entry.op == UOP_MRET),
     .mepc_out            (mepc_out),
     .retire_fp_valid     (retire_fp_valid),
     .retire_fflags_delta (retire_fflags_delta),

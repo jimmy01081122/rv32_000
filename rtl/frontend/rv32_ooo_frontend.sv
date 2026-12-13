@@ -83,7 +83,6 @@ module rv32_ooo_frontend
   localparam int INFLIGHT_DEPTH = 4;
   typedef struct packed {
     logic [31:0]              pc;
-    logic [FETCH_EPOCH_W-1:0] epoch;
     logic                     pred_taken;
     logic [31:0]              pred_target;
   } inflight_req_t;
@@ -91,6 +90,11 @@ module rv32_ooo_frontend
   inflight_req_t if_queue [INFLIGHT_DEPTH-1:0];
   logic [1:0] if_head_ptr, if_tail_ptr;
   logic [2:0] if_count;
+  // One ordered response is owed for every handshake, even across redirects.
+  // Liveness is separate from occupancy so repeated redirects cannot revive a slot.
+  logic [INFLIGHT_DEPTH-1:0] if_live;
+  logic killed_offer;
+  logic [31:0] killed_addr;
 
   wire if_full  = (if_count == INFLIGHT_DEPTH[2:0]);
   wire if_empty = (if_count == 3'd0);
@@ -119,9 +123,13 @@ module rv32_ooo_frontend
   // Pipelined Fetch handshake: can send request as long as total in-flight + queued < IQ_DEPTH
   wire can_fetch = !if_full && ((iq_count + {1'b0, if_count}) < (IQ_DEPTH[3:0] - 4'd1)) && (core_state == CORE_RUN);
 
-  assign imem_req_valid = can_fetch && !rst;
-  assign imem_req_addr  = fetch_pc;
+  assign imem_req_valid = (can_fetch || killed_offer) && !rst;
+  assign imem_req_addr  = killed_offer ? killed_addr : fetch_pc;
   assign imem_rsp_ready = 1'b1;
+
+  wire if_push = imem_req_valid && imem_req_ready;
+  wire if_pop  = imem_rsp_valid && imem_rsp_ready && !if_empty;
+  wire iq_push = if_pop && if_live[if_head_ptr] && !redirect_valid;
 
   // Decode-Stage Fast JAL / BTFN Correction
   iq_entry_t iq_head_peek;
@@ -152,6 +160,9 @@ module rv32_ooo_frontend
       if_head_ptr   <= '0;
       if_tail_ptr   <= '0;
       if_count      <= '0;
+      if_live       <= '0;
+      killed_offer  <= 1'b0;
+      killed_addr   <= '0;
 
       for (int k = 0; k < BTB_ENTRIES; k++) begin
         btb[k] <= '0;
@@ -177,78 +188,70 @@ module rv32_ooo_frontend
         end
       end
 
-      // Priority 1: ROB Pipeline Redirect (Trap / Mispredict Rollback)
+      // Keep a stalled offer stable even if fetch_pc is redirected. Its eventual
+      // handshake reserves a dead slot and must not advance the new fetch PC.
+      if (if_push) begin
+        killed_offer <= 1'b0;
+      end else if (redirect_valid && imem_req_valid && !killed_offer) begin
+        killed_offer <= 1'b1;
+        killed_addr  <= imem_req_addr;
+      end
+
+      // Account for both handshakes on the redirect edge before draining.
+      if (if_push) if_tail_ptr <= if_tail_ptr + 2'd1;
+      if (if_pop)  if_head_ptr <= if_head_ptr + 2'd1;
+      case ({if_push, if_pop})
+        2'b10: if_count <= if_count + 3'd1;
+        2'b01: if_count <= if_count - 3'd1;
+        default: ;
+      endcase
+
+      // Redirect invalidates all old-path slots, including a concurrent push.
       if (redirect_valid) begin
         fetch_pc      <= redirect_pc;
         current_epoch <= redirect_epoch;
         iq_head_ptr   <= '0;
         iq_tail_ptr   <= '0;
         iq_count      <= '0;
-        if_head_ptr   <= '0;
-        if_tail_ptr   <= '0;
-        if_count      <= '0;
-      end
-      // Priority 2: Normal Pipelined Fetch & Queue Processing
-      else begin
-        if (imem_req_valid && imem_req_ready) begin
+        if_live       <= '0;
+      end else begin
+        if (if_push) if_live[if_tail_ptr] <= !killed_offer;
+        if (if_push && !killed_offer) begin
           if_queue[if_tail_ptr].pc          <= fetch_pc;
-          if_queue[if_tail_ptr].epoch       <= current_epoch;
           if_queue[if_tail_ptr].pred_taken  <= pred_taken;
           if_queue[if_tail_ptr].pred_target <= pred_target;
-          if_tail_ptr                       <= if_tail_ptr + 2'd1;
           fetch_pc                          <= next_fetch_pc;
         end
 
-        if (imem_rsp_valid && imem_rsp_ready && !if_empty) begin
+        if (iq_push) begin
           inflight_req_t resp_req;
           resp_req = if_queue[if_head_ptr];
-          if_head_ptr <= if_head_ptr + 2'd1;
+          iq_mem[iq_tail_ptr].pc          <= resp_req.pc;
+          iq_mem[iq_tail_ptr].insn        <= imem_rsp_rdata;
+          iq_mem[iq_tail_ptr].epoch       <= current_epoch;
+          iq_mem[iq_tail_ptr].pred_taken  <= resp_req.pred_taken;
+          iq_mem[iq_tail_ptr].pred_target <= resp_req.pred_target;
 
-          if (resp_req.epoch == current_epoch) begin
-            iq_mem[iq_tail_ptr].pc          <= resp_req.pc;
-            iq_mem[iq_tail_ptr].insn        <= imem_rsp_rdata;
-            iq_mem[iq_tail_ptr].epoch       <= resp_req.epoch;
-            iq_mem[iq_tail_ptr].pred_taken  <= resp_req.pred_taken;
-            iq_mem[iq_tail_ptr].pred_target <= resp_req.pred_target;
-
-            if (imem_rsp_error) begin
-              iq_mem[iq_tail_ptr].exception <= '{valid: 1'b1, cause: EXC_INST_ACCESS_FAULT, tval: resp_req.pc};
-            end else if (resp_req.pc[1:0] != 2'b00) begin
-              iq_mem[iq_tail_ptr].exception <= '{valid: 1'b1, cause: EXC_INST_ADDR_MISALIGNED, tval: resp_req.pc};
-            end else begin
-              iq_mem[iq_tail_ptr].exception <= '{valid: 1'b0, cause: 5'd0, tval: 32'd0};
-            end
-
-            iq_tail_ptr <= iq_tail_ptr + 3'd1;
+          if (imem_rsp_error) begin
+            iq_mem[iq_tail_ptr].exception <= '{valid: 1'b1, cause: EXC_INST_ACCESS_FAULT, tval: resp_req.pc};
+          end else if (resp_req.pc[1:0] != 2'b00) begin
+            iq_mem[iq_tail_ptr].exception <= '{valid: 1'b1, cause: EXC_INST_ADDR_MISALIGNED, tval: resp_req.pc};
+          end else begin
+            iq_mem[iq_tail_ptr].exception <= '{valid: 1'b0, cause: 5'd0, tval: 32'd0};
           end
+
+          iq_tail_ptr <= iq_tail_ptr + 3'd1;
         end
 
         if (uop_valid && uop_ready) begin
           iq_head_ptr <= iq_head_ptr + 3'd1;
         end
 
-        begin : blk_occupancy
-          logic if_pushed;
-          logic if_popped;
-          logic iq_pushed;
-          logic iq_popped;
-
-          if_pushed = (imem_req_valid && imem_req_ready);
-          if_popped = (imem_rsp_valid && imem_rsp_ready && !if_empty);
-          case ({if_pushed, if_popped})
-            2'b10: if_count <= if_count + 3'd1;
-            2'b01: if_count <= if_count - 3'd1;
-            default: ;
-          endcase
-
-          iq_pushed = (imem_rsp_valid && imem_rsp_ready && !if_empty && (if_queue[if_head_ptr].epoch == current_epoch));
-          iq_popped = (uop_valid && uop_ready);
-          case ({iq_pushed, iq_popped})
-            2'b10: iq_count <= iq_count + 4'd1;
-            2'b01: iq_count <= iq_count - 4'd1;
-            default: ;
-          endcase
-        end
+        case ({iq_push, uop_valid && uop_ready})
+          2'b10: iq_count <= iq_count + 4'd1;
+          2'b01: iq_count <= iq_count - 4'd1;
+          default: ;
+        endcase
       end
     end
   end

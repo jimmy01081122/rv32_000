@@ -6,7 +6,7 @@ from baseline_contract import ROOT, MANIFEST, load, validate, sha
 BASELINE_COMMIT='58a4159da0372b3286758be1e6c1b50f9f28cc27'
 BASELINE_INPUTS_SHA256='ad56ddd224ec34bd78f9fdef542a6b06535581927db3af395988ba6cbafe4bad'
 ALLOWED_RTL={'rtl/lsu/rv32_ooo_lsu.sv'}
-EXPERIMENT_IDS={'lsu-a-v1','lsu-b-v1','lsu-ab-v1','lsu-load-arb-v1','lsu-rob-room-v1','lsu-c-head-v1','lsu-d-head-store-v1','lsu-e-incoming-head-v1'}
+EXPERIMENT_IDS={'lsu-a-v1','lsu-b-v1','lsu-ab-v1','lsu-load-arb-v1','lsu-rob-room-v1','lsu-c-head-v1','lsu-d-head-store-v1','lsu-e-incoming-head-v1','soc-fetch-recovery-v1'}
 ROOM_RTL=ALLOWED_RTL | {'rtl/core/rv32_ooo_core.sv','rtl/rob/rv32_ooo_rob.sv'}
 SIM_INPUTS=['scripts/build_sim.sh','sim/scripts/rv32_ooo_core.f','sim/tb/sim_main.cpp','sim/tb/sim_mem.cpp',
             *[str(p.relative_to(ROOT)) for p in sorted((ROOT/'sim/tb').glob('*.h'))]]
@@ -56,6 +56,18 @@ def validate_experiment(contract):
         changes={n for n,h in contract['candidate_rtl_files_sha256'].items() if parent_rtl.get(n)!=h}
         if changes!=ROOM_RTL:
             raise ValueError('candidate changes differ from the isolated C-to-candidate delta')
+    if contract['experiment_id']=='soc-fetch-recovery-v1':
+        parent=ROOT/'experiments/lsu-e-incoming-head-v1/manifest.json'
+        digest='937089b3f53b21ef7ab744f944c8fdd5a862049add347a16e7d1755d414a2ab3'
+        if (contract.get('parent_experiment')!='lsu-e-incoming-head-v1' or sha(parent)!=digest
+                or contract.get('parent_manifest_sha256')!=digest
+                or contract.get('parent_commit')!='64f1abb3144b718cc187c9a8188f6e6059ca8b98'):
+            raise ValueError('E parent identity changed')
+        parent_rtl=json.loads(parent.read_text())['candidate_rtl_files_sha256']
+        changes={n for n,h in contract['candidate_rtl_files_sha256'].items() if parent_rtl.get(n)!=h}
+        if changes!={'rtl/frontend/rv32_ooo_frontend.sv','rtl/core/rv32_ooo_core.sv'}:
+            raise ValueError('only frontend and core integration may change for fetch recovery')
+        allowed=ROOM_RTL | {'rtl/pkg/rv32_ooo_types.sv','rtl/frontend/rv32_ooo_frontend.sv'}
     if set(contract.get('allowed_rtl_changes',[]))!=allowed:
         raise ValueError('only the experiment-specific approved RTL scope is allowed')
     if (sha(MANIFEST)!=contract['baseline_manifest_sha256']
