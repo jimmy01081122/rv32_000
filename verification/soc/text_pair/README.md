@@ -1,8 +1,8 @@
 # 雙端裸機文字通訊原型
 
-兩個獨立的 [RV32 E 核心](../../../docs/evidence/lsu-e-incoming-head-v1/README.md)各執行一份[裸機程式](../../../software/soc/text_pair/node.S)，有各自的 1 MiB RAM、程式計數器與 AXI4-Lite 主端。[測試頂層](text_node.sv)保留原生取指介面，所有資料請求經由[單筆交易橋接器](../../../rtl/soc/rv32_axil_bridge.sv)。[主機程式](pair.cpp)模擬從端及鏈路，在兩顆核心完成同一個上升緣後才轉送資料。只有 B 的韌體驗完完整字串和結尾零位元組後，才會執行回覆的 store。
+兩個獨立的 [RV32 E 核心](../../../docs/evidence/lsu-e-incoming-head-v1/README.md)加入[取指及 FENCE.I 修正](../../../experiments/soc-fetch-recovery-v1/README.md)後，各執行一份[裸機程式](../../../software/soc/text_pair/node.S)，有各自的 1 MiB RAM、程式計數器與 AXI4-Lite 主端。[測試頂層](text_node.sv)保留原生取指介面，所有資料請求經由[單筆交易橋接器](../../../rtl/soc/rv32_axil_bridge.sv)。[主機程式](pair.cpp)模擬從端及鏈路，在兩顆核心完成同一個上升緣後才轉送資料。只有 B 的韌體驗完完整字串和結尾零位元組後，才會執行回覆的 store。
 
-這是固定訊息的問答測試。韌體沒有 RTOS 依賴。尚未涵蓋任意文字輸入、重送、重連、可重用佇列或 3D UI。
+取指修正後重建，兩份 ELF 和五份輸出均與原版相同。SHA256SUMS 已更新兩個 RTL 檔案的雜湊。這是固定訊息的問答測試。韌體沒有 RTOS 依賴。尚未涵蓋任意文字輸入、重送、重連、可重用佇列或 3D UI。
 
 ## 暫用介面
 

@@ -92,7 +92,7 @@ flowchart TB
 
 | 邊界 | 已核對現況 | 建議處理 |
 | --- | --- | --- |
-| CPU | [核心](../rtl/core/rv32_ooo_core.sv)有獨立指令／資料 ready-valid 埠，最多一筆外部資料交易，沒有外部 IRQ 埠 | 以 E 為整合起點。取指維持一般記憶體路徑，禁止取指觸發周邊 |
+| CPU | [核心](../rtl/core/rv32_ooo_core.sv)有獨立指令／資料 ready-valid 埠，最多一筆外部資料交易，沒有外部 IRQ 埠 | 以 E 加取指與 FENCE.I 修正為整合起點。取指維持一般記憶體路徑，禁止取指觸發周邊 |
 | 記憶體 | [連結腳本](../software/linker/link.ld)與[模擬器](../sim/tb/sim_mem.h)使用自 `0x80000000` 起始的 1 MiB RAM。模擬器保留 `0x10000000/04/08` 常數 | 保留舊測試設定。SoC 位址表另行審查，定義區域屬性、合法寬度、對齊、重置值及讀寫副作用 |
 | 裝置讀取 | [LSU](../rtl/lsu/rv32_ooo_lsu.sv)的投機 load 可能在分支回復前被接受。[實測](evidence/soc-mmio-preflight/README.md)已重現 | 在發出請求前辨識裝置區。僅靠接在外部的匯流排橋無法得知指令會被取消 |
 | 例外與中斷 | [CSR](../rtl/csr/rv32_ooo_csr.sv)已有同步 trap、直接模式 mtvec、mepc、MRET 及部分 mstatus。尚缺完整 mie、mip 與計時器／外部中斷入口 | 先定義可精確中斷的指令邊界，再實作 pending、enable、優先順序、返回與喚醒 |
@@ -176,7 +176,7 @@ CRC32 用於偵測資料損壞，無法驗證韌體來源。CRC 變體、計算�
 
 ### 快取與仲裁
 
-[快取整合前測](../verification/soc/cache_preflight/README.md)在 E 上重現延遲取指回應配錯 PC 和 `FENCE.I` 誤改 `mstatus.MPIE`。建議先獨立修正並回歸，再比較下列候選。
+[快取整合前測](../verification/soc/cache_preflight/README.md)在 E 上重現延遲取指回應配錯 PC 和 `FENCE.I` 誤改 `mstatus.MPIE`。兩項問題已在 [取指修正版本](../experiments/soc-fetch-recovery-v1/README.md)通過原生介面回歸。裝置區的投機讀取仍待處理。
 
 - **共通設計**建議分離 I／D，兩者各 128 組、每組二路、每行 32 bytes，容量各 8 KiB，另計標籤與狀態位元。每組一個 LRU 位元，優先使用無效行。未命中時每側最多處理一次填入，整行無錯才標有效。先讓 ROM、SRAM、影格與 MMIO 繞過快取。
 

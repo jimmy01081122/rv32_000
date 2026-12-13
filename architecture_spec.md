@@ -65,6 +65,9 @@ when a mispredicted branch reaches retirement, and the ROB clears speculative
 entries. It does not implement the G0 proposal of immediate execution-stage
 redirect followed by a reverse ROB walk. Core redirect priority is trap, then
 MRET/FENCE.I, then retired branch misprediction, beneath reset.
+The ROB shares recovery signalling between MRET and FENCE.I. Only a retiring
+MRET can restore CSR interrupt state. FENCE.I redirects to PC + 4. There is
+no I-cache to invalidate in the current implementation.
 
 Register-renaming ownership, full ROB tag matching, stale-completion rejection,
 precise retirement and wrong-path isolation remain required behaviors. Each
@@ -83,7 +86,16 @@ Actual ports are defined by [rv32_ooo_core](rtl/core/rv32_ooo_core.sv):
 
 Each channel has valid/ready handshaking. The environment contract is one ordered
 response per accepted request; redirects do not cancel accepted bus transactions.
-The frontend tracks up to four instruction requests. The data side admits one
+The frontend tracks up to four instruction requests. After a redirect, accepted
+requests keep their FIFO positions but lose their live bits. A simultaneous
+response is consumed, and a simultaneous request occupies a dead slot. An
+unaccepted offer keeps its valid bit and address through backpressure. If
+redirected, it must still handshake without advancing the new PC. Old responses,
+including instruction faults, release slots without entering decode. The native
+port assumes at least one cycle of response latency and a joint reset with the
+memory adapter. See the [fetch regressions](verification/soc/cache_preflight/README.md).
+
+The data side admits one
 external transaction. The frozen AP5B baseline blocks new data requests while a
 response buffer is valid. A, including the current A+B composition, permits a new request on the same edge
 that a successful registered response is consumed, only with no external

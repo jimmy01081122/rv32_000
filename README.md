@@ -22,6 +22,7 @@ Tape-out remains outside the agreed scope.
 | [SoC block diagram](docs/figures/mobile-soc.svg) | Existing RTL, proposed peripherals, media paths and host models |
 | [SoC architecture and demo](docs/MOBILE_SOC.md) | Proposed hardware, software, 3D data flow and acceptance tests |
 | [Two-node text exchange](verification/soc/text_pair/README.md) | Bare-metal firmware, bridge checks, backpressure and negative controls |
+| [Fetch recovery and FENCE.I](experiments/soc-fetch-recovery-v1/README.md) | Delayed response tests, CSR isolation and cycle comparison against E |
 | [Device ordering diagnostic](docs/evidence/soc-mmio-preflight/README.md) | Reproduce the speculative access hazard on E |
 | [Current status](docs/STATUS.md) | Implementation evidence, gaps and next decisions |
 

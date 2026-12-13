@@ -8,9 +8,9 @@ The selected hybrid memory architecture pairs on-chip SRAM for startup and real-
 
 The [two-node prototype](../verification/soc/text_pair/README.md) uses two independent RTL CPUs and AXI4-Lite master bridges. Both firmwares run on their own simulated RAM. The link and peripheral slave are host models. The fixed message exchange works with split write channels and delayed responses. Disconnection and corruption suppress the reply. Interactive text entry, reconnect, a complete fabric, interrupts, multimedia and 3D remain open. See the [SoC proposal](MOBILE_SOC.md).
 
-[Pre-cache tests](../verification/soc/cache_preflight/README.md) reproduced two issues on both E builds. Delayed fetch responses after a branch can retire with the wrong PC, and FENCE.I changes mstatus.MPIE. Both issues remain open.
+[Fetch recovery](../experiments/soc-fetch-recovery-v1/README.md) at `8f73048` keeps old-path requests in order until their responses arrive and restricts CSR interrupt restoration to MRET. Both builds passed all 48 [pre-cache cases](../verification/soc/cache_preflight/README.md). At the nominal 10 ns operating point all 27 cycle counts, ROI profiles and memory audits match E. Physical timing and area have not been rerun for this revision.
 
-The [first diagnostic](evidence/soc-mmio-preflight/README.md) demonstrates why the CPU needs device access ordering. Both E simulators accept a wrong-path load at the data port even though it never retires. Review the device ordering rule and bridge interface before connecting peripherals with read side effects. The integer issue study is deferred.
+The [first diagnostic](evidence/soc-mmio-preflight/README.md) demonstrates why the CPU needs device access ordering. Both E simulators and the repaired core accept a wrong-path load at the data port even though it never retires. Review the device ordering rule and bridge interface before connecting peripherals with read side effects. The integer issue study is deferred.
 
 ## Last CPU experiment
 
