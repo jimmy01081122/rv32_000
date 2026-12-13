@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 1320" width="1800" height="1320" role="img" aria-labelledby="diagram-title diagram-description" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif">
 <title id="diagram-title">RISC-V 行動通訊 SoC 元件與資料路徑提案</title>
-<desc id="diagram-description">裝置 A 的 RV32 核心經記憶體仲裁存取 RAM，另經裝置排序與 AXI4-Lite 橋連接系統及周邊。六組周邊回傳中斷。獨立資料通道支援顯示與影音。主機模擬按鍵、螢幕、鏈路與第二台獨立裝置。僅核心與橋接器已有 RTL 原型。</desc>
+<desc id="diagram-description">裝置 A 的 RV32 核心經 Cache 與記憶體仲裁存取 RAM，啟動時可從 Boot ROM 取指，另經裝置排序與 AXI4-Lite 橋連接系統及周邊。六組周邊回傳中斷。AXI4 與 DMA 支援顯示與影音，影格緩衝區可繞過 Cache。通訊與系統管理細節待議。主機模擬按鍵、螢幕、鏈路與第二台獨立裝置。僅核心與橋接器已有 RTL 原型。</desc>
 <defs>
 <marker id="s425F74" viewBox="0 0 12 12" refX="1" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M11 1 L1 6 L11 11" fill="none" stroke="#425F74" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
 <marker id="e425F74" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 L11 6 L1 11" fill="none" stroke="#425F74" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
@@ -24,7 +24,7 @@
 <rect x="1005" y="79" width="24" height="24" rx="5" fill="#E6F6F1" stroke="#00746B" stroke-width="2.2" />
 <text x="1042" y="100" font-size="22" fill="#142E42" font-weight="700" text-anchor="start" >已有 RTL</text>
 <rect x="1181" y="79" width="24" height="24" rx="5" fill="#ECF3FF" stroke="#1D57B2" stroke-width="2.2" />
-<text x="1218" y="100" font-size="22" fill="#142E42" font-weight="700" text-anchor="start" >首版建議</text>
+<text x="1218" y="100" font-size="22" fill="#142E42" font-weight="700" text-anchor="start" >規劃中</text>
 <rect x="1353" y="79" width="24" height="24" rx="5" fill="#F3EDFC" stroke="#6942A3" stroke-width="2.2" />
 <text x="1390" y="100" font-size="22" fill="#142E42" font-weight="700" text-anchor="start" >影音擴充</text>
 <rect x="1525" y="79" width="24" height="24" rx="5" fill="#EAF0F5" stroke="#52697E" stroke-width="2.2" />
@@ -45,16 +45,16 @@
 <text x="791" y="388" font-size="22" fill="#142E42" font-weight="400" text-anchor="middle" >LSU 內判定資格</text>
 <rect x="1042" y="254" width="300" height="138" rx="12" fill="#ECF3FF" stroke="#1D57B2" stroke-width="1.7" />
 <rect x="1059" y="254" width="43" height="5" rx="2" fill="#1D57B2" stroke="none" stroke-width="1.6" />
-<text x="1192" y="298" font-size="27" fill="#1D57B2" font-weight="700" text-anchor="middle" >記憶體仲裁</text>
-<text x="1192" y="336" font-size="22" fill="#142E42" font-weight="400" text-anchor="middle" >取指、一般資料</text>
-<text x="1192" y="368" font-size="21" fill="#465E70" font-weight="400" text-anchor="middle" >影音緩衝區與頻寬分配</text>
+<text x="1192" y="298" font-size="27" fill="#1D57B2" font-weight="700" text-anchor="middle" >記憶體子系統</text>
+<text x="1192" y="336" font-size="22" fill="#142E42" font-weight="400" text-anchor="middle" >Cache、AXI4 仲裁</text>
+<text x="1192" y="368" font-size="21" fill="#465E70" font-weight="400" text-anchor="middle" >影格區繞過 Cache（建議）</text>
 <rect x="1472" y="254" width="230" height="138" rx="12" fill="#ECF3FF" stroke="#1D57B2" stroke-width="1.7" />
 <rect x="1489" y="254" width="43" height="5" rx="2" fill="#1D57B2" stroke="none" stroke-width="1.6" />
-<text x="1587" y="298" font-size="26" fill="#1D57B2" font-weight="700" text-anchor="middle" >系統 RAM</text>
-<text x="1587" y="336" font-size="22" fill="#142E42" font-weight="400" text-anchor="middle" >程式、資料、影格</text>
-<text x="1587" y="368" font-size="21" fill="#465E70" font-weight="400" text-anchor="middle" >現用模型 1 MiB</text>
+<text x="1587" y="298" font-size="26" fill="#1D57B2" font-weight="700" text-anchor="middle" >Boot ROM / RAM</text>
+<text x="1587" y="336" font-size="22" fill="#142E42" font-weight="400" text-anchor="middle" >外部記憶體控制器</text>
+<text x="1587" y="368" font-size="21" fill="#465E70" font-weight="400" text-anchor="middle" >現用 RAM 1 MiB</text>
 <path d="M553 276H1038" fill="none" stroke="#425F74" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#s425F74)" marker-end="url(#e425F74)" />
-<text x="789" y="265" font-size="20" fill="#465E70" font-weight="700" text-anchor="middle" >原生取指</text>
+<text x="789" y="265" font-size="20" fill="#465E70" font-weight="700" text-anchor="middle" >取指</text>
 <path d="M553 352H661" fill="none" stroke="#425F74" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#s425F74)" marker-end="url(#e425F74)" />
 <text x="607" y="338" font-size="20" fill="#465E70" font-weight="700" text-anchor="middle" >資料</text>
 <path d="M921 352H1038" fill="none" stroke="#425F74" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#s425F74)" marker-end="url(#e425F74)" />
@@ -64,7 +64,7 @@
 <text x="808" y="442" font-size="20" fill="#1D57B2" font-weight="700" text-anchor="start" >有序 MMIO</text>
 <rect x="122" y="469" width="428" height="100" rx="12" fill="#ECF3FF" stroke="#1D57B2" stroke-width="1.7" />
 <rect x="139" y="469" width="43" height="5" rx="2" fill="#1D57B2" stroke="none" stroke-width="1.6" />
-<text x="336" y="517" font-size="26" fill="#1D57B2" font-weight="700" text-anchor="middle" >計時器與中斷控制器</text>
+<text x="336" y="517" font-size="26" fill="#1D57B2" font-weight="700" text-anchor="middle" >計時器與中斷（待議）</text>
 <text x="336" y="554" font-size="22" fill="#142E42" font-weight="400" text-anchor="middle" >mtime / mtimecmp   ·   IRQ 遮罩</text>
 <path d="M336 465V396" fill="none" stroke="#B15219" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#eB15219)" />
 <text x="355" y="438" font-size="20" fill="#B15219" font-weight="700" text-anchor="start" >MTIP / MEIP</text>
@@ -74,7 +74,7 @@
 <text x="791" y="554" font-size="22" fill="#142E42" font-weight="400" text-anchor="middle" >32 位元、單筆交易</text>
 <rect x="1042" y="469" width="430" height="100" rx="12" fill="#ECF3FF" stroke="#1D57B2" stroke-width="1.7" />
 <rect x="1059" y="469" width="43" height="5" rx="2" fill="#1D57B2" stroke="none" stroke-width="1.6" />
-<text x="1257" y="517" font-size="26" fill="#1D57B2" font-weight="700" text-anchor="middle" >系統控制與診斷</text>
+<text x="1257" y="517" font-size="26" fill="#1D57B2" font-weight="700" text-anchor="middle" >系統管理（待議）</text>
 <text x="1257" y="554" font-size="22" fill="#142E42" font-weight="400" text-anchor="middle" >時鐘、重置、看門狗、匯流排錯誤</text>
 <rect x="122" y="609" width="1350" height="65" rx="11" fill="#123551" stroke="none" stroke-width="1.6" />
 <text x="797" y="652" font-size="26" fill="#FFFFFF" font-weight="700" text-anchor="middle" >AXI4-Lite  控制匯流排      /      位址解碼、周邊暫存器、回應與錯誤</text>
@@ -119,13 +119,13 @@
 <text x="452" y="871" font-size="21" fill="#465E70" font-weight="400" text-anchor="middle" >觸控座標</text>
 <rect x="582" y="757" width="200" height="137" rx="12" fill="#ECF3FF" stroke="#1D57B2" stroke-width="1.7" />
 <rect x="599" y="757" width="43" height="5" rx="2" fill="#1D57B2" stroke="none" stroke-width="1.6" />
-<text x="682" y="801" font-size="26" fill="#1D57B2" font-weight="700" text-anchor="middle" >通訊控制</text>
+<text x="682" y="801" font-size="26" fill="#1D57B2" font-weight="700" text-anchor="middle" >通訊（待議）</text>
 <text x="682" y="839" font-size="22" fill="#142E42" font-weight="400" text-anchor="middle" >TX / RX 佇列</text>
 <text x="682" y="871" font-size="21" fill="#465E70" font-weight="400" text-anchor="middle" >狀態、流量控制</text>
 <rect x="812" y="757" width="200" height="137" rx="12" fill="#ECF3FF" stroke="#1D57B2" stroke-width="1.7" />
 <rect x="829" y="757" width="43" height="5" rx="2" fill="#1D57B2" stroke="none" stroke-width="1.6" />
 <text x="912" y="801" font-size="26" fill="#1D57B2" font-weight="700" text-anchor="middle" >顯示控制</text>
-<text x="912" y="839" font-size="22" fill="#142E42" font-weight="400" text-anchor="middle" >影格讀取</text>
+<text x="912" y="839" font-size="22" fill="#142E42" font-weight="400" text-anchor="middle" >CPU 繪製像素</text>
 <text x="912" y="871" font-size="21" fill="#465E70" font-weight="400" text-anchor="middle" >換頁、垂直同步</text>
 <rect x="1042" y="757" width="200" height="137" rx="12" fill="#F3EDFC" stroke="#6942A3" stroke-width="1.7" />
 <rect x="1059" y="757" width="43" height="5" rx="2" fill="#6942A3" stroke="none" stroke-width="1.6" />
@@ -139,8 +139,8 @@
 <text x="1372" y="871" font-size="21" fill="#465E70" font-weight="400" text-anchor="middle" >影格緩衝</text>
 <path d="M1288 396V424H1587V580" fill="none" stroke="#00746B" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#s00746B)"  />
 <rect x="1514" y="583" width="146" height="107" rx="12" fill="#FFFFFF" stroke="#00746B" stroke-width="1.8" />
-<text x="1587" y="627" font-size="21" fill="#00746B" font-weight="700" text-anchor="middle" >資料搬移</text>
-<text x="1587" y="662" font-size="20" fill="#00746B" font-weight="700" text-anchor="middle" >DMA 選配</text>
+<text x="1587" y="627" font-size="21" fill="#00746B" font-weight="700" text-anchor="middle" >AXI4</text>
+<text x="1587" y="662" font-size="20" fill="#00746B" font-weight="700" text-anchor="middle" >DMA</text>
 <path d="M1587 693V945H942V898" fill="none" stroke="#00746B" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#e00746B)" />
 <path d="M1172 898V945" fill="none" stroke="#00746B" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#s00746B)" marker-end="url(#e00746B)" />
 <circle cx="1172" cy="945" r="5" fill="#00746B"/>
