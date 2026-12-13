@@ -19,6 +19,7 @@ Tape-out remains outside the agreed scope.
 | Document | Purpose |
 | --- | --- |
 | [Project plan](PLAN.md) | Agreed scope, decision process and next milestones |
+| [SoC block diagram](docs/figures/mobile-soc.svg) | Existing RTL, proposed peripherals, media paths and host models |
 | [SoC architecture and demo](docs/MOBILE_SOC.md) | Proposed hardware, software, 3D data flow and acceptance tests |
 | [Two-node text exchange](verification/soc/text_pair/README.md) | Bare-metal firmware, bridge checks, backpressure and negative controls |
 | [Device ordering diagnostic](docs/evidence/soc-mmio-preflight/README.md) | Reproduce the speculative access hazard on E |

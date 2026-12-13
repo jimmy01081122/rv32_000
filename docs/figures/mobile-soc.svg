@@ -1,0 +1,185 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 1320" width="1800" height="1320" role="img" aria-labelledby="diagram-title diagram-description" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif">
+<title id="diagram-title">RISC-V 行動通訊 SoC 元件與資料路徑提案</title>
+<desc id="diagram-description">裝置 A 的 RV32 核心經記憶體仲裁存取 RAM，另經裝置排序與 AXI4-Lite 橋連接系統及周邊。六組周邊回傳中斷。獨立資料通道支援顯示與影音。主機模擬按鍵、螢幕、鏈路與第二台獨立裝置。僅核心與橋接器已有 RTL 原型。</desc>
+<defs>
+<marker id="s425F74" viewBox="0 0 12 12" refX="1" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M11 1 L1 6 L11 11" fill="none" stroke="#425F74" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="e425F74" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 L11 6 L1 11" fill="none" stroke="#425F74" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="sB15219" viewBox="0 0 12 12" refX="1" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M11 1 L1 6 L11 11" fill="none" stroke="#B15219" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="eB15219" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 L11 6 L1 11" fill="none" stroke="#B15219" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="s1D57B2" viewBox="0 0 12 12" refX="1" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M11 1 L1 6 L11 11" fill="none" stroke="#1D57B2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="e1D57B2" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 L11 6 L1 11" fill="none" stroke="#1D57B2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="s00746B" viewBox="0 0 12 12" refX="1" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M11 1 L1 6 L11 11" fill="none" stroke="#00746B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="e00746B" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 L11 6 L1 11" fill="none" stroke="#00746B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="s6942A3" viewBox="0 0 12 12" refX="1" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M11 1 L1 6 L11 11" fill="none" stroke="#6942A3" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="e6942A3" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 L11 6 L1 11" fill="none" stroke="#6942A3" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="s52697E" viewBox="0 0 12 12" refX="1" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M11 1 L1 6 L11 11" fill="none" stroke="#52697E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="e52697E" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 L11 6 L1 11" fill="none" stroke="#52697E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="s123551" viewBox="0 0 12 12" refX="1" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M11 1 L1 6 L11 11" fill="none" stroke="#123551" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="e123551" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 L11 6 L1 11" fill="none" stroke="#123551" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+<rect x="0" y="0" width="1800" height="1320" rx="0" fill="#F6F9FC" stroke="none" stroke-width="1.6" />
+<text x="54" y="51" font-size="18" fill="#465E70" font-weight="700" text-anchor="start" letter-spacing="2">RV32   /   MOBILE SOC   •   ARCHITECTURE REVIEW</text>
+<text x="52" y="116" font-size="51" fill="#142E42" font-weight="700" text-anchor="start" >RISC-V 行動通訊 SoC</text>
+<text x="625" y="112" font-size="27" fill="#465E70" font-weight="400" text-anchor="start" >元件與資料路徑提案</text>
+<rect x="1005" y="79" width="24" height="24" rx="5" fill="#E6F6F1" stroke="#00746B" stroke-width="2.2" />
+<text x="1042" y="100" font-size="22" fill="#142E42" font-weight="700" text-anchor="start" >已有 RTL</text>
+<rect x="1181" y="79" width="24" height="24" rx="5" fill="#ECF3FF" stroke="#1D57B2" stroke-width="2.2" />
+<text x="1218" y="100" font-size="22" fill="#142E42" font-weight="700" text-anchor="start" >首版建議</text>
+<rect x="1353" y="79" width="24" height="24" rx="5" fill="#F3EDFC" stroke="#6942A3" stroke-width="2.2" />
+<text x="1390" y="100" font-size="22" fill="#142E42" font-weight="700" text-anchor="start" >影音擴充</text>
+<rect x="1525" y="79" width="24" height="24" rx="5" fill="#EAF0F5" stroke="#52697E" stroke-width="2.2" />
+<text x="1562" y="100" font-size="22" fill="#142E42" font-weight="700" text-anchor="start" >主機側</text>
+<rect x="46" y="151" width="1708" height="856" rx="24" fill="#FFFFFF" stroke="#A9BECD" stroke-width="2" />
+<text x="85" y="201" font-size="27" fill="#123551" font-weight="700" text-anchor="start" >裝置 A</text>
+<text x="209" y="201" font-size="21" fill="#465E70" font-weight="400" text-anchor="start" >每台裝置各有一顆核心與獨立記憶體</text>
+<text x="1701" y="201" font-size="22" fill="#465E70" font-weight="400" text-anchor="end" >裸機韌體與 BSP 優先    /    RTOS 待選</text>
+<path d="M84 222H1715" fill="none" stroke="#D9E4EA" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"   />
+<rect x="122" y="254" width="428" height="138" rx="12" fill="#E6F6F1" stroke="#00746B" stroke-width="1.7" />
+<rect x="139" y="254" width="43" height="5" rx="2" fill="#00746B" stroke="none" stroke-width="1.6" />
+<text x="336" y="298" font-size="30" fill="#00746B" font-weight="700" text-anchor="middle" >RV32 OoO 核心 E</text>
+<text x="336" y="336" font-size="22" fill="#142E42" font-weight="400" text-anchor="middle" >RV32IMF + Zicsr 目標</text>
+<text x="336" y="368" font-size="21" fill="#465E70" font-weight="400" text-anchor="middle" >整數執行、FPU、ROB、LSU</text>
+<rect x="665" y="303" width="252" height="98" rx="12" fill="#ECF3FF" stroke="#1D57B2" stroke-width="1.7" />
+<rect x="682" y="303" width="43" height="5" rx="2" fill="#1D57B2" stroke="none" stroke-width="1.6" />
+<text x="791" y="351" font-size="25" fill="#1D57B2" font-weight="700" text-anchor="middle" >裝置存取排序</text>
+<text x="791" y="388" font-size="22" fill="#142E42" font-weight="400" text-anchor="middle" >LSU 內判定資格</text>
+<rect x="1042" y="254" width="300" height="138" rx="12" fill="#ECF3FF" stroke="#1D57B2" stroke-width="1.7" />
+<rect x="1059" y="254" width="43" height="5" rx="2" fill="#1D57B2" stroke="none" stroke-width="1.6" />
+<text x="1192" y="298" font-size="27" fill="#1D57B2" font-weight="700" text-anchor="middle" >記憶體仲裁</text>
+<text x="1192" y="336" font-size="22" fill="#142E42" font-weight="400" text-anchor="middle" >取指、一般資料</text>
+<text x="1192" y="368" font-size="21" fill="#465E70" font-weight="400" text-anchor="middle" >影音緩衝區與頻寬分配</text>
+<rect x="1472" y="254" width="230" height="138" rx="12" fill="#ECF3FF" stroke="#1D57B2" stroke-width="1.7" />
+<rect x="1489" y="254" width="43" height="5" rx="2" fill="#1D57B2" stroke="none" stroke-width="1.6" />
+<text x="1587" y="298" font-size="26" fill="#1D57B2" font-weight="700" text-anchor="middle" >系統 RAM</text>
+<text x="1587" y="336" font-size="22" fill="#142E42" font-weight="400" text-anchor="middle" >程式、資料、影格</text>
+<text x="1587" y="368" font-size="21" fill="#465E70" font-weight="400" text-anchor="middle" >現用模型 1 MiB</text>
+<path d="M553 276H1038" fill="none" stroke="#425F74" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#s425F74)" marker-end="url(#e425F74)" />
+<text x="789" y="265" font-size="20" fill="#465E70" font-weight="700" text-anchor="middle" >原生取指</text>
+<path d="M553 352H661" fill="none" stroke="#425F74" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#s425F74)" marker-end="url(#e425F74)" />
+<text x="607" y="338" font-size="20" fill="#465E70" font-weight="700" text-anchor="middle" >資料</text>
+<path d="M921 352H1038" fill="none" stroke="#425F74" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#s425F74)" marker-end="url(#e425F74)" />
+<text x="980" y="338" font-size="19" fill="#465E70" font-weight="700" text-anchor="middle" >記憶體</text>
+<path d="M1346 324H1468" fill="none" stroke="#425F74" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#s425F74)" marker-end="url(#e425F74)" />
+<path d="M791 405V465" fill="none" stroke="#1D57B2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#s1D57B2)" marker-end="url(#e1D57B2)" />
+<text x="808" y="442" font-size="20" fill="#1D57B2" font-weight="700" text-anchor="start" >有序 MMIO</text>
+<rect x="122" y="469" width="428" height="100" rx="12" fill="#ECF3FF" stroke="#1D57B2" stroke-width="1.7" />
+<rect x="139" y="469" width="43" height="5" rx="2" fill="#1D57B2" stroke="none" stroke-width="1.6" />
+<text x="336" y="517" font-size="26" fill="#1D57B2" font-weight="700" text-anchor="middle" >計時器與中斷控制器</text>
+<text x="336" y="554" font-size="22" fill="#142E42" font-weight="400" text-anchor="middle" >mtime / mtimecmp   ·   IRQ 遮罩</text>
+<path d="M336 465V396" fill="none" stroke="#B15219" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#eB15219)" />
+<text x="355" y="438" font-size="20" fill="#B15219" font-weight="700" text-anchor="start" >MTIP / MEIP</text>
+<rect x="665" y="469" width="252" height="100" rx="12" fill="#E6F6F1" stroke="#00746B" stroke-width="1.7" />
+<rect x="682" y="469" width="43" height="5" rx="2" fill="#00746B" stroke="none" stroke-width="1.6" />
+<text x="791" y="517" font-size="26" fill="#00746B" font-weight="700" text-anchor="middle" >AXI4-Lite 橋</text>
+<text x="791" y="554" font-size="22" fill="#142E42" font-weight="400" text-anchor="middle" >32 位元、單筆交易</text>
+<rect x="1042" y="469" width="430" height="100" rx="12" fill="#ECF3FF" stroke="#1D57B2" stroke-width="1.7" />
+<rect x="1059" y="469" width="43" height="5" rx="2" fill="#1D57B2" stroke="none" stroke-width="1.6" />
+<text x="1257" y="517" font-size="26" fill="#1D57B2" font-weight="700" text-anchor="middle" >系統控制與診斷</text>
+<text x="1257" y="554" font-size="22" fill="#142E42" font-weight="400" text-anchor="middle" >時鐘、重置、看門狗、匯流排錯誤</text>
+<rect x="122" y="609" width="1350" height="65" rx="11" fill="#123551" stroke="none" stroke-width="1.6" />
+<text x="797" y="652" font-size="26" fill="#FFFFFF" font-weight="700" text-anchor="middle" >AXI4-Lite  控制匯流排      /      位址解碼、周邊暫存器、回應與錯誤</text>
+<path d="M336 572V605" fill="none" stroke="#1D57B2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#s1D57B2)" marker-end="url(#e1D57B2)" />
+<path d="M791 572V605" fill="none" stroke="#1D57B2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#s1D57B2)" marker-end="url(#e1D57B2)" />
+<path d="M1257 572V605" fill="none" stroke="#1D57B2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#s1D57B2)" marker-end="url(#e1D57B2)" />
+<path d="M1423 717H84V518H119" fill="none" stroke="#B15219" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#eB15219)" />
+<path d="M195 679V753" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"   />
+<path d="M195 678V753" fill="none" stroke="#1D57B2" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#s1D57B2)" marker-end="url(#e1D57B2)" />
+<path d="M273 753V717" fill="none" stroke="#B15219" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#eB15219)" />
+<circle cx="273" cy="717" r="4" fill="#B15219"/>
+<path d="M425 679V753" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"   />
+<path d="M425 678V753" fill="none" stroke="#1D57B2" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#s1D57B2)" marker-end="url(#e1D57B2)" />
+<path d="M503 753V717" fill="none" stroke="#B15219" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#eB15219)" />
+<circle cx="503" cy="717" r="4" fill="#B15219"/>
+<path d="M655 679V753" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"   />
+<path d="M655 678V753" fill="none" stroke="#1D57B2" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#s1D57B2)" marker-end="url(#e1D57B2)" />
+<path d="M733 753V717" fill="none" stroke="#B15219" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#eB15219)" />
+<circle cx="733" cy="717" r="4" fill="#B15219"/>
+<path d="M885 679V753" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"   />
+<path d="M885 678V753" fill="none" stroke="#1D57B2" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#s1D57B2)" marker-end="url(#e1D57B2)" />
+<path d="M963 753V717" fill="none" stroke="#B15219" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#eB15219)" />
+<circle cx="963" cy="717" r="4" fill="#B15219"/>
+<path d="M1115 679V753" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"   />
+<path d="M1115 678V753" fill="none" stroke="#1D57B2" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#s1D57B2)" marker-end="url(#e1D57B2)" />
+<path d="M1193 753V717" fill="none" stroke="#B15219" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#eB15219)" />
+<circle cx="1193" cy="717" r="4" fill="#B15219"/>
+<path d="M1345 679V753" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"   />
+<path d="M1345 678V753" fill="none" stroke="#1D57B2" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#s1D57B2)" marker-end="url(#e1D57B2)" />
+<path d="M1423 753V717" fill="none" stroke="#B15219" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#eB15219)" />
+<circle cx="1423" cy="717" r="4" fill="#B15219"/>
+<text x="1450" y="725" font-size="19" fill="#B15219" font-weight="700" text-anchor="start" >IRQ</text>
+<rect x="122" y="757" width="200" height="137" rx="12" fill="#ECF3FF" stroke="#1D57B2" stroke-width="1.7" />
+<rect x="139" y="757" width="43" height="5" rx="2" fill="#1D57B2" stroke="none" stroke-width="1.6" />
+<text x="222" y="801" font-size="26" fill="#1D57B2" font-weight="700" text-anchor="middle" >維護介面</text>
+<text x="222" y="839" font-size="22" fill="#142E42" font-weight="400" text-anchor="middle" >UART 主控台</text>
+<text x="222" y="871" font-size="21" fill="#465E70" font-weight="400" text-anchor="middle" >GPIO 診斷</text>
+<rect x="352" y="757" width="200" height="137" rx="12" fill="#ECF3FF" stroke="#1D57B2" stroke-width="1.7" />
+<rect x="369" y="757" width="43" height="5" rx="2" fill="#1D57B2" stroke="none" stroke-width="1.6" />
+<text x="452" y="801" font-size="26" fill="#1D57B2" font-weight="700" text-anchor="middle" >輸入控制</text>
+<text x="452" y="839" font-size="22" fill="#142E42" font-weight="400" text-anchor="middle" >按鍵事件 FIFO</text>
+<text x="452" y="871" font-size="21" fill="#465E70" font-weight="400" text-anchor="middle" >觸控座標</text>
+<rect x="582" y="757" width="200" height="137" rx="12" fill="#ECF3FF" stroke="#1D57B2" stroke-width="1.7" />
+<rect x="599" y="757" width="43" height="5" rx="2" fill="#1D57B2" stroke="none" stroke-width="1.6" />
+<text x="682" y="801" font-size="26" fill="#1D57B2" font-weight="700" text-anchor="middle" >通訊控制</text>
+<text x="682" y="839" font-size="22" fill="#142E42" font-weight="400" text-anchor="middle" >TX / RX 佇列</text>
+<text x="682" y="871" font-size="21" fill="#465E70" font-weight="400" text-anchor="middle" >狀態、流量控制</text>
+<rect x="812" y="757" width="200" height="137" rx="12" fill="#ECF3FF" stroke="#1D57B2" stroke-width="1.7" />
+<rect x="829" y="757" width="43" height="5" rx="2" fill="#1D57B2" stroke="none" stroke-width="1.6" />
+<text x="912" y="801" font-size="26" fill="#1D57B2" font-weight="700" text-anchor="middle" >顯示控制</text>
+<text x="912" y="839" font-size="22" fill="#142E42" font-weight="400" text-anchor="middle" >影格讀取</text>
+<text x="912" y="871" font-size="21" fill="#465E70" font-weight="400" text-anchor="middle" >換頁、垂直同步</text>
+<rect x="1042" y="757" width="200" height="137" rx="12" fill="#F3EDFC" stroke="#6942A3" stroke-width="1.7" />
+<rect x="1059" y="757" width="43" height="5" rx="2" fill="#6942A3" stroke="none" stroke-width="1.6" />
+<text x="1142" y="801" font-size="26" fill="#6942A3" font-weight="700" text-anchor="middle" >音訊收發</text>
+<text x="1142" y="839" font-size="22" fill="#142E42" font-weight="400" text-anchor="middle" >PCM 緩衝</text>
+<text x="1142" y="871" font-size="21" fill="#465E70" font-weight="400" text-anchor="middle" >I²S 介面</text>
+<rect x="1272" y="757" width="200" height="137" rx="12" fill="#F3EDFC" stroke="#6942A3" stroke-width="1.7" />
+<rect x="1289" y="757" width="43" height="5" rx="2" fill="#6942A3" stroke="none" stroke-width="1.6" />
+<text x="1372" y="801" font-size="26" fill="#6942A3" font-weight="700" text-anchor="middle" >視訊擷取</text>
+<text x="1372" y="839" font-size="22" fill="#142E42" font-weight="400" text-anchor="middle" >影像輸入</text>
+<text x="1372" y="871" font-size="21" fill="#465E70" font-weight="400" text-anchor="middle" >影格緩衝</text>
+<path d="M1288 396V424H1587V580" fill="none" stroke="#00746B" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#s00746B)"  />
+<rect x="1514" y="583" width="146" height="107" rx="12" fill="#FFFFFF" stroke="#00746B" stroke-width="1.8" />
+<text x="1587" y="627" font-size="21" fill="#00746B" font-weight="700" text-anchor="middle" >資料搬移</text>
+<text x="1587" y="662" font-size="20" fill="#00746B" font-weight="700" text-anchor="middle" >DMA 選配</text>
+<path d="M1587 693V945H942V898" fill="none" stroke="#00746B" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#e00746B)" />
+<path d="M1172 898V945" fill="none" stroke="#00746B" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#s00746B)" marker-end="url(#e00746B)" />
+<circle cx="1172" cy="945" r="5" fill="#00746B"/>
+<path d="M1402 898V945" fill="none" stroke="#00746B" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#e00746B)" />
+<circle cx="1402" cy="945" r="5" fill="#00746B"/>
+<text x="1605" y="829" font-size="20" fill="#00746B" font-weight="700" text-anchor="start" >影格與音訊</text>
+<text x="1605" y="860" font-size="20" fill="#00746B" font-weight="700" text-anchor="start" >資料通道</text>
+<rect x="46" y="1054" width="1708" height="187" rx="22" fill="#EAF0F5" stroke="#BBCCD7" stroke-width="1.6" stroke-dasharray="8 6"/>
+<path d="M180 898V1096" fill="none" stroke="#52697E" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#s52697E)" marker-end="url(#e52697E)" />
+<path d="M410 898V1096" fill="none" stroke="#52697E" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#s52697E)"  />
+<path d="M640 898V1096" fill="none" stroke="#52697E" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#s52697E)" marker-end="url(#e52697E)" />
+<path d="M870 898V1096" fill="none" stroke="#52697E" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#e52697E)" />
+<path d="M1100 938V952" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"   />
+<path d="M1100 898V1096" fill="none" stroke="#52697E" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#s52697E)" marker-end="url(#e52697E)" />
+<path d="M1330 938V952" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"   />
+<path d="M1330 898V1096" fill="none" stroke="#52697E" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#s52697E)"  />
+<rect x="90" y="928" width="162" height="37" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.6" />
+<text x="171" y="954" font-size="20" fill="#52697E" font-weight="700" text-anchor="middle" >序列資料</text>
+<rect x="335" y="928" width="154" height="37" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.6" />
+<text x="412" y="954" font-size="20" fill="#52697E" font-weight="700" text-anchor="middle" >輸入事件</text>
+<rect x="562" y="928" width="155" height="37" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.6" />
+<text x="641" y="954" font-size="20" fill="#52697E" font-weight="700" text-anchor="middle" >雙向封包</text>
+<text x="180" y="1132" font-size="25" fill="#142E42" font-weight="700" text-anchor="middle" >除錯終端</text>
+<text x="180" y="1171" font-size="20" fill="#465E70" font-weight="400" text-anchor="middle" >開機與測試日誌</text>
+<text x="410" y="1132" font-size="25" fill="#142E42" font-weight="700" text-anchor="middle" >3D 操作</text>
+<text x="410" y="1171" font-size="20" fill="#465E70" font-weight="400" text-anchor="middle" >按鍵與觸控命中</text>
+<text x="640" y="1132" font-size="25" fill="#142E42" font-weight="700" text-anchor="middle" >模擬鏈路</text>
+<text x="640" y="1171" font-size="20" fill="#465E70" font-weight="400" text-anchor="middle" >延遲、斷線、損壞</text>
+<text x="870" y="1132" font-size="25" fill="#142E42" font-weight="700" text-anchor="middle" >3D 螢幕</text>
+<text x="870" y="1171" font-size="20" fill="#465E70" font-weight="400" text-anchor="middle" >顯示韌體畫面</text>
+<text x="1100" y="1132" font-size="25" fill="#142E42" font-weight="700" text-anchor="middle" >音訊裝置</text>
+<text x="1100" y="1171" font-size="20" fill="#465E70" font-weight="400" text-anchor="middle" >麥克風、喇叭</text>
+<text x="1330" y="1132" font-size="25" fill="#142E42" font-weight="700" text-anchor="middle" >影像來源</text>
+<text x="1330" y="1171" font-size="20" fill="#465E70" font-weight="400" text-anchor="middle" >相機或測試影格</text>
+<path d="M640 1184V1209H1566V1181" fill="none" stroke="#52697E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#s52697E)" marker-end="url(#e52697E)" />
+<rect x="1462" y="1081" width="219" height="97" rx="12" fill="#FFFFFF" stroke="#52697E" stroke-width="1.7" />
+<text x="1571" y="1120" font-size="26" fill="#123551" font-weight="700" text-anchor="middle" >裝置 B</text>
+<text x="1571" y="1154" font-size="20" fill="#52697E" font-weight="400" text-anchor="middle" >同構、獨立執行</text>
+<text x="62" y="1290" font-size="24" fill="#123551" font-weight="700" text-anchor="start" >主機模擬環境</text>
+<text x="287" y="1290" font-size="21" fill="#465E70" font-weight="400" text-anchor="start" >目前主機提供 RAM、通訊從端與鏈路模型。3D 介面及影音裝置待整合。</text>
+<text x="1735" y="1290" font-size="19" fill="#465E70" font-weight="700" text-anchor="end" >2026.12.13     /     討論稿</text>
+</svg>
