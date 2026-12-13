@@ -6,7 +6,7 @@ from baseline_contract import ROOT, MANIFEST, load, validate, sha
 BASELINE_COMMIT='58a4159da0372b3286758be1e6c1b50f9f28cc27'
 BASELINE_INPUTS_SHA256='ad56ddd224ec34bd78f9fdef542a6b06535581927db3af395988ba6cbafe4bad'
 ALLOWED_RTL={'rtl/lsu/rv32_ooo_lsu.sv'}
-EXPERIMENT_IDS={'lsu-a-v1','lsu-b-v1','lsu-ab-v1','lsu-load-arb-v1','lsu-rob-room-v1','lsu-c-head-v1','lsu-d-head-store-v1','lsu-e-incoming-head-v1','soc-fetch-recovery-v1'}
+EXPERIMENT_IDS={'lsu-a-v1','lsu-b-v1','lsu-ab-v1','lsu-load-arb-v1','lsu-rob-room-v1','lsu-c-head-v1','lsu-d-head-store-v1','lsu-e-incoming-head-v1','soc-fetch-recovery-v1','soc-mmio-order-v1'}
 ROOM_RTL=ALLOWED_RTL | {'rtl/core/rv32_ooo_core.sv','rtl/rob/rv32_ooo_rob.sv'}
 SIM_INPUTS=['scripts/build_sim.sh','sim/scripts/rv32_ooo_core.f','sim/tb/sim_main.cpp','sim/tb/sim_mem.cpp',
             *[str(p.relative_to(ROOT)) for p in sorted((ROOT/'sim/tb').glob('*.h'))]]
@@ -68,6 +68,19 @@ def validate_experiment(contract):
         if changes!={'rtl/frontend/rv32_ooo_frontend.sv','rtl/core/rv32_ooo_core.sv'}:
             raise ValueError('only frontend and core integration may change for fetch recovery')
         allowed=ROOM_RTL | {'rtl/pkg/rv32_ooo_types.sv','rtl/frontend/rv32_ooo_frontend.sv'}
+    if contract['experiment_id']=='soc-mmio-order-v1':
+        parent=ROOT/'experiments/soc-fetch-recovery-v1/manifest.json'
+        digest='b4b4a1ef38c1655d86038a990c8867bf16a547410beb49b0a0ba79209fd7251d'
+        if (contract.get('parent_experiment')!='soc-fetch-recovery-v1' or sha(parent)!=digest
+                or contract.get('parent_manifest_sha256')!=digest
+                or contract.get('parent_commit')!='070ef2fa9496070c0f43443484a0bcb0e75c0fdf'):
+            raise ValueError('fetch recovery parent identity changed')
+        parent_contract=json.loads(parent.read_text())
+        parent_rtl=parent_contract['candidate_rtl_files_sha256']
+        changes={n for n,h in contract['candidate_rtl_files_sha256'].items() if parent_rtl.get(n)!=h}
+        if changes!=ALLOWED_RTL:
+            raise ValueError('only the LSU may change for device ordering')
+        allowed=set(parent_contract['allowed_rtl_changes'])
     if set(contract.get('allowed_rtl_changes',[]))!=allowed:
         raise ValueError('only the experiment-specific approved RTL scope is allowed')
     if (sha(MANIFEST)!=contract['baseline_manifest_sha256']

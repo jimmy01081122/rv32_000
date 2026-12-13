@@ -212,6 +212,29 @@ module rv32_ooo_lsu
     end
   end
 
+  // Prototype device page shared by the FIFO and two-node fixtures. AXI-Lite
+  // has no read strobes, so narrow accesses fault before reaching the bridge.
+  localparam logic [19:0] DEVICE_PAGE = 20'h40000;
+  wire agu_device = agu_addr[31:12] == DEVICE_PAGE;
+  wire device_width_fault = agu_device && agu_req.uop.mem.size != MEM_WORD;
+  wire local_fault = agu_misaligned || device_width_fault;
+
+  // Reserve by ROB index, never by issue order. A younger ready load cannot
+  // take the slot of an older load whose address is still being computed.
+  typedef struct packed {
+    rob_tag_t     tag;
+    logic [9:0]   word_offset;
+    renamed_dst_t dst;
+  } device_read_t;
+  device_read_t device_reads [ROB_ENTRIES-1:0];
+  logic [ROB_ENTRIES-1:0] device_valid;
+  device_read_t device_head;
+  assign device_head = device_reads[sq_retire_rob_tag.idx];
+  wire device_pending = head_load_open && device_valid[sq_retire_rob_tag.idx] &&
+                        device_head.tag == sq_retire_rob_tag;
+  wire park_device = agu_valid && agu_req.uop.mem.is_load && agu_device &&
+                     !local_fault && !flush_valid && core_state == CORE_RUN;
+
   // Free SQ slot selection
   logic [SQ_IDX_W-1:0] free_sq_idx;
   logic                sq_has_free;
@@ -265,6 +288,7 @@ module rv32_ooo_lsu
   wire head_store_mark = sq_retire_valid && retire_sq_match &&
                          sq[retire_sq_idx].addr_valid && !flush_valid &&
                          (core_state == CORE_RUN);
+  wire head_store_fault = head_store_mark && sq[retire_sq_idx].exception.valid;
   wire head_store_send = head_store_mark && !sq[retire_sq_idx].exception.valid;
 
   // Select a marked store or the store authorized by the ROB this cycle.
@@ -297,7 +321,7 @@ module rv32_ooo_lsu
     load_stall_unresolved = 1'b0;
     load_stall_partial    = 1'b0;
 
-    if (agu_valid && agu_req.uop.mem.is_load && !agu_misaligned) begin
+    if (agu_valid && agu_req.uop.mem.is_load && !agu_misaligned && !agu_device) begin
       logic [3:0] load_mask;
       logic       fwd_found;
       rob_tag_t   fwd_youngest_tag;
@@ -346,7 +370,7 @@ module rv32_ooo_lsu
   // Separate memory safety from arbitration. A head store may yield only in
   // its first marking cycle; the existing SQ retired bit then restores store
   // priority. This admits at most one external load ahead of that store.
-  wire external_load_eligible = agu_valid && agu_req.uop.mem.is_load && !agu_misaligned &&
+  wire external_load_eligible = !agu_device && agu_valid && agu_req.uop.mem.is_load && !agu_misaligned &&
                         !effective_fwd_valid && !load_stall_unresolved && !load_stall_partial &&
                         !in_flight_valid && response_slot_available && !flush_valid && (core_state == CORE_RUN);
 
@@ -355,7 +379,11 @@ module rv32_ooo_lsu
   logic load_request_held;
   wire first_head_store = sq_has_send && head_store_send &&
                          (send_sq_idx == retire_sq_idx) && !sq[send_sq_idx].retired;
-  wire select_load = external_load_eligible &&
+  // Preserve an already offered RAM transaction. Otherwise drain the old
+  // transaction and response before issuing the registered device read.
+  wire send_device = device_pending && !load_request_held && !sq_has_send &&
+                     !in_flight_valid && !rsp_buf_valid && !flush_valid && core_state == CORE_RUN;
+  wire select_load = external_load_eligible && (!device_pending || load_request_held) &&
                      (!sq_has_send || load_request_held || (first_head_store && load_bypass_room));
   wire can_issue_load = select_load;
 
@@ -366,7 +394,7 @@ module rv32_ooo_lsu
     if (rst || flush_valid || (core_state != CORE_RUN))
       load_request_held <= 1'b0;
     else
-      load_request_held <= dmem_req_valid && !dmem_req_wen && !dmem_req_ready;
+      load_request_held <= select_load && !dmem_req_ready;
   end
 
   wire sq_full = !sq_has_free;
@@ -378,9 +406,10 @@ module rv32_ooo_lsu
   assign lsu_ready = (core_state == CORE_RUN) && (
     (agu_req.uop.mem.is_store && (!sq_full || sq_matched)) ||
     (agu_req.uop.mem.is_load  && (
-      (agu_misaligned && lsu_can_accept_misalign) ||
+      park_device ||
+      (local_fault && lsu_can_accept_misalign) ||
       (effective_fwd_valid && lsu_can_accept_fwd) ||
-      // External loads are consumed only when the request is accepted.
+      // Ordinary external loads are consumed only on request acceptance.
       // Keep request valid independent of ready to avoid a ready/valid loop.
       (can_issue_load && dmem_req_ready)
     ))
@@ -404,6 +433,10 @@ module rv32_ooo_lsu
         dmem_req_wdata   = sq[send_sq_idx].data;
         dmem_req_byte_en = sq[send_sq_idx].byte_mask;
         dmem_req_wen     = 1'b1;
+      end else if (send_device) begin
+        dmem_req_valid   = 1'b1;
+        dmem_req_addr    = {DEVICE_PAGE, device_head.word_offset, 2'b00};
+        dmem_req_byte_en = 4'b1111;
       end else if (can_issue_load) begin
         dmem_req_valid   = 1'b1;
         dmem_req_addr    = {agu_addr[31:2], 2'b00};
@@ -423,7 +456,8 @@ module rv32_ooo_lsu
   exec_req_t   fwd_reg_req;
   logic [31:0] fwd_reg_data;
 
-  // Direct misaligned load completion register
+  // Local load fault completion register (alignment takes precedence).
+  logic        misalign_reg_access_fault;
   logic        misalign_reg_valid;
   exec_req_t   misalign_reg_req;
   logic [31:0] misalign_reg_addr;
@@ -480,15 +514,21 @@ module rv32_ooo_lsu
       ld_cmp.result_phys   = fwd_reg_req.uop.dst.new_phys;
       ld_cmp.result_data   = fwd_reg_data;
     end
-    // Source 3: Misaligned load exception
+    // Source 3: Local load exception
     else if (misalign_reg_valid && !misalign_reg_flushed) begin
       misalign_reg_ack       = 1'b1;
       ld_cmp.valid           = 1'b1;
       ld_cmp.rob_tag         = misalign_reg_req.uop.rob_tag;
       ld_cmp.result_valid    = 1'b0;
       ld_cmp.exception.valid = 1'b1;
-      ld_cmp.exception.cause = EXC_LOAD_ADDR_MISALIGNED;
+      ld_cmp.exception.cause = misalign_reg_access_fault ? EXC_LOAD_ACCESS_FAULT : EXC_LOAD_ADDR_MISALIGNED;
       ld_cmp.exception.tval  = misalign_reg_addr;
+    end else if (head_store_fault) begin
+      // AGU completion alone does not report SQ exceptions. Deliver the
+      // fault to the ROB and withhold the retirement acknowledgement.
+      ld_cmp.valid     = 1'b1;
+      ld_cmp.rob_tag   = sq_retire_rob_tag;
+      ld_cmp.exception = sq[retire_sq_idx].exception;
     end else if (incoming_head_load) begin
       ld_cmp.valid         = 1'b1;
       ld_cmp.rob_tag       = in_flight_rob_tag;
@@ -506,11 +546,8 @@ module rv32_ooo_lsu
 
   always_comb begin
     sq_retire_ack = 1'b0;
-    if (sq_retire_valid && retire_sq_match) begin
-      if (sq[retire_sq_idx].exception.valid) begin
-        // Misaligned store traps without writing memory
-        sq_retire_ack = 1'b1;
-      end else if (sq[retire_sq_idx].rsp_done || (in_flight_valid && in_flight_is_store && (in_flight_sq_idx == retire_sq_idx) && dmem_rsp_valid && dmem_rsp_ready && !dmem_rsp_error)) begin
+    if (sq_retire_valid && retire_sq_match && !sq[retire_sq_idx].exception.valid) begin
+      if (sq[retire_sq_idx].rsp_done || (in_flight_valid && in_flight_is_store && (in_flight_sq_idx == retire_sq_idx) && dmem_rsp_valid && dmem_rsp_ready && !dmem_rsp_error)) begin
         sq_retire_ack = 1'b1;
       end
     end
@@ -519,6 +556,23 @@ module rv32_ooo_lsu
   // =========================================================================
   // 9. Sequential State Updates
   // =========================================================================
+
+  // All recovery events clear the ROB. Only unissued device reads are parked.
+  // Consume a slot on request acceptance, not on the later memory response.
+  always_ff @(posedge clk) begin
+    if (rst || flush_valid) begin
+      device_valid <= '0;
+    end else begin
+      if (send_device && dmem_req_ready)
+        device_valid[sq_retire_rob_tag.idx] <= 1'b0;
+      if (park_device) begin
+        device_valid[agu_req.uop.rob_tag.idx] <= 1'b1;
+        device_reads[agu_req.uop.rob_tag.idx].tag <= agu_req.uop.rob_tag;
+        device_reads[agu_req.uop.rob_tag.idx].word_offset <= agu_addr[11:2];
+        device_reads[agu_req.uop.rob_tag.idx].dst <= agu_req.uop.dst;
+      end
+    end
+  end
 
   always_ff @(posedge clk) begin
     if (rst) begin
@@ -547,6 +601,7 @@ module rv32_ooo_lsu
       misalign_reg_valid  <= 1'b0;
       misalign_reg_req    <= '0;
       misalign_reg_addr   <= 32'd0;
+      misalign_reg_access_fault <= 1'b0;
 
       for (int i = 0; i < SQ_SIZE; i++) begin
         sq[i] <= '0;
@@ -580,7 +635,8 @@ module rv32_ooo_lsu
       // ── 4. Forwarding & Misalignment Capture from AGU ──────────────────
       if (agu_valid && agu_req.uop.mem.is_load) begin
         if (!flush_valid || !is_older_rob(flush_rob_tag, agu_req.uop.rob_tag)) begin
-          if (agu_misaligned && lsu_can_accept_misalign) begin
+          if (local_fault && lsu_can_accept_misalign) begin
+            misalign_reg_access_fault <= !agu_misaligned;
             misalign_reg_valid <= 1'b1;
             misalign_reg_req   <= agu_req;
             misalign_reg_addr  <= agu_addr;
@@ -622,6 +678,8 @@ module rv32_ooo_lsu
             sq[target_idx].is_fp      <= agu_req.uop.mem.is_fp;
             if (agu_misaligned) begin
               sq[target_idx].exception <= '{valid: 1'b1, cause: EXC_STORE_ADDR_MISALIGNED, tval: agu_addr};
+            end else if (device_width_fault) begin
+              sq[target_idx].exception <= '{valid: 1'b1, cause: EXC_STORE_ACCESS_FAULT, tval: agu_addr};
             end else begin
               sq[target_idx].exception <= '{valid: 1'b0, cause: 5'd0, tval: 32'd0};
             end
@@ -630,7 +688,7 @@ module rv32_ooo_lsu
       end
 
       // ── 7. ROB Store Retirement Marking ────────────────────────────────
-      if (head_store_mark) begin
+      if (head_store_send) begin
         sq[retire_sq_idx].retired <= 1'b1;
       end
 
@@ -644,6 +702,16 @@ module rv32_ooo_lsu
           in_flight_addr           <= sq[send_sq_idx].addr;
           in_flight_sq_idx         <= send_sq_idx;
           sq[send_sq_idx].req_sent <= 1'b1;
+        end else if (send_device) begin
+          in_flight_is_store <= 1'b0;
+          in_flight_killed   <= 1'b0;
+          in_flight_rob_tag  <= device_head.tag;
+          in_flight_addr     <= dmem_req_addr;
+          in_flight_load_req <= '0;
+          in_flight_load_req.uop.rob_tag <= device_head.tag;
+          in_flight_load_req.uop.dst <= device_head.dst;
+          in_flight_load_req.uop.mem.size <= MEM_WORD;
+          in_flight_load_req.uop.mem.load_ext <= LOAD_UNSIGNED;
         end else begin
           in_flight_is_store <= 1'b0;
           in_flight_killed   <= flush_valid && is_older_rob(flush_rob_tag, agu_req.uop.rob_tag);
@@ -695,12 +763,6 @@ module rv32_ooo_lsu
         end
       end
 
-      // ── 10. Deallocate Exception Store Entries ─────────────────────────
-      for (int i = 0; i < SQ_SIZE; i++) begin
-        if (sq[i].valid && sq[i].retired && sq[i].exception.valid) begin
-          sq[i] <= '0;
-        end
-      end
     end
   end
 
@@ -709,6 +771,21 @@ module rv32_ooo_lsu
   // =========================================================================
 
 `ifndef SYNTHESIS
+  always_ff @(posedge clk) begin
+    if (!rst && park_device)
+      assert (!device_valid[agu_req.uop.rob_tag.idx] && !effective_fwd_valid && lsu_ready);
+    if (!rst && dmem_req_valid && dmem_req_addr[31:12] == DEVICE_PAGE) begin
+      assert (!flush_valid && dmem_req_byte_en == 4'hf);
+      if (dmem_req_wen) begin
+        assert (head_store_send && sq[send_sq_idx].rob_tag == sq_retire_rob_tag);
+      end else begin
+        assert (send_device && head_load_open && device_head.tag == sq_retire_rob_tag);
+      end
+    end
+    if (!rst && $past(!rst && flush_valid))
+      assert (device_valid == '0);
+  end
+
   // A held external load must not turn into a store when head marking advances.
   always_ff @(posedge clk) begin
     if (!rst && !flush_valid && (core_state == CORE_RUN) &&
