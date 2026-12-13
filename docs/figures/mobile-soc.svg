@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 1320" width="1800" height="1320" role="img" aria-labelledby="diagram-title diagram-description" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif">
 <title id="diagram-title">RISC-V 行動通訊 SoC 元件與資料路徑提案</title>
-<desc id="diagram-description">裝置 A 的 RV32 核心經 Cache 與記憶體仲裁存取 RAM，啟動時可從 Boot ROM 取指，另經裝置排序與 AXI4-Lite 橋連接系統及周邊。六組周邊回傳中斷。AXI4 與 DMA 支援顯示與影音，影格緩衝區可繞過 Cache。通訊與系統管理細節待議。主機模擬按鍵、螢幕、鏈路與第二台獨立裝置。僅核心與橋接器已有 RTL 原型。</desc>
+<desc id="diagram-description">裝置 A 的 RV32 核心以片上 SRAM 支援啟動與即時工作，經 Cache 與記憶體仲裁存取外部 RAM，啟動時可從 Boot ROM 取指，另經裝置排序與 AXI4-Lite 橋連接系統及周邊。六組周邊回傳中斷。AXI4 與 DMA 支援顯示與影音，影格緩衝區可繞過 Cache。通訊與系統管理細節待議。主機模擬按鍵、螢幕、鏈路與第二台獨立裝置。僅核心與橋接器已有 RTL 原型。</desc>
 <defs>
 <marker id="s425F74" viewBox="0 0 12 12" refX="1" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M11 1 L1 6 L11 11" fill="none" stroke="#425F74" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
 <marker id="e425F74" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 L11 6 L1 11" fill="none" stroke="#425F74" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
@@ -45,14 +45,14 @@
 <text x="791" y="388" font-size="22" fill="#142E42" font-weight="400" text-anchor="middle" >LSU 內判定資格</text>
 <rect x="1042" y="254" width="300" height="138" rx="12" fill="#ECF3FF" stroke="#1D57B2" stroke-width="1.7" />
 <rect x="1059" y="254" width="43" height="5" rx="2" fill="#1D57B2" stroke="none" stroke-width="1.6" />
-<text x="1192" y="298" font-size="27" fill="#1D57B2" font-weight="700" text-anchor="middle" >記憶體子系統</text>
+<text x="1192" y="298" font-size="27" fill="#1D57B2" font-weight="700" text-anchor="middle" >混合型記憶體</text>
 <text x="1192" y="336" font-size="22" fill="#142E42" font-weight="400" text-anchor="middle" >Cache、AXI4 仲裁</text>
 <text x="1192" y="368" font-size="21" fill="#465E70" font-weight="400" text-anchor="middle" >影格區繞過 Cache（建議）</text>
 <rect x="1472" y="254" width="230" height="138" rx="12" fill="#ECF3FF" stroke="#1D57B2" stroke-width="1.7" />
 <rect x="1489" y="254" width="43" height="5" rx="2" fill="#1D57B2" stroke="none" stroke-width="1.6" />
-<text x="1587" y="298" font-size="26" fill="#1D57B2" font-weight="700" text-anchor="middle" >Boot ROM / RAM</text>
-<text x="1587" y="336" font-size="22" fill="#142E42" font-weight="400" text-anchor="middle" >外部記憶體控制器</text>
-<text x="1587" y="368" font-size="21" fill="#465E70" font-weight="400" text-anchor="middle" >現用 RAM 1 MiB</text>
+<text x="1587" y="298" font-size="26" fill="#1D57B2" font-weight="700" text-anchor="middle" >Boot ROM</text>
+<text x="1587" y="336" font-size="22" fill="#142E42" font-weight="400" text-anchor="middle" >片上 SRAM</text>
+<text x="1587" y="368" font-size="21" fill="#465E70" font-weight="400" text-anchor="middle" >外部 RAM 控制器</text>
 <path d="M553 276H1038" fill="none" stroke="#425F74" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#s425F74)" marker-end="url(#e425F74)" />
 <text x="789" y="265" font-size="20" fill="#465E70" font-weight="700" text-anchor="middle" >取指</text>
 <path d="M553 352H661" fill="none" stroke="#425F74" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#s425F74)" marker-end="url(#e425F74)" />
