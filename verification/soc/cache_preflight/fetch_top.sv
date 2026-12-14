@@ -20,7 +20,7 @@ module fetch_top
     .imem_req_valid(req_valid), .imem_req_addr(addr), .imem_req_ready(req_ready),
     .imem_rsp_valid(rsp_valid), .imem_rsp_rdata(rsp_word),
     .imem_rsp_error(rsp_error), .imem_rsp_ready(rsp_ready),
-    .int_cmp('0), .int_cmp_pc('0),
+    .int_cmp('0), .int_cmp_pc('0), .invalidate_btb(1'b0),
     .redirect_valid(redirect), .redirect_pc(target), .redirect_epoch(epoch + 4'd1),
     .uop_valid(decode_valid), .uop_out(decoded), .uop_ready(decode_ready)
   );

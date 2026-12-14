@@ -378,6 +378,7 @@ module rv32_ooo_core
     .imem_rsp_ready   (imem_rsp_ready),
     .int_cmp          (int_cmp),
     .int_cmp_pc       (int_cmp_pc),
+    .invalidate_btb   (mret_or_fence_i && retire_entry.op == UOP_FENCE_I),
     .redirect_valid   (redirect_valid),
     .redirect_pc      (redirect_pc),
     .redirect_epoch   (redirect_epoch),

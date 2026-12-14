@@ -32,6 +32,7 @@ module rv32_ooo_frontend
   input  logic [31:0]               int_cmp_pc,
 
   // Redirect interface (from ROB: rollback, trap, mret)
+  input  logic                      invalidate_btb,
   input  logic                      redirect_valid,
   input  logic [31:0]               redirect_pc,
   input  logic [FETCH_EPOCH_W-1:0]  redirect_epoch,
@@ -174,7 +175,11 @@ module rv32_ooo_frontend
       end
     end else begin
       // Branch Predictor Training from Integer Execution
-      if (int_cmp.valid && int_cmp.branch_valid) begin
+      // Code replacement can turn a cached jump into a non-branch. Such an
+      // instruction has no branch recovery path to repair a stale target.
+      if (invalidate_btb) begin
+        for (int k = 0; k < BTB_ENTRIES; k++) btb[k].valid <= 1'b0;
+      end else if (int_cmp.valid && int_cmp.branch_valid) begin
         logic [BTB_INDEX_BITS-1:0] train_idx;
         logic [BTB_TAG_BITS-1:0]   train_tag;
         train_idx = int_cmp_pc[BTB_INDEX_BITS+1:2];
