@@ -9,7 +9,9 @@ an RTOS port, a custom RTOS and applications will drive a simulated 3D handset.
 out-of-order RV32IMF + Zicsr core to boot ROM, SRAM, TEST, a byte-stream UART,
 key events and RGB565 scanout. A host AXI4 model supplies external RAM.
 The [device map](docs/S1_INTERFACES.md) specifies access rules and the prototype
-display registers. Caches, interrupts and the interactive 3D client remain open.
+display registers. The [3D handset](sim/handset/README.md) runs a bare-metal
+counter with keyboard and pointer input. An [optional cache configuration](verification/soc/s2/README.md)
+adds separate 8 KiB two-way instruction and data caches. Interrupts remain open.
 The separate [two-node text test](verification/soc/text_pair/README.md) uses
 host communication devices. RTOS selection is deferred.
 Development uses open-source tools and the current host.
@@ -22,6 +24,8 @@ Tape-out remains outside the agreed scope.
 | [Project plan](PLAN.md) | Agreed scope, decision process and next milestones |
 | [SoC block diagram](docs/figures/mobile-soc.svg) | Existing RTL, proposed peripherals, media paths and host models |
 | [SoC architecture and demo](docs/MOBILE_SOC.md) | Proposed hardware, software, 3D data flow and acceptance tests |
+| [3D handset](sim/handset/README.md) | Build the offline WebGL client, replay RTL frames and run live Verilator |
+| [Counter and cache verification](verification/soc/s2/README.md) | Pixel comparisons, cache probes and first-frame timing |
 | [Two-node text exchange](verification/soc/text_pair/README.md) | Bare-metal firmware, bridge checks, backpressure and negative controls |
 | [Fetch recovery and FENCE.I](experiments/soc-fetch-recovery-v1/README.md) | Delayed response tests, CSR isolation and cycle comparison against E |
 | [AXI4-Lite FIFO ordering](verification/soc/mmio_fifo/README.md) | Read side effects, progress tests and issue policy comparison |

@@ -1,6 +1,6 @@
 # S1 設計審查　位址表、啟動與周邊介面
 
-2026-12-14 UTC · 已確認 S1 配置。從 `9d74370` 開始整合，見[實作與重播](../verification/soc/s1/README.md)。新增的顯示暫存器與開機映像格式為原型，Cache 尚未接入。
+2026-12-14 UTC · 已確認 S1 配置。從 `9d74370` 開始整合，見[實作與重播](../verification/soc/s1/README.md)。新增的顯示暫存器與開機映像格式為原型，[S2 Cache](../verification/soc/s2/README.md)可選用，S1 回歸預設旁路。
 
 **已確認**每台裝置有 8 KiB Boot ROM、128 KiB 片上 SRAM、8 MiB 外部 RAM，保留直接 ELF 啟動與 ROM 驗證 CRC32 兩條路徑。顯示為 240 × 320、RGB565、雙緩衝、30 Hz，CPU 繪圖，唯讀 DMA 掃描。以裸機起步。
 

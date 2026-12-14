@@ -11,6 +11,8 @@ signoff label applies only to the source/configuration and checks in that record
 | [Project plan](../PLAN.md) | Agreed direction, review process, proposed targets and milestones |
 | [Mobile SoC](MOBILE_SOC.md) | Proposed architecture, RTOS, multimedia and 3D integration |
 | [S1 interfaces](S1_INTERFACES.md) | Memory attributes, AXI4-Lite decode, register map and executable checks |
+| [Interactive handset](../sim/handset/README.md) | Firmware, controls and local RTL service |
+| [Counter verification](../verification/soc/s2/README.md) | Five-frame comparison, interactive tests and optional I/D caches |
 | [Single-device integration](../verification/soc/s1/README.md) | Boot ROM, exception checks, UART, key events and display scanout |
 | [Fetch recovery](../experiments/soc-fetch-recovery-v1/README.md) | Delayed instruction responses, FENCE.I and the 27-workload regression against E |
 | [Device ordering implementation](../experiments/soc-mmio-order-v1/README.md) | ROB-head authorization, precise faults, RAM and device regression |
