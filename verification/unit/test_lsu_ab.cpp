@@ -307,7 +307,16 @@ static void head_guard(const std::string& guard) {
         f.tick(); f.t.retire_valid=0; f.t.flush_valid=0; f.t.run=1; f.settle();
         require(!f.t.req_valid,"unqualified head persisted retirement marking");
     }
-    if (guard=="misaligned") require(f.t.retire_ack,"misaligned store trap ack missing");
+    if (guard=="misaligned") {
+#ifdef LSU_PRECISE_STORE_FAULTS
+        require(!f.t.retire_ack && f.t.cmp_valid && !f.t.cmp_result && f.t.cmp_error &&
+                f.t.cmp_seq==5 && f.t.cmp_cause==6 && f.t.cmp_tval==0x2001,
+                "misaligned store must fault before retirement");
+#else
+        // Historical CPU-only comparison, before SoC device ordering.
+        require(f.t.retire_ack,"misaligned store trap ack missing");
+#endif
+    }
     pass();
 }
 static void head_backpressure() {
