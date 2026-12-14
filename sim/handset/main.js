@@ -88,7 +88,9 @@ async function poll(g) {
   try {
     const resp=await command('start')
     if(g!==generation)return
-    session=await resp.text()
+    const token=await resp.text()
+    if(g!==generation)return
+    session=token
     $('pause').disabled=false
     keys.forEach(b=>b.disabled=false)
     while(g===generation){
@@ -103,7 +105,15 @@ async function poll(g) {
       }
       await new Promise(done=>setTimeout(done,650))
     }
-  }catch(e){if(g===generation)report(e.message)}
+  }catch(e){
+    if(g===generation){
+      session=null
+      $('pause').disabled=true
+      keys.forEach(b=>b.disabled=true)
+      $('status').textContent='連線中斷'
+      report(e.message)
+    }
+  }
 }
 function key(code){
   if(mode==='replay'||(mode==='live'&&!session))return
@@ -190,7 +200,7 @@ $('save').onclick=()=>{
 for(const button of keys)button.onclick=()=>key(Number(button.dataset.code))
 for(const m of ['fast','replay','live'])$(m).onclick=()=>{if(mode!==m)start(m)}
 $('replay').hidden=!captures.length
-if(location.protocol==='http:'||location.protocol==='https:'){
+if(location.pathname==='/' && (location.protocol==='http:'||location.protocol==='https:')){
   fetch('/api/info').then(r=>r.ok?r.text():'').then(s=>{$('live').hidden=s!=='rv32-s2'}).catch(()=>{})
 }
 addEventListener('keydown',e=>{

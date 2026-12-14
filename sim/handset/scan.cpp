@@ -5,6 +5,8 @@
 
 int main(int argc, char **argv) {
     const bool capture = argc == 2 && std::string(argv[1]) == "--capture";
+    const bool bench = argc == 2 && std::string(argv[1]) == "--bench";
+    unsigned fetch = 0, loads = 0, ihits = 0, dhits = 0;
     Vrv32_s1_soc d;
     Memory mem;
     auto rom = load("boot.bin"), img = load("counter.img");
@@ -24,7 +26,7 @@ int main(int argc, char **argv) {
     const std::string script = "1123";
     unsigned frame = 0, pos = 0, release = 0, ack = 0, submits = 0;
     Bytes rgb(240 * 320 * 2);
-    while (!capture || cycles < 24000000) {
+    while ((!capture && !bench) || cycles < 24000000) {
         d.key_valid = 0;
         if (release) {
             d.key_valid = 1; d.key_down = 0; d.key_code = release;
@@ -33,7 +35,7 @@ int main(int argc, char **argv) {
             char cmd = 0;
             if (capture) {
                 if (d.pixel_valid && pos == 100 && frame < script.size()) cmd = script[frame];
-            } else if (!(cycles % 256)) {
+            } else if (!bench && !(cycles % 256)) {
                 if (read(0, &cmd, 1) == 0) return 0;
             }
             if (cmd == 'p' || cmd == 'r') d.pause_fetch = cmd == 'p';
@@ -43,6 +45,8 @@ int main(int argc, char **argv) {
             }
         }
         mem.step(d);
+        fetch += d.i_access; loads += d.d_access;
+        ihits += d.i_hit; dhits += d.d_hit;
         if (d.trap || d.result_done) {
             std::cerr << "trap or boot error pc=" << std::hex << d.retired_pc
                       << " result=" << d.test_result << "\n";
@@ -51,7 +55,12 @@ int main(int argc, char **argv) {
         if (d.dev_commit && d.dev_write) {
             if (d.dev_addr == S1_INPUT_ACK) ack++;
             if (d.dev_addr == S1_DISPLAY_SUBMIT) {
-                std::cerr << "submit " << ++submits << " at " << cycles << "\n";
+                std::cerr << "submit " << ++submits << " at " << cycles
+                          << " fetch=" << fetch << " i_hits=" << ihits
+                          << " loads=" << loads << " d_hits=" << dhits
+                          << " reads=" << mem.reads << " fills=" << mem.fills
+                          << " writes=" << mem.writes << "\n";
+                if (bench) return 0;
             }
         }
         if (d.pixel_valid) {

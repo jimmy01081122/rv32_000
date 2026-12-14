@@ -1,8 +1,8 @@
-// AXI4, single ID, one transaction at a time. CPU accesses are aligned single
-// beats. Display requests are aligned 8-beat reads. Rotate after each grant.
+// AXI4, single ID, one transaction at a time. CPU bypasses use one beat.
+// Cache fills and display requests use eight beats. Rotate after each grant.
 module rv32_s1_axi (
   input logic clk, rst,
-  input logic i_req, d_req, dma_req, d_write,
+  input logic i_req, d_req, dma_req, d_write, i_line, d_line,
   input logic [31:0] i_addr, d_addr, dma_addr, d_data,
   input logic [3:0] d_mask,
   output logic i_take, d_take, dma_take,
@@ -22,7 +22,7 @@ module rv32_s1_axi (
   typedef enum logic [1:0] {FETCH, LSU, DISPLAY} owner_t;
   state_t state;
   owner_t owner, turn, grant;
-  logic aw_pending, w_pending;
+  logic aw_pending, w_pending, line_q;
   logic [2:0] left;
   always_comb begin
     case (turn)
@@ -35,7 +35,7 @@ module rv32_s1_axi (
   assign i_take = idle && grant == FETCH && i_req;
   assign d_take = idle && grant == LSU && d_req;
   assign dma_take = idle && grant == DISPLAY && dma_req;
-  assign m_arlen = owner == DISPLAY ? 8'd7 : 0;
+  assign m_arlen = line_q ? 8'd7 : 0;
   assign m_awlen = 0;
   assign m_arsize = 2;
   assign m_awsize = 2;
@@ -65,6 +65,7 @@ module rv32_s1_axi (
       aw_pending <= 0;
       w_pending <= 0;
       left <= 0;
+      line_q <= 0;
     end else case (state)
       IDLE: if (i_take || d_take || dma_take) begin
         turn <= i_take ? LSU : d_take ? DISPLAY : FETCH;
@@ -78,7 +79,8 @@ module rv32_s1_axi (
           state <= AW_W;
         end else begin
           m_araddr <= i_take ? i_addr : d_take ? d_addr : dma_addr;
-          left <= dma_take ? 7 : 0;
+          line_q <= dma_take || (i_take && i_line) || (d_take && d_line);
+          left <= (dma_take || (i_take && i_line) || (d_take && d_line)) ? 7 : 0;
           state <= AR;
         end
       end

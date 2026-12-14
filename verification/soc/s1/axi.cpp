@@ -8,6 +8,7 @@ double sc_time_stamp() { return 0; }
 int main() {
     Vrv32_s1_axi d;
     auto tick = [&]() { d.eval(); d.clk = 1; d.eval(); d.clk = 0; d.eval(); };
+    d.i_line = d.d_line = 0;
     d.rst = 1; tick(); d.rst = 0;
     d.i_req = d.d_req = d.dma_req = 1;
     d.i_addr = 0x80000004;

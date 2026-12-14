@@ -1,6 +1,6 @@
-// Bare-metal integration, cache bypassed. The host preloads the boot ROM
+// Bare-metal integration, optional split caches. The host preloads the boot ROM
 // under reset and releases reset only when the external AXI target is ready.
-module rv32_s1_soc #(parameter bit ROM_BOOT = 1) (
+module rv32_s1_soc #(parameter bit ROM_BOOT = 1, parameter bit CACHE = 0) (
   input logic clk, rst,
   // Simulation pause: stop new fetches and let accepted work drain.
   input logic pause_fetch,
@@ -12,6 +12,7 @@ module rv32_s1_soc #(parameter bit ROM_BOOT = 1) (
   output logic pixel_valid, frame_start,
   output logic [15:0] pixel,
   output logic retire, sp_write,
+  output logic i_access, d_access, i_hit, d_hit,
   output logic [31:0] retired_pc, sp_data,
   input logic rx_valid, tx_ready,
   input logic [7:0] rx_data,
@@ -88,8 +89,29 @@ module rv32_s1_soc #(parameter bit ROM_BOOT = 1) (
     .extra_error(input_sel ? input_fault : display_fault),
     .extra_rdata(input_sel ? input_value : display_value), .*
   );
+  logic i_req, d_req, i_line, d_line, i_grant, d_grant, i_beat, d_beat, i_fault, d_fault;
+  logic [31:0] i_bus_addr, d_bus_addr, i_data_out, d_data_out;
+  wire fence_i = retire && trace_out.insn[6:0] == 7'b0001111 && trace_out.insn[14:12] == 3'b001;
+  wire d_cacheable = d_addr < S1_FRAME_BASE || d_addr >= S1_FRAME_END;
+  assign i_access = i_take;
+  assign d_access = d_take && !d_write && d_cacheable;
+  rv32_s2_cache #(.ENABLE(CACHE)) icache (
+    .clk, .rst, .invalidate(fence_i), .req(i_open && i_valid && i_ext),
+    .write_en(1'b0), .addr(i_addr), .wdata(32'd0), .mask(4'd0), .cacheable(1'b1),
+    .take(i_take), .done(i_done), .fault(i_fault), .hit(i_hit), .rdata(i_data_out),
+    .bus_req(i_req), .bus_line(i_line), .bus_addr(i_bus_addr),
+    .grant(i_grant), .beat(i_beat), .bus_error(error), .bus_data(data)
+  );
+  rv32_s2_cache #(.ENABLE(CACHE)) dcache (
+    .clk, .rst, .invalidate(1'b0), .req(d_open && d_valid && d_ext),
+    .write_en(d_write), .addr(d_addr), .wdata(d_data), .mask(d_mask), .cacheable(d_cacheable),
+    .take(d_take), .done(d_done), .fault(d_fault), .hit(d_hit), .rdata(d_data_out),
+    .bus_req(d_req), .bus_line(d_line), .bus_addr(d_bus_addr),
+    .grant(d_grant), .beat(d_beat), .bus_error(error), .bus_data(data)
+  );
   rv32_s1_axi memory (
-    .i_req(i_open && i_valid && i_ext), .d_req(d_open && d_valid && d_ext), .*
+    .i_addr(i_bus_addr), .d_addr(d_bus_addr), .i_take(i_grant), .d_take(d_grant),
+    .i_done(i_beat), .d_done(d_beat), .*
   );
 
   always_ff @(posedge clk) begin
@@ -111,8 +133,8 @@ module rv32_s1_soc #(parameter bit ROM_BOOT = 1) (
       if (i_done) begin
         i_busy <= 0;
         i_resp <= 1;
-        i_error <= error;
-        i_value <= data;
+        i_error <= i_fault;
+        i_value <= i_data_out;
       end else if (i_valid && i_ready && !i_ext) begin
         i_resp <= 1;
         i_error <= !i_ram && i_addr >= S1_ROM_END;
@@ -122,8 +144,8 @@ module rv32_s1_soc #(parameter bit ROM_BOOT = 1) (
       if (d_done) begin
         d_busy <= 0;
         d_resp <= 1;
-        d_error <= error;
-        d_value <= data;
+        d_error <= d_fault;
+        d_value <= d_data_out;
       end else if (d_valid && d_ready && !d_ext && !d_io) begin
         d_resp <= 1;
         d_error <= !d_ram && (d_write || d_addr >= S1_ROM_END);

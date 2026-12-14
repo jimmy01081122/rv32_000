@@ -26,7 +26,7 @@ static void tick(Vrv32_s1_soc &d) {
 
 struct Memory {
     Bytes ram = Bytes(S1_DATA_END - S1_APP_BASE);
-    unsigned addr = 0, beats = 0, writes = 0, reads = 0, bursts = 0;
+    unsigned addr = 0, beats = 0, writes = 0, reads = 0, bursts = 0, fills = 0;
     unsigned payload = 0, mask = 0;
     bool aw = false, w = false;
     void step(Vrv32_s1_soc &d) {
@@ -44,8 +44,9 @@ struct Memory {
             assert(!(addr & 3) && addr >= S1_APP_BASE && addr < S1_DATA_END);
             beats = d.m_arlen + 1;
             if (beats != 1) {
-                assert(beats == 8 && !(addr & 31) && addr >= S1_FRAME_BASE && addr + 32 <= S1_FRAME_END);
-                bursts++;
+                assert(beats == 8 && !(addr & 31) && addr + 32 <= S1_DATA_END);
+                if (addr >= S1_FRAME_BASE && addr < S1_FRAME_END) bursts++;
+                else fills++;
             } else reads++;
         }
         if (d.m_rvalid && d.m_rready) { beats--; addr += 4; }
