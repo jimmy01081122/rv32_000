@@ -71,21 +71,53 @@ int main(int argc, char **argv) {
     Vrv32_s1_soc d;
     Memory mem;
     Bytes app = load("hello.bin");
+    unsigned expected = 0;
+    Bytes rom;
+    if (mode != "direct") {
+        rom = load("boot.bin");
+        assert(rom.size() <= 8192 - 24);
+        rom.resize(8192 - 24);
+        Bytes image = load("hello.img");
+        rom.insert(rom.end(), image.begin(), image.begin() + 20);
+        app.assign(image.begin() + 20, image.end());
+        if (mode == "flip") { app.at(37) ^= 1; expected = 5; }
+        if (mode == "truncated") { app.pop_back(); expected = 2; }
+        if (mode == "entry") { rom.at(8180) ^= 2; expected = 4; }
+        if (mode == "outside") { rom.at(8182) ^= 0x10; expected = 4; }
+        if (mode == "range") { rom.at(8174) ^= 0x10; expected = 3; }
+        if (mode == "magic") { rom.at(8168) ^= 1; expected = 1; }
+        if (mode == "trap") { std::fill_n(rom.begin(), 4, 0); expected = 6; }
+        for (unsigned j = 0; j < 4; j++) rom.push_back(app.size() >> (8*j));
+    }
     std::copy(app.begin(), app.end(), mem.ram.begin());
     d.rst = 1; tick(d); tick(d);
-    d.rst = 0;
+    for (unsigned i = 0; i < rom.size()/4; ++i) {
+        d.rom_load = 1; d.rom_index = i; d.rom_word = word(rom, i*4);
+        tick(d);
+    }
+    d.rom_load = 0; d.rst = 0;
     unsigned traps = 0, reads = 0, writes = 0;
     while (cycles < 200000) {
         d.tx_ready = cycles > 5000 && cycles % 5 == 1;
         mem.step(d);
         if (d.tx_valid && d.tx_ready) console += char(d.tx_data);
         if (d.trap) traps++;
-        if (d.read_fire) reads++;
+        if (expected) assert(d.pc < S1_ROM_END);
+        if (d.read_fire) {
+            if (traps == 2) assert(d.dev_addr != S1_UART_STATUS);
+            reads++;
+        }
         if (d.write_fire) writes++;
         if (d.result_done) {
             std::cerr << mode << " cycles=" << cycles << " result=" << std::hex << d.test_result
                       << std::dec << " traps=" << traps << " AR=" << reads << " AW=" << writes
                       << " console=" << console << std::endl;
+            if (expected) {
+                assert(d.test_result == 0x80000100 + expected && console.empty());
+                assert(writes == 1 && !reads && traps == (expected == 6));
+                std::cout << "PASS reject " << mode << "\n";
+                return 0;
+            }
             assert(d.test_result == 0x80000000 && traps == 3);
             assert(console == "RV32 mobile SoC ready\n");
             assert(writes == console.size() + 3);

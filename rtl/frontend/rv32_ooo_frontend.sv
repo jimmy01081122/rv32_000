@@ -48,7 +48,9 @@ module rv32_ooo_frontend
 
   localparam int BTB_ENTRIES = 64;
   localparam int BTB_INDEX_BITS = 6;
-  localparam int BTB_TAG_BITS = 10;
+  // Non-branches never execute branch recovery. A partial tag can redirect
+  // an ordinary APP instruction to a trained ROM target at the same offset.
+  localparam int BTB_TAG_BITS = 32 - BTB_INDEX_BITS - 2;
 
   typedef struct packed {
     logic                    valid;

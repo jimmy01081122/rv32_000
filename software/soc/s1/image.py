@@ -16,3 +16,8 @@ if not (va == pa == base and length == memsz and length and flags & 1
         and offset + length <= len(raw)):
     raise ValueError("expected a single initialized executable segment")
 path.with_suffix(".bin").write_bytes(raw[offset:offset + length])
+if base:
+    import zlib
+    payload = raw[offset:offset + length]
+    header = struct.pack("<5I", 0x314D5652, base, length, entry, zlib.crc32(payload))
+    path.with_suffix(".img").write_bytes(header + payload)
