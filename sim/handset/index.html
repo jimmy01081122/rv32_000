@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RV32 · Handset Lab</title>
+<style>/* STYLES */</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">
+  <symbol id="cube" viewBox="0 0 24 24"><path d="M12 2 22 7.5V17L12 22 2 17V7.5ZM2 7.5 12 13 22 7.5M12 13v9"/></symbol>
+  <symbol id="flat" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M10 19h4"/></symbol>
+  <symbol id="stop" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l14-8z" fill="currentColor"/></symbol>
+  <symbol id="restart" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></symbol>
+  <symbol id="drag" viewBox="0 0 24 24"><path d="M5 16c-7-3-3-8 7-8 13 0 14 8 1 8m3-3-3 3 3 3M12 3v9"/></symbol>
+  <symbol id="focus" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+</svg>
+<header>
+  <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><path fill="currentColor" d="M0 4h24l9 9-9 9h-6L30 34H18L0 16h20l3-3-2-2H7Z"/></svg>RV32<span>Handset Lab</span></div>
+  <div class="tools">
+    <span id="status" role="status">啟動中</span>
+    <button id="pause" title="暫停或繼續模擬"><svg><use href="#stop"/></svg><span>暫停</span></button>
+    <button id="reset" title="重新啟動模擬" aria-label="重新啟動模擬"><svg><use href="#restart"/></svg></button>
+  </div>
+</header>
+<main>
+  <section class="studio" aria-label="裝置視窗">
+    <div class="float top">
+      <div class="tabs">
+        <button id="model" aria-pressed="true"><svg><use href="#cube"/></svg>3D</button>
+        <button id="screen" aria-pressed="false"><svg><use href="#flat"/></svg>LCD</button>
+      </div>
+      <button id="center" title="回到正面" aria-label="回到正面"><svg><use href="#focus"/></svg></button>
+    </div>
+    <div id="stage"></div>
+    <div id="panel" hidden><canvas id="lcd" width="240" height="320" aria-label="韌體 RGB565 輸出"></canvas></div>
+    <div class="float bottom">
+      <span id="hint"><svg><use href="#drag"/></svg>拖曳旋轉 · 點擊機身按鍵</span>
+      <button id="save" aria-label="下載 RGB565 原始影格" title="下載 RGB565 原始影格"><svg><use href="#download"/></svg></button>
+    </div>
+  </section>
+  <section class="console">
+    <div class="eyebrow">S2 &nbsp;/&nbsp; BARE METAL</div>
+    <h1>按鍵計數器</h1>
+    <div class="switch">
+      <button id="fast" aria-pressed="true">即時操作</button>
+      <button id="replay" aria-pressed="false">RTL 重播</button>
+      <button id="live" aria-pressed="false" hidden>RTL 連線</button>
+    </div>
+    <p id="mode"></p>
+    <div class="controls">
+      <h2>輸入控制</h2>
+      <div class="keys">
+        <button data-code="2" aria-keyshortcuts="ArrowLeft" aria-label="減一"><b>−</b>減一<kbd>←</kbd></button>
+        <button data-code="3" aria-keyshortcuts="c" aria-label="歸零"><b>C</b>歸零<kbd>C</kbd></button>
+        <button data-code="1" aria-keyshortcuts="ArrowRight" aria-label="加一"><b>+</b>加一<kbd>→</kbd></button>
+      </div>
+    </div>
+    <section class="trace">
+      <div class="between"><h2>事件紀錄</h2><span id="queue"></span></div>
+      <ol id="log" aria-live="polite"></ol>
+    </section>
+    <div class="stats">
+      <div><label>已顯示影格</label><strong id="frames">0</strong></div>
+      <div><label>畫面 CRC32</label><strong id="crc">—</strong></div>
+    </div>
+    <p role="alert" id="error" hidden></p>
+  </section>
+</main>
+<footer><span>RV32IMF <i>/</i> AXI4-Lite</span><span>240 × 320 <i>/</i> RGB565</span></footer>
+<script>/* SCRIPT */</script>
+</body>
+</html>

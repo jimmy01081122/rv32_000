@@ -19,7 +19,7 @@ module rv32_s1_soc #(parameter bit ROM_BOOT = 1) (
   output logic [7:0] tx_data,
   output logic result_done,
   output logic [31:0] test_result,
-  output logic read_fire, write_fire, trap,
+  output logic read_fire, write_fire, dev_write, dev_commit, trap,
   output logic [31:0] dev_addr, pc,
   output logic [31:0] m_araddr, m_awaddr, m_wdata,
   output logic [7:0] m_arlen, m_awlen,
@@ -40,7 +40,6 @@ module rv32_s1_soc #(parameter bit ROM_BOOT = 1) (
   logic d_valid, d_ready, d_resp, d_error, d_accept, d_busy, d_write;
   logic io_ready, io_resp, io_error;
   logic [31:0] dev_wdata;
-  logic dev_write, dev_commit;
   rv32_ooo_types::commit_trace_t trace_out;
   assign trap = trace_out.trap_valid;
   assign retire = trace_out.retire_valid;
