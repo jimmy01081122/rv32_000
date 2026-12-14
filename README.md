@@ -5,13 +5,13 @@ SystemVerilog RV32 core. The planned SoC connects display, input, video, audio
 and communication devices through AXI4-Lite control registers. Firmware, drivers,
 an RTOS port, a custom RTOS and applications will drive a simulated 3D handset.
 
-**Current state** — The available implementation is a bare-metal scalar
-out-of-order RV32IMF + Zicsr target with a Verilator testbench. The [bare-metal text prototype](verification/soc/text_pair/README.md)
-runs two RV32 instances with separate AXI4-Lite master bridges and simulated
-peripherals. Text comes first, followed by voice and video. RTOS selection
-is deferred. The full interconnect, device RTL and 3D client remain planned. The [device-ordering regression](experiments/soc-mmio-order-v1/README.md) verifies
-ordered reads and writes in the provisional 4 KiB device window. The [S1 address map and device rules](docs/S1_INTERFACES.md)
-are under review with an executable reference model.
+**Current state** — The [bare-metal SoC](verification/soc/s1/README.md) connects the
+out-of-order RV32IMF + Zicsr core to boot ROM, SRAM, TEST, a byte-stream UART,
+key events and RGB565 scanout. A host AXI4 model supplies external RAM.
+The [device map](docs/S1_INTERFACES.md) specifies access rules and the prototype
+display registers. Caches, interrupts and the interactive 3D client remain open.
+The separate [two-node text test](verification/soc/text_pair/README.md) uses
+host communication devices. RTOS selection is deferred.
 Development uses open-source tools and the current host.
 Tape-out remains outside the agreed scope.
 

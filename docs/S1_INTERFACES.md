@@ -1,10 +1,10 @@
 # S1 設計審查　位址表、啟動與周邊介面
 
-2026-12-14 UTC · 審查稿。依據 [專案現況](STATUS.md)（審查起點 `9d74370`）與[整體架構](MOBILE_SOC.md)。本稿提供可執行的位址模型，尚未接入 CPU。位址、權限、暫存器與快取參數待審查。
+2026-12-14 UTC · 已確認 S1 配置。從 `9d74370` 開始整合，見[實作與重播](../verification/soc/s1/README.md)。新增的顯示暫存器與開機映像格式為原型，Cache 尚未接入。
 
 **已確認**每台裝置有 8 KiB Boot ROM、128 KiB 片上 SRAM、8 MiB 外部 RAM，保留直接 ELF 啟動與 ROM 驗證 CRC32 兩條路徑。顯示為 240 × 320、RGB565、雙緩衝、30 Hz，CPU 繪圖，唯讀 DMA 掃描。以裸機起步。
 
-**本輪建議**沿用 LSU 已驗證的 4 KiB 裝置頁。先以 TEST 與 UART 驗收開機字串和精確例外，為 S2 按鍵輸入定義相同的佇列規則。顯示控制、通訊、影音、計時器與 IRQ 暫不分配暫存器。此版只需單核心、M-mode、單一安全域。區域權限由硬體固定，不提供行程隔離。
+**第一版配置**沿用 LSU 已驗證的 4 KiB 裝置頁。先以 TEST 與 UART 驗收開機字串和精確例外，為 S2 按鍵輸入定義相同的佇列規則。S2 顯示控制原型另占一個區塊。通訊、影音、計時器與 IRQ 暫不分配暫存器。此版只需單核心、M-mode、單一安全域。區域權限由硬體固定，不提供行程隔離。
 
 ## 1　實體位址
 
@@ -30,9 +30,9 @@
 | 直接 ELF 回歸，維持現狀 | `0x80000000` | `0x80000000` | `0x80100000` |
 | SoC 提案 | `0x00000000` | `0x00000100` | `0x20020000` |
 
-[RESET_PC](../rtl/pkg/rv32_ooo_params.sv) 與 [csr_mtvec](../rtl/csr/rv32_ooo_csr.sv) 分別固定在外部 RAM。建議以同一個建置參數選擇兩者，ROM 連結時保留直接模式例外入口，早期錯誤留在 ROM 並回報失敗。只改取指起點會讓早期例外跳進未驗證映像。若要求 CRC 前完全沒有外部投機取指，還需用開機狀態控制取指路徑並單獨驗證。
+[RESET_PC](../rtl/pkg/rv32_ooo_params.sv) 與 [csr_mtvec](../rtl/csr/rv32_ooo_csr.sv) 預設都指向外部 RAM。整合版以 ROM_BOOT 建置參數選擇兩者，ROM 連結時保留直接模式例外入口，早期錯誤留在 ROM 並回報失敗。只改取指起點會讓早期例外跳進未驗證映像。若要求 CRC 前完全沒有外部投機取指，還需用開機狀態控制取指路徑並單獨驗證。
 
-建議主機預載 APP，ROM 先設 SRAM 堆疊。檢查實際載入長度、非空 payload、起點與入口對齊，先確認起點位於 APP，再以 `length <= APP_END - start` 防止加法回繞。入口必須能在已驗證 payload 中完整取出一條指令。CRC 通過後才交接，壞位元、截短、超界、非法入口或早期例外均不得進入應用。映像格式、載入長度來源、RAM 就緒訊號與 CRC 變體另議。CRC 只能偵測損壞。
+建議主機預載 APP，ROM 先設 SRAM 堆疊。檢查實際載入長度、非空 payload、起點與入口對齊，先確認起點位於 APP，再以 `length <= APP_END - start` 防止加法回繞。入口必須能在已驗證 payload 中完整取出一條指令。CRC 通過後才交接，壞位元、截短、超界、非法入口或早期例外均不得進入應用。原型由主機預載映像，記憶體就緒才解除重置，採 CRC-32/ISO-HDLC。CRC 只能偵測損壞。
 
 [crt0](../software/crt0/crt0.S) 會重設 sp，結束時寫 tohost 與 SIM_EXIT。SoC 需獨立啟動碼與連結腳本，在 ROM、應用入口及 main 檢查 SRAM 堆疊，避免與 SRAM 靜態區重疊。原 [link.ld](../software/linker/link.ld) 的堆疊由 FRAME 下界向下成長，僅供直接啟動。SoC 不攔截 tohost 或 [SIM_PUTC、SIM_EXIT、SIM_STATUS](../sim/tb/sim_mem.h) 的 `0x10000000/04/08`。
 
@@ -55,11 +55,11 @@
 2. B 或 R 等待接收時不重做動作。不合法交易不改變周邊狀態。從端不得讓空／滿佇列無限期阻塞 CPU。外部永久停滯的逾時和復原策略另議。
 3. CPU、橋、解碼器與從端共用同步重置。重置優先，清除半筆交易、回應有效位、佇列與狀態，重置期間無握手。重置前已交給主機的字元無法撤回，主機須保留重置邊界並禁止重送。IRQ 進入時機留給 S3。
 
-[雙機文字](../verification/soc/text_pair/pair.cpp) 使用 +0x000 傳送與 +0x100 至 +0x1FC 接收，[測試 FIFO](../verification/soc/mmio_fifo/fifo.cpp) 卻用 +0x000 讀取即出列。SoC 保留首兩個區塊並回 DECERR。原有測試仍各用自己的模型，包括會掃過整頁的 [LSU 壓力測試](../verification/soc/device_order/device_test.cpp)。頁末 +0x500 至 +0xFFF 的 11 個區塊留待後續分配。
+[雙機文字](../verification/soc/text_pair/pair.cpp) 使用 +0x000 傳送與 +0x100 至 +0x1FC 接收，[測試 FIFO](../verification/soc/mmio_fifo/fifo.cpp) 卻用 +0x000 讀取即出列。SoC 保留首兩個區塊並回 DECERR。原有測試仍各用自己的模型，包括會掃過整頁的 [LSU 壓力測試](../verification/soc/device_order/device_test.cpp)。頁末 +0x600 至 +0xFFF 的 10 個區塊留待後續分配。
 
 ## 3　首版周邊暫存器
 
-讀寫一律為小端序 32 位元，寫入須 `WSTRB=1111`。唯寫命令無可讀重置值。讀取保留位元回零，寫入保留位元必須為零。TEST 與 UART 規劃在 S1，INPUT 為 S2 的預留介面。以下是三個從端都接入後的模型，未接入的整個區塊回 DECERR。
+讀寫一律為小端序 32 位元，寫入須 `WSTRB=1111`。唯寫命令無可讀重置值。讀取保留位元回零，寫入保留位元必須為零。TEST 與 UART 用於 S1，INPUT 與 DISPLAY 用於 S2。以下是四個從端都接入後的模型，未接入的整個區塊回 DECERR。
 
 | 暫存器 | 位址 | CPU | 重置讀值 | 行為 |
 | --- | --- | --- | --- | --- |
@@ -75,10 +75,14 @@
 | INPUT.HEAD | `0x40000404` | R | `0x00000000` | bit 31 有效、30:28 類型、7:0 鍵碼 |
 | INPUT.ACK | `0x40000408` | W | — | 寫 1 移除一筆事件 |
 | INPUT.CLEAR | `0x4000040C` | W | — | 寫 1 清輸入溢位 |
+| DISPLAY.STATUS | `0x40000500` | R | `0x00000000` | bit 0 啟用、1 前景頁、2 待切換、3 欠載、4 讀取錯誤 |
+| DISPLAY.SUBMIT | `0x40000504` | W | — | 寫頁號 0 或 1。首筆啟用，後續要求必須是另一頁且無待切換要求 |
+| DISPLAY.CLEAR | `0x40000508` | W | — | 寫 1 清欠載及讀取錯誤，當拍新錯誤優先 |
+| DISPLAY.FRAMES | `0x4000050C` | R | `0x00000000` | 已掃描影格數，含故障幀，32 位元回繞 |
 
-**主控台建議**先用 UART 暫存器接主機位元組串流，TX 以 ready/valid 交握，RX 接收主機單拍輸入事件，兩個 FIFO 各深 16。韌體輪詢 TX 有空位後寫入，結束前等 TX 空，最後寫 `TEST.RESULT=0x80000000` 表示成功。TX 空只代表主機已接走所有資料。此版不驗證鮑率、起訖位元及實體線路。
+**主控台**先用 UART 暫存器接主機位元組串流，TX 以 ready/valid 交握，RX 接收主機單拍輸入事件，兩個 FIFO 各深 16。韌體輪詢 TX 有空位後寫入，結束前等 TX 空，最後寫 `TEST.RESULT=0x80000000` 表示成功。TX 空只代表主機已接走所有資料。此版不驗證鮑率、起訖位元及實體線路。
 
-**按鍵建議**用深度 16 的事件 FIFO，類型 1 代表按下，2 代表放開，鍵碼由重播檔指定。其餘類型和座標位元保留。一次按下與放開各占一筆，韌體僅對按下加一。暫停 CPU 時主機可繼續投入事件，畫面維持原值。
+**按鍵**用深度 16 的事件 FIFO，類型 1 代表按下，2 代表放開，鍵碼由重播檔指定。其餘類型和座標位元保留。一次按下與放開各占一筆，韌體僅對按下加一。暫停 CPU 時主機可繼續投入事件，畫面維持原值。
 
 **佇列共通規則**如下，假設由單一韌體消費者序列化讀取與確認。
 
@@ -102,7 +106,7 @@
 python3 -m unittest discover -s verification/soc/s1 -v
 ```
 
-[JSON 位址表](../rtl/soc/s1_map.json)供後續產生 RTL 與韌體常數。[參考模型](../verification/soc/s1/address_map.py)與[測試](../verification/soc/s1/test_address_map.py)核對本頁表格、LSU 頁號、區域邊界、每個 MMIO byte 位址的方向與寫入遮罩、兩張影格的讀取範圍及故意破壞配置的負向案例。另測只接 TEST 及接上 UART 後的解碼。模型只判斷靜態權限。以下均待實作和驗收。
+[JSON 位址表](../rtl/soc/s1_map.json)供後續產生 RTL 與韌體常數。[參考模型](../verification/soc/s1/address_map.py)與[測試](../verification/soc/s1/test_address_map.py)核對本頁表格、LSU 頁號、區域邊界、每個 MMIO byte 位址的方向與寫入遮罩、兩張影格的讀取範圍及故意破壞配置的負向案例。另測只接 TEST 及接上 UART 後的解碼。模型只判斷靜態權限。以下為分階段驗收範圍，實際通過項目與限制見[整合紀錄](../verification/soc/s1/README.md)。
 
 1. **TEST 與解碼**　比對 RTL 和模型。涵蓋 AW／W 三種次序、讀寫背壓、每種等待狀態重置、未映射及錯誤方向。逐筆核對握手、回應、從端動作次數。未接入區塊應回 DECERR。
 2. **CPU 與韌體**　直接啟動測試韌體，核對 TEST、UART 開機字串、錯誤分支零副作用、錯誤的 mcause／mepc／mtval 與 trap 返回。從 MMIO 取指必須零 AR。保留舊有 CPU 及雙機回歸。

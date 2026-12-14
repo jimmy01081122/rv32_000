@@ -30,6 +30,12 @@
       {"name": "HEAD",   "offset": "0x04", "cpu": "R", "reset": "0x00000000"},
       {"name": "ACK",    "offset": "0x08", "cpu": "W", "reset": null},
       {"name": "CLEAR",  "offset": "0x0C", "cpu": "W", "reset": null}
+    ]},
+    {"name": "DISPLAY", "offset": "0x500", "status": "prototype", "registers": [
+      {"name": "STATUS", "offset": "0x00", "cpu": "R", "reset": "0x00000000"},
+      {"name": "SUBMIT", "offset": "0x04", "cpu": "W", "reset": null},
+      {"name": "CLEAR",  "offset": "0x08", "cpu": "W", "reset": null},
+      {"name": "FRAMES", "offset": "0x0C", "cpu": "R", "reset": "0x00000000"}
     ]}
   ]
 }

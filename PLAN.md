@@ -1,6 +1,6 @@
 # RISC-V 行動通訊 SoC 專案計畫
 
-版本 3.9，2026-12-14 UTC
+版本 3.10，2026-12-14 UTC
 
 **目標是讓使用者能在互動式 3D 模擬中操作一台由自研 RISC-V 處理器執行軟體的行動通訊裝置。** 系統需整合 AXI4-Lite 匯流排、顯示、輸入、視訊、音訊與通訊周邊，並提供從啟動程式、驅動、RTOS、服務到應用程式的完整軟體堆疊。專案包含自研 RTOS，並以現有 RTOS 做整合參考。
 
@@ -10,15 +10,17 @@
 
 先做裸機韌體和硬體介面，暫不選定 RTOS。第一版通訊先讓兩台獨立模擬裝置互傳文字，再擴充語音與視訊。未來參考 RTOS 與自研 RTOS 的實作次序另議。
 
-[雙端裸機原型](verification/soc/text_pair/README.md)已在兩個 CPU 實例上完成固定文字問答。接收端使用讀取不會清除的測試暫存器。[S1 審查稿](docs/S1_INTERFACES.md)列出候選位址、周邊介面與可執行檢查，待共同確認。任意文字輸入及連線恢復仍待驗證。
+[雙端裸機原型](verification/soc/text_pair/README.md)已在兩個 CPU 實例上完成固定文字問答。接收端使用讀取不會清除的測試暫存器。任意文字輸入及連線恢復仍待驗證。
 
-[原生指令埠修正](experiments/soc-fetch-recovery-v1/README.md)已處理重導後的舊回應及 FENCE.I 的 CSR 副作用，並維持 E 在原記憶體時序下的 27 項週期結果。[S1 裝置順序實驗](verification/soc/mmio_fifo/README.md)已重現 FIFO 資料遺失、漏讀與顛倒。已採用[裝置讀取獨立暫存](experiments/soc-mmio-order-v1/README.md)，暫用裝置頁的讀寫都須經 ROB 隊首授權。普通 RAM 仍可投機讀取與轉送。
+[原生指令埠修正](experiments/soc-fetch-recovery-v1/README.md)已處理重導後的舊回應及 FENCE.I 的 CSR 副作用，並維持 E 在原記憶體時序下的 27 項週期結果。[S1 裝置順序實驗](verification/soc/mmio_fifo/README.md)已重現 FIFO 資料遺失、漏讀與顛倒。已採用[裝置讀取獨立暫存](experiments/soc-mmio-order-v1/README.md)，裝置頁的讀寫都須經 ROB 隊首授權。普通 RAM 仍可投機讀取與轉送。
+
+[單機 SoC 整合](verification/soc/s1/README.md)已接通 S1 的 TEST、UART、ROM、SRAM 及 AXI4 主機 RAM，S2 加入按鍵 FIFO 和唯讀顯示 DMA。使用獨立的裸機組語測試。雙機通訊原型尚未移植到這個頂層，3D 操作介面仍待開發。
 
 ## 已確認的架構方向
 
 - 採混合型記憶體架構。128 KiB 片上 SRAM 支援啟動與即時工作，8 MiB 外部 RAM 容納主要應用與多媒體資料。加入 Cache 與外部記憶體控制器。
 - 確認採雙啟動模式。CPU 回歸保留直接載入 ELF，SoC 由 8 KiB Boot ROM 啟動並檢查韌體 CRC32。
-- AXI4-Lite 用於周邊控制，AXI4 與 DMA 負責大量資料傳輸。[位址配置、Cache 與匯流排細節](docs/MOBILE_SOC.md#記憶體與匯流排討論)仍待審查。
+- AXI4-Lite 用於周邊控制，AXI4 與 DMA 負責大量資料傳輸。[S1 位址與介面](docs/S1_INTERFACES.md)已確認。先採 32 位元 AXI4，I／D 各 8 KiB 二路的 Cache 尚待接入。
 - [首版顯示](docs/MOBILE_SOC.md#首版顯示規格)確定採直式 240 × 320、RGB565、雙緩衝與模擬時間 30 Hz。CPU 軟體繪圖，專用唯讀 DMA 掃描，主機負責 3D 機身。暫不加入 GPU。
 - 通訊與系統管理的細部架構延後討論。下表的 S3、S4 描述功能目標，未定案的控制器和協定仍保留選擇。
 

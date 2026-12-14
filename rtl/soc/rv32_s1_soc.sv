@@ -2,9 +2,17 @@
 // under reset and releases reset only when the external AXI target is ready.
 module rv32_s1_soc #(parameter bit ROM_BOOT = 1) (
   input logic clk, rst,
+  // Simulation pause: stop new fetches and let accepted work drain.
+  input logic pause_fetch,
   input logic rom_load,
   input logic [10:0] rom_index,
   input logic [31:0] rom_word,
+  input logic key_valid, key_down,
+  input logic [7:0] key_code,
+  output logic pixel_valid, frame_start,
+  output logic [15:0] pixel,
+  output logic retire, sp_write,
+  output logic [31:0] retired_pc, sp_data,
   input logic rx_valid, tx_ready,
   input logic [7:0] rx_data,
   output logic tx_valid,
@@ -35,6 +43,10 @@ module rv32_s1_soc #(parameter bit ROM_BOOT = 1) (
   logic dev_write, dev_commit;
   rv32_ooo_types::commit_trace_t trace_out;
   assign trap = trace_out.trap_valid;
+  assign retire = trace_out.retire_valid;
+  assign retired_pc = trace_out.pc;
+  assign sp_write = retire && trace_out.int_dst_valid && trace_out.int_dst_arch == 2;
+  assign sp_data = trace_out.int_dst_data;
   assign pc = i_addr;
   rv32_ooo_core #(
     .RESET_VECTOR(ROM_BOOT ? S1_RESET_PC : S1_APP_BASE),
@@ -56,11 +68,16 @@ module rv32_s1_soc #(parameter bit ROM_BOOT = 1) (
   wire d_io = d_addr >= S1_MMIO_BASE && d_addr < S1_MMIO_END;
   wire i_ram = i_addr >= S1_SRAM_BASE && i_addr < S1_SRAM_END;
   wire d_ram = d_addr >= S1_SRAM_BASE && d_addr < S1_SRAM_END;
-  wire i_open = !rst && !i_busy && !i_resp;
+  wire i_open = !rst && !pause_fetch && !i_busy && !i_resp;
   wire d_open = !rst && !d_busy && !d_resp && !io_resp;
   logic i_take, d_take, i_done, d_done, error;
   logic [31:0] data;
-  logic dma_take, dma_valid;
+  logic dma_take, dma_valid, dma_req;
+  logic [31:0] dma_addr;
+  logic input_sel, input_fault, display_sel, display_fault;
+  logic [31:0] input_value, display_value;
+  rv32_s1_input keys (.present(input_sel), .fault(input_fault), .value(input_value), .*);
+  rv32_s1_display display (.present(display_sel), .fault(display_fault), .value(display_value), .*);
   assign i_ready = i_open && (!i_ext || i_take);
   assign d_ready = d_open && (d_io ? io_ready : !d_ext || d_take);
 
@@ -68,11 +85,12 @@ module rv32_s1_soc #(parameter bit ROM_BOOT = 1) (
     .req_valid(d_valid && d_open && d_io), .req_addr(d_addr), .req_wdata(d_data),
     .req_wen(d_write), .req_byte_en(d_mask), .req_ready(io_ready),
     .rsp_valid(io_resp), .rsp_error(io_error), .rsp_rdata(io_value), .rsp_ready(d_accept),
-    .result(test_result), .extra_present(1'b0), .extra_error(1'b0), .extra_rdata(32'd0), .*
+    .result(test_result), .extra_present(input_sel || display_sel),
+    .extra_error(input_sel ? input_fault : display_fault),
+    .extra_rdata(input_sel ? input_value : display_value), .*
   );
   rv32_s1_axi memory (
-    .i_req(i_open && i_valid && i_ext), .d_req(d_open && d_valid && d_ext),
-    .dma_req(1'b0), .dma_addr(32'd0), .*
+    .i_req(i_open && i_valid && i_ext), .d_req(d_open && d_valid && d_ext), .*
   );
 
   always_ff @(posedge clk) begin

@@ -69,6 +69,18 @@ int main() {
             write_reg(a, 0x87abcdef, m, (i + m) % 3, rw && m == 15 ? 0 : bad);
         if (rw) read_reg(a, 0x87abcdef);
     }
+    // Read and both write halves accepted together. R stalls the buffered
+    // write, observes the old value, then releases exactly one B response.
+    d.araddr = d.awaddr = S1_TEST_SCRATCH;
+    d.wstrb = 15; d.wdata = 99;
+    d.arvalid = d.awvalid = d.wvalid = 1; tick();
+    d.arvalid = d.awvalid = d.wvalid = 0;
+    tick(); assert(d.rvalid && !d.bvalid && d.rdata == 0x87abcdef);
+    d.rready = 1; tick(); d.rready = 0; tick();
+    assert(d.bvalid && d.bresp == 0);
+    d.bready = 1; tick(); d.bready = 0;
+    read_reg(S1_TEST_SCRATCH, 99);
+    write_reg(S1_TEST_SCRATCH, 0x87abcdef, 15, 2, 0);
     read_reg(0x50000200, 0, 3);
     read_reg(S1_TEST_SCRATCH, 0x87abcdef);
     read_reg(S1_TEST_RESULT, 0x87abcdef);

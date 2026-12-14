@@ -12,6 +12,7 @@ firmware() {
     python3 software/soc/s1/image.py "$out/$1.elf" "$2"
 }
 firmware hello 0x80000000
+firmware keys 0x80000000
 firmware boot 0
 build() {
     local model="$out/$1"
@@ -27,6 +28,6 @@ build direct 0
 (cd "$out" && direct/run direct)
 build rom 1
 cd "$out"
-for mode in normal magic truncated range entry outside flip trap; do
+for mode in normal magic truncated range entry outside flip trap keys; do
     rom/run "$mode"
 done

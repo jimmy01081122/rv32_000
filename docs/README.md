@@ -10,7 +10,8 @@ signoff label applies only to the source/configuration and checks in that record
 | [Project README](../README.md) | Entry point and development commands |
 | [Project plan](../PLAN.md) | Agreed direction, review process, proposed targets and milestones |
 | [Mobile SoC](MOBILE_SOC.md) | Proposed architecture, RTOS, multimedia and 3D integration |
-| [S1 interface review](S1_INTERFACES.md) | Proposed memory attributes, AXI4-Lite decode, register map and executable checks |
+| [S1 interfaces](S1_INTERFACES.md) | Memory attributes, AXI4-Lite decode, register map and executable checks |
+| [Single-device integration](../verification/soc/s1/README.md) | Boot ROM, exception checks, UART, key events and display scanout |
 | [Fetch recovery](../experiments/soc-fetch-recovery-v1/README.md) | Delayed instruction responses, FENCE.I and the 27-workload regression against E |
 | [Device ordering implementation](../experiments/soc-mmio-order-v1/README.md) | ROB-head authorization, precise faults, RAM and device regression |
 | [AXI4-Lite FIFO tests](../verification/soc/mmio_fifo/README.md) | FIFO read side effects and progress under backpressure |

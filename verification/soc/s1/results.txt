@@ -1,0 +1,25 @@
+PASS TEST 4096 reads, 65536 writes, split channels, stalls, 5 reset phases
+PASS UART peek/ack, wrap, full, overflow, races and TX backpressure
+PASS input ordering, press/release, full, ack and overflow races
+PASS display cadence, underrun, delayed switch, read fault, recovery
+PASS AXI4 72 grants, AW/W ordering, stalled reads and per-owner errors
+direct cycles=5316 result=80000000 traps=3 AR=285 AW=25 console=RV32 mobile SoC ready
+PASS direct
+normal cycles=46500 result=80000000 traps=3 AR=26 AW=25 console=RV32 mobile SoC ready
+PASS normal
+magic cycles=2098 result=80000101 traps=0 AR=0 AW=1 console=
+PASS reject magic
+truncated cycles=2110 result=80000102 traps=0 AR=0 AW=1 console=
+PASS reject truncated
+range cycles=2122 result=80000103 traps=0 AR=0 AW=1 console=
+PASS reject range
+entry cycles=2132 result=80000104 traps=0 AR=0 AW=1 console=
+PASS reject entry
+outside cycles=2140 result=80000104 traps=0 AR=0 AW=1 console=
+PASS reject outside
+flip cycles=45130 result=80000105 traps=0 AR=0 AW=1 console=
+PASS reject flip
+trap cycles=2084 result=80000106 traps=1 AR=0 AW=1 console=
+PASS reject trap
+keys cycles=3372442 result=80000000 traps=0 AR=128159 AW=5 console=
+PASS keys pixels=153600 bursts=9600 cycles=6705571
