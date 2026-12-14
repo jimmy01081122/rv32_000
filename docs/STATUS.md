@@ -1,6 +1,6 @@
 # Current project status
 
-## Mobile SoC transition · 2026-12-13
+## Mobile SoC transition · 2026-12-14
 
 The [project plan](../PLAN.md) now targets a RISC-V mobile communication device with a software-driven 3D simulation. The selected communication sequence is text between two simulated devices, then voice and video. Hardware interfaces and bare-metal firmware come first. RTOS selection is deferred.
 
@@ -12,7 +12,7 @@ The [two-node prototype](../verification/soc/text_pair/README.md) uses two indep
 
 [Device ordering](../experiments/soc-mmio-order-v1/README.md) at `48eb160` addresses the [original data-port hazard](evidence/soc-mmio-preflight/README.md) for the test window `0x40000000–0x40000fff`. Device reads wait in ROB-indexed slots and issue only with full head-tag authorization. Device stores use the existing head-store path. Narrow accesses and misaligned stores now trap before a transaction can reach this device. RAM retains speculative reads. Both builds passed the native ordering, fault and mixed-traffic tests. All ten [AXI4-Lite FIFO cases](../verification/soc/mmio_fifo/README.md) pass. At 10 ns core and memory, all 27 workload cycle counts, memory audits and profiles match the fetch-recovery parent. The two-node exchange takes 58 more ticks under normal timing and 80 more with stalls. Area and timing are unmeasured for this RTL.
 
-The next S1 decisions concern the device map, decode errors, legal widths and register semantics. The integer issue study is deferred.
+The [S1 interface review](S1_INTERFACES.md) proposes a map, separate ROM reset and trap entries, bus errors and TEST/UART/INPUT registers. A [Python reference model](../verification/soc/s1/address_map.py) checks static decode. Peripheral RTL, boot, dynamic FIFO behavior and DMA still need implementation and verification. The integer issue study is deferred.
 
 ## Last CPU experiment
 

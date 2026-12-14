@@ -1,6 +1,6 @@
 # RISC-V 行動通訊 SoC 專案計畫
 
-版本 3.8，2026-12-13 UTC
+版本 3.9，2026-12-14 UTC
 
 **目標是讓使用者能在互動式 3D 模擬中操作一台由自研 RISC-V 處理器執行軟體的行動通訊裝置。** 系統需整合 AXI4-Lite 匯流排、顯示、輸入、視訊、音訊與通訊周邊，並提供從啟動程式、驅動、RTOS、服務到應用程式的完整軟體堆疊。專案包含自研 RTOS，並以現有 RTOS 做整合參考。
 
@@ -10,7 +10,7 @@
 
 先做裸機韌體和硬體介面，暫不選定 RTOS。第一版通訊先讓兩台獨立模擬裝置互傳文字，再擴充語音與視訊。未來參考 RTOS 與自研 RTOS 的實作次序另議。
 
-[雙端裸機原型](verification/soc/text_pair/README.md)已在兩個 CPU 實例上完成固定文字問答。接收端使用讀取不會清除的測試暫存器。下一步需共同確認正式位址與周邊介面。任意文字輸入及連線恢復仍待驗證。
+[雙端裸機原型](verification/soc/text_pair/README.md)已在兩個 CPU 實例上完成固定文字問答。接收端使用讀取不會清除的測試暫存器。[S1 審查稿](docs/S1_INTERFACES.md)列出候選位址、周邊介面與可執行檢查，待共同確認。任意文字輸入及連線恢復仍待驗證。
 
 [原生指令埠修正](experiments/soc-fetch-recovery-v1/README.md)已處理重導後的舊回應及 FENCE.I 的 CSR 副作用，並維持 E 在原記憶體時序下的 27 項週期結果。[S1 裝置順序實驗](verification/soc/mmio_fifo/README.md)已重現 FIFO 資料遺失、漏讀與顛倒。已採用[裝置讀取獨立暫存](experiments/soc-mmio-order-v1/README.md)，暫用裝置頁的讀寫都須經 ROB 隊首授權。普通 RAM 仍可投機讀取與轉送。
 

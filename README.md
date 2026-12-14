@@ -10,8 +10,8 @@ out-of-order RV32IMF + Zicsr target with a Verilator testbench. The [bare-metal 
 runs two RV32 instances with separate AXI4-Lite master bridges and simulated
 peripherals. Text comes first, followed by voice and video. RTOS selection
 is deferred. The full interconnect, device RTL and 3D client remain planned. The [device-ordering regression](experiments/soc-mmio-order-v1/README.md) verifies
-ordered reads and writes in the provisional 4 KiB device window. The complete
-address map and peripheral access rules are still under review.
+ordered reads and writes in the provisional 4 KiB device window. The [S1 address map and device rules](docs/S1_INTERFACES.md)
+are under review with an executable reference model.
 Development uses open-source tools and the current host.
 Tape-out remains outside the agreed scope.
 
