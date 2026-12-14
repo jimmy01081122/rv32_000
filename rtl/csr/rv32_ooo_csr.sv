@@ -24,6 +24,9 @@ module rv32_ooo_csr
   // Dynamic rounding mode read
   output fp_rm_e      frm,
 
+  input  logic        timer_irq, external_irq,
+  output logic [31:0] irq_cause,
+
   // Trap entry from ROB
   input  logic        trap_entry_valid,
   input  logic [31:0] trap_pc,
@@ -51,6 +54,14 @@ module rv32_ooo_csr
   // =========================================================================
 
   logic [31:0] csr_mstatus;
+  // Only the platform can change MTIP and MEIP. Re-evaluate both
+  // levels throughout a drain, including after CSR writes and MRET.
+  logic [31:0] csr_mie;
+  wire [31:0] csr_mip = {20'd0, external_irq, 3'd0, timer_irq, 7'd0};
+  wire [31:0] enabled = csr_mip & csr_mie;
+  assign irq_cause = !csr_mstatus[3] ? 0 :
+                     enabled[11] ? 32'h8000_000b :
+                     enabled[7]  ? 32'h8000_0007 : 0;
   logic [31:0] csr_mtvec;
   logic [31:0] csr_mepc;
   logic [31:0] csr_mcause;
@@ -84,6 +95,8 @@ module rv32_ooo_csr
       case (csr_ctrl.addr)
         12'h300: rdata = csr_mstatus;
         12'h301: rdata = MISA_VALUE;
+        12'h304: rdata = csr_mie;
+        12'h344: rdata = csr_mip;
         12'h305: rdata = csr_mtvec;
         12'h340: rdata = csr_mscratch;
         12'h341: rdata = csr_mepc;
@@ -136,6 +149,7 @@ module rv32_ooo_csr
   always_ff @(posedge clk) begin
     if (rst) begin
       csr_mstatus   <= 32'h0000_1800; // MPP = 2'b11 (M-mode)
+      csr_mie       <= 0;
       csr_mtvec     <= TRAP_VECTOR;
       csr_mepc      <= 32'd0;
       csr_mcause    <= 32'd0;
@@ -177,6 +191,7 @@ module rv32_ooo_csr
       else if (csr_req_valid && csr_ctrl.write_enable && !illegal_csr) begin
         case (csr_ctrl.addr)
           12'h300: csr_mstatus  <= (wdata_calc & 32'h0000_1888) | (csr_mstatus & ~32'h0000_1888);
+          12'h304: csr_mie      <= wdata_calc & 32'h0000_0880;
           12'h305: csr_mtvec    <= {wdata_calc[31:2], 2'b00}; // Direct mode
           12'h340: csr_mscratch <= wdata_calc;
           12'h341: csr_mepc     <= {wdata_calc[31:2], 2'b00};

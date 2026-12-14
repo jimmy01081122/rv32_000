@@ -12,6 +12,8 @@ module rv32_ooo_core
   input  logic        clk,
   input  logic        rst,          // synchronous active-high (arch_spec §9.2)
 
+  input  logic        timer_irq, external_irq,
+
   // Instruction memory interface (ready/valid)
   output logic        imem_req_valid,
   output logic [31:0] imem_req_addr,
@@ -110,6 +112,7 @@ module rv32_ooo_core
   logic         rollback_valid;
   rob_tag_t     rollback_rob_tag;
 
+  logic [31:0]  irq_cause;
   logic         trap_valid;
   // The ROB uses one recovery event for MRET and FENCE.I. Only a retiring
   // MRET is allowed to restore the machine interrupt-enable state.
@@ -411,6 +414,7 @@ module rv32_ooo_core
 
   logic lsu_load_bypass_room, head_load_open, incoming_head_load;
   rv32_ooo_rob u_rob (
+    .irq_cause, .next_valid(dec_valid), .next_pc(dec_uop.pc),
     .clk                  (clk),
     .rst                  (rst),
     .core_state           (core_state),
@@ -636,6 +640,7 @@ module rv32_ooo_core
     .csr_rdata_valid     (csr_rdata_valid),
     .csr_exc             (csr_exc),
     .frm                 (frm),
+    .timer_irq, .external_irq, .irq_cause,
     .trap_entry_valid    (trap_valid),
     .trap_pc             (trap_pc),
     .trap_cause          (trap_cause),

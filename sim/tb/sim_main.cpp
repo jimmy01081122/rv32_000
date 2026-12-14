@@ -162,6 +162,7 @@ int main(int argc, char** argv) {
     // Reset sequence: initialize pins and hold rst=1 for 10 cycles
     top->clk = 0;
     top->rst = 1;
+    top->timer_irq = top->external_irq = 0;
     top->imem_req_ready = 1;
     top->imem_rsp_valid = 0;
     top->imem_rsp_rdata = 0;

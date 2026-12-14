@@ -48,11 +48,12 @@ module rv32_s1_soc #(parameter bit ROM_BOOT = 1, parameter bit CACHE = 0) (
   assign sp_write = retire && trace_out.int_dst_valid && trace_out.int_dst_arch == 2;
   assign sp_data = trace_out.int_dst_data;
   assign pc = i_addr;
+  logic timer_irq, external_irq, key_pending, frame_done;
   rv32_ooo_core #(
     .RESET_VECTOR(ROM_BOOT ? S1_RESET_PC : S1_APP_BASE),
     .TRAP_VECTOR(ROM_BOOT ? S1_MTVEC : S1_APP_BASE)
   ) cpu (
-    .clk, .rst,
+    .clk, .rst, .timer_irq, .external_irq,
     .imem_req_addr(i_addr), .imem_req_valid(i_valid), .imem_req_ready(i_ready),
     .imem_rsp_valid(i_resp), .imem_rsp_rdata(i_value), .imem_rsp_error(i_error),
     .imem_rsp_ready(i_accept),
@@ -76,6 +77,9 @@ module rv32_s1_soc #(parameter bit ROM_BOOT = 1, parameter bit CACHE = 0) (
   logic [31:0] dma_addr;
   logic input_sel, input_fault, display_sel, display_fault;
   logic [31:0] input_value, display_value;
+  logic irq_sel, irq_fault;
+  logic [31:0] irq_value;
+  rv32_s3_irq irq (.present(irq_sel), .fault(irq_fault), .value(irq_value), .*);
   rv32_s1_input keys (.present(input_sel), .fault(input_fault), .value(input_value), .*);
   rv32_s1_display display (.present(display_sel), .fault(display_fault), .value(display_value), .*);
   assign i_ready = i_open && (!i_ext || i_take);
@@ -85,9 +89,9 @@ module rv32_s1_soc #(parameter bit ROM_BOOT = 1, parameter bit CACHE = 0) (
     .req_valid(d_valid && d_open && d_io), .req_addr(d_addr), .req_wdata(d_data),
     .req_wen(d_write), .req_byte_en(d_mask), .req_ready(io_ready),
     .rsp_valid(io_resp), .rsp_error(io_error), .rsp_rdata(io_value), .rsp_ready(d_accept),
-    .result(test_result), .extra_present(input_sel || display_sel),
-    .extra_error(input_sel ? input_fault : display_fault),
-    .extra_rdata(input_sel ? input_value : display_value), .*
+    .result(test_result), .extra_present(input_sel || display_sel || irq_sel),
+    .extra_error(input_sel ? input_fault : display_sel ? display_fault : irq_fault),
+    .extra_rdata(input_sel ? input_value : display_sel ? display_value : irq_value), .*
   );
   logic i_req, d_req, i_line, d_line, i_grant, d_grant, i_beat, d_beat, i_fault, d_fault;
   logic [31:0] i_bus_addr, d_bus_addr, i_data_out, d_data_out;

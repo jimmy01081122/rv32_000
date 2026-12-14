@@ -33,7 +33,7 @@ class Review(unittest.TestCase):
         for addr, (key, mode, reset) in self.model.registers.items():
             initial = f"`{reset}`" if reset else "—"
             self.assertIn(f"| {key} | `0x{addr:08X}` | {mode} | {initial} |", self.doc)
-        self.assertEqual(len(self.model.registers), 16)
+        self.assertEqual(len(self.model.registers), 23)
 
     def test_boot_profiles(self):
         spec = json.loads(SOURCE.read_text())
@@ -65,11 +65,13 @@ class Review(unittest.TestCase):
         lsu = (ROOT / "rtl/lsu/rv32_ooo_lsu.sv").read_text()
         page = int(re.search(r"DEVICE_PAGE\s*=\s*20'h([0-9a-fA-F_]+)", lsu)[1], 16) << 12
         self.assertEqual(self.model.regions["MMIO"][:2], (page, page + 4096))
-        read = {0x200, 0x204, 0x208, 0x300, 0x308, 0x400, 0x404, 0x500, 0x50c}
-        write = {0x204, 0x208, 0x304, 0x30c, 0x310, 0x408, 0x40c, 0x504, 0x508}
+        read = {0x200, 0x204, 0x208, 0x300, 0x308, 0x400, 0x404, 0x500, 0x50c,
+                0x600, 0x604, 0x608, 0x60c, 0x700, 0x704}
+        write = {0x204, 0x208, 0x304, 0x30c, 0x310, 0x408, 0x40c, 0x504, 0x508,
+                 0x600, 0x604, 0x608, 0x60c, 0x704, 0x708}
         for offset in range(4096):
             addr = page + offset
-            no_target = not 0x200 <= offset < 0x600
+            no_target = not 0x200 <= offset < 0x800
             bad = "DECERR" if no_target else "SLVERR"
             self.assertEqual(self.model.axil(addr, "R"), "OKAY" if offset in read else bad)
             for mask in range(16):

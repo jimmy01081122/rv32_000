@@ -10,7 +10,7 @@ module rv32_s1_display (
   output logic [31:0] dma_addr,
   input logic dma_take, dma_valid, error,
   input logic [31:0] data,
-  output logic pixel_valid, frame_start,
+  output logic pixel_valid, frame_start, frame_done,
   output logic [15:0] pixel
 );
   `include "s1.svh"
@@ -52,6 +52,7 @@ module rv32_s1_display (
   assign pixel = (discard || count == 0) ? 0 :
                  index[0] ? fifo[rd][31:16] : fifo[rd][15:0];
   wire boundary = pixel_valid && index == 76799;
+  assign frame_done = boundary;
   wire pop = pixel_valid && index[0] && !discard && count != 0;
   wire push = dma_valid && !discard && !error;
   wire empty_pixel = pixel_valid && !discard && count == 0;

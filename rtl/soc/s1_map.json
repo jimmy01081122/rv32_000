@@ -36,6 +36,17 @@
       {"name": "SUBMIT", "offset": "0x04", "cpu": "W", "reset": null},
       {"name": "CLEAR",  "offset": "0x08", "cpu": "W", "reset": null},
       {"name": "FRAMES", "offset": "0x0C", "cpu": "R", "reset": "0x00000000"}
+    ]},
+    {"name": "TIMER", "offset": "0x600", "status": "prototype", "registers": [
+      {"name": "TIME_LO", "offset": "0x00", "cpu": "RW", "reset": "0x00000000"},
+      {"name": "TIME_HI", "offset": "0x04", "cpu": "RW", "reset": "0x00000000"},
+      {"name": "CMP_LO",  "offset": "0x08", "cpu": "RW", "reset": "0xFFFFFFFF"},
+      {"name": "CMP_HI",  "offset": "0x0C", "cpu": "RW", "reset": "0xFFFFFFFF"}
+    ]},
+    {"name": "IRQ", "offset": "0x700", "status": "prototype", "registers": [
+      {"name": "PENDING", "offset": "0x00", "cpu": "R", "reset": "0x00000000"},
+      {"name": "ENABLE",  "offset": "0x04", "cpu": "RW", "reset": "0x00000000"},
+      {"name": "CLEAR",   "offset": "0x08", "cpu": "W", "reset": null}
     ]}
   ]
 }

@@ -1,7 +1,7 @@
 module rv32_s1_input (
   input logic clk, rst, dev_write, dev_commit,
   input logic [31:0] dev_addr, dev_wdata,
-  output logic present, fault,
+  output logic present, fault, key_pending,
   output logic [31:0] value,
   input logic key_valid, key_down,
   input logic [7:0] key_code
@@ -9,6 +9,7 @@ module rv32_s1_input (
   `include "s1.svh"
   logic [8:0] head;
   logic valid, full, overflow;
+  assign key_pending = valid;
   assign present = dev_addr[31:8] == S1_INPUT_BASE[31:8];
   wire update = present && dev_write && dev_commit;
   rv32_s1_fifo #(.WIDTH(9)) events (

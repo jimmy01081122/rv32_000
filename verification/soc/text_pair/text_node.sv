@@ -22,6 +22,7 @@ module text_node (
   assign trap = trace_out.trap_valid;
 
   rv32_ooo_core cpu (
+    .timer_irq(1'b0), .external_irq(1'b0),
     .clk, .rst, .imem_req_valid, .imem_req_addr, .imem_req_ready,
     .imem_rsp_valid, .imem_rsp_rdata, .imem_rsp_ready, .imem_rsp_error(1'b0),
     .dmem_req_valid(req_valid), .dmem_req_wen(req_wen), .dmem_req_ready(req_ready),

@@ -54,6 +54,7 @@ module lsu_marking_top
   // This independent occupancy ROB allocates ADDI only.
   logic head_store_incomplete;
   rv32_ooo_rob room_rob (
+    .irq_cause(32'd0), .next_valid(1'b0), .next_pc(32'd0),
     .*,
     `ifdef RV32_INCOMING_HEAD_PORTS
     .head_load_open(), .incoming_head_load(1'b0),

@@ -33,6 +33,7 @@ module rv32_ooo_core_tb;
 
   // DUT
   rv32_ooo_core dut (
+    .timer_irq(1'b0), .external_irq(1'b0),
     .clk              (clk),
     .rst              (rst),
     .imem_req_valid   (imem_req_valid),

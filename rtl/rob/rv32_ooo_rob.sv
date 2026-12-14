@@ -10,6 +10,8 @@ module rv32_ooo_rob
   input  logic        clk,
   input  logic        rst,          // synchronous active-high
 
+  input  logic [31:0] irq_cause, next_pc,
+  input  logic        next_valid,
   output core_state_e core_state,
   // Registered occupancy only: never depends on current request/retirement ready.
   output logic        lsu_load_bypass_room,
@@ -88,7 +90,10 @@ module rv32_ooo_rob
   wire rob_empty = (rob_count == 5'd0);
   assign lsu_load_bypass_room = (rob_count <= 5'(ROB_ENTRIES - 2));
 
-  assign alloc_ready   = (alloc_uop.serializing ? rob_empty : (!rob_full && !in_flight_serializing)) && (current_state == CORE_RUN);
+  // Freeze rename, not execution. Accepted stores, device reads and CSRs
+  // must finish exactly once. A synchronous trap/redirect can still win.
+  wire draining = irq_cause[31];
+  assign alloc_ready   = !draining && (alloc_uop.serializing ? rob_empty : (!rob_full && !in_flight_serializing)) && (current_state == CORE_RUN);
   assign alloc_rob_tag = '{seq: next_seq, idx: tail};
 
   // Monotonic commit trace event order
@@ -136,15 +141,18 @@ module rv32_ooo_rob
   assign retire_fflags_delta = head_entry.fp_flags;
 
   // Trap / MRET signals
-  wire is_trap    = rob_head_completed && rob_head_exception && (current_state == CORE_RUN);
+  // Only the oldest *undispatched* instruction supplies the resume PC.
+  // It may arrive after branch recovery, a fetch miss, or a simulation pause.
+  wire is_irq     = draining && rob_empty && next_valid && (current_state == CORE_RUN);
+  wire is_trap    = is_irq || (rob_head_exception && (current_state == CORE_RUN));
   wire is_mret    = retire_completed && (head_entry.op == UOP_MRET);
   wire is_fence_i = retire_completed && (head_entry.op == UOP_FENCE_I);
 
   assign trap_valid = is_trap;
   assign mret_valid = is_mret || is_fence_i;
-  assign trap_pc    = head_entry.pc;
-  assign trap_cause = {27'd0, head_entry.exception.cause};
-  assign trap_tval  = head_entry.exception.tval;
+  assign trap_pc    = is_irq ? next_pc : head_entry.pc;
+  assign trap_cause = is_irq ? irq_cause : {27'd0, head_entry.exception.cause};
+  assign trap_tval  = is_irq ? 0 : head_entry.exception.tval;
 
   // Rollback on branch misprediction at retirement
   assign rollback_valid   = retire_completed && head_entry.branch_mispredict;
@@ -252,10 +260,10 @@ module rv32_ooo_rob
       if (is_trap) begin
         commit_trace.trap_valid  <= 1'b1;
         commit_trace.event_order <= event_counter;
-        commit_trace.pc          <= head_entry.pc;
-        commit_trace.insn        <= head_entry.insn;
-        commit_trace.trap_cause  <= {27'd0, head_entry.exception.cause};
-        commit_trace.trap_tval   <= head_entry.exception.tval;
+        commit_trace.pc          <= trap_pc;
+        commit_trace.insn        <= is_irq ? 0 : head_entry.insn;
+        commit_trace.trap_cause  <= trap_cause;
+        commit_trace.trap_tval   <= trap_tval;
         event_counter            <= event_counter + 64'd1;
       end else if (can_retire) begin
         // Mispredicted branch, MRET, or FENCE.I commit trace

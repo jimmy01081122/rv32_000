@@ -40,6 +40,10 @@ module head_load_top
   end
   // Optional output on ROBs that implement the head-store bypass.
   logic head_store_incomplete;
+  // Tie off optional ports through .* for both historical and current ROBs.
+  wire [31:0] irq_cause = 0, next_pc = 0;
+  wire next_valid = 0, incoming_head_load = 0;
+  logic head_load_open;
   rv32_ooo_rob rob (
     .*,
     .clk(clk), .rst(rst), .core_state(), .lsu_load_bypass_room(),
