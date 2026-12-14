@@ -6,7 +6,9 @@
 module rv32_ooo_frontend
   import rv32_ooo_params::*;
   import rv32_ooo_types::*;
-(
+#(
+  parameter logic [31:0] RESET_VECTOR = RESET_PC
+) (
   input  logic clk,
   input  logic rst,          // synchronous active-high (arch_spec §9.2)
 
@@ -152,7 +154,7 @@ module rv32_ooo_frontend
   // Sequential Fetch Control & Queue Updates
   always_ff @(posedge clk) begin
     if (rst) begin
-      fetch_pc      <= RESET_PC;
+      fetch_pc      <= RESET_VECTOR;
       current_epoch <= '0;
       iq_head_ptr   <= '0;
       iq_tail_ptr   <= '0;

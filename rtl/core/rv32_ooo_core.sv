@@ -5,7 +5,10 @@
 module rv32_ooo_core
   import rv32_ooo_params::*;
   import rv32_ooo_types::*;
-(
+#(
+  parameter logic [31:0] RESET_VECTOR = RESET_PC,
+  parameter logic [31:0] TRAP_VECTOR = RESET_PC
+) (
   input  logic        clk,
   input  logic        rst,          // synchronous active-high (arch_spec §9.2)
 
@@ -361,7 +364,7 @@ module rv32_ooo_core
   // 5. Sub-Module Instantiations
   // =========================================================================
 
-  rv32_ooo_frontend u_frontend (
+  rv32_ooo_frontend #(.RESET_VECTOR(RESET_VECTOR)) u_frontend (
     .clk              (clk),
     .rst              (rst),
     .fetch_epoch      (fetch_epoch),
@@ -621,7 +624,7 @@ module rv32_ooo_core
     .flush_rob_tag     (flush_rob_tag)
   );
 
-  rv32_ooo_csr u_csr (
+  rv32_ooo_csr #(.TRAP_VECTOR(TRAP_VECTOR)) u_csr (
     .clk                 (clk),
     .rst                 (rst),
     .core_state          (core_state),

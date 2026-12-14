@@ -14,3 +14,4 @@ unit() {
     "$out/$top/run" | tee "$out/$test.log"
 }
 unit rv32_axil_regs regs rtl/soc/rv32_axil_regs.sv
+unit rv32_s1_uart uart rtl/soc/rv32_s1_fifo.sv rtl/soc/rv32_s1_uart.sv

@@ -44,7 +44,10 @@ class Review(unittest.TestCase):
         csr = (ROOT / "rtl/csr/rv32_ooo_csr.sv").read_text()
         linker = (ROOT / "software/linker/link.ld").read_text()
         self.assertRegex(params, r"RESET_PC\s*=\s*32'h8000_0000;")
-        self.assertRegex(csr, r"csr_mtvec\s*<=\s*32'h8000_0000;")
+        core = (ROOT / "rtl/core/rv32_ooo_core.sv").read_text()
+        for key in ("RESET_VECTOR", "TRAP_VECTOR"):
+            self.assertIn(key + " = RESET_PC", core)
+        self.assertRegex(csr, r"csr_mtvec\s*<=\s*TRAP_VECTOR;")
         self.assertRegex(linker, r"\b_stack_top\s*=\s*0x80100000;")
 
     def test_incremental_decode(self):

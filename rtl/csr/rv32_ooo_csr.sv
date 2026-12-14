@@ -5,7 +5,9 @@
 module rv32_ooo_csr
   import rv32_ooo_params::*;
   import rv32_ooo_types::*;
-(
+#(
+  parameter logic [31:0] TRAP_VECTOR = RESET_PC
+) (
   input  logic        clk,
   input  logic        rst,          // synchronous active-high
 
@@ -134,7 +136,7 @@ module rv32_ooo_csr
   always_ff @(posedge clk) begin
     if (rst) begin
       csr_mstatus   <= 32'h0000_1800; // MPP = 2'b11 (M-mode)
-      csr_mtvec     <= 32'h8000_0000;
+      csr_mtvec     <= TRAP_VECTOR;
       csr_mepc      <= 32'd0;
       csr_mcause    <= 32'd0;
       csr_mtval     <= 32'd0;
