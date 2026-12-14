@@ -1,0 +1,37 @@
+CACHE=0
+trap 1 cycle 306735 pc 0x80000168
+trap 2 cycle 307485 pc 0x80000168
+trap 3 cycle 308755 pc 0x800006e4
+trap 4 cycle 309430 pc 0x80000770
+trap 5 cycle 310021 pc 0x800007a4
+key during UART write to trap: 7 cycles
+trap 6 cycle 310743 pc 0x8000017c
+trap 7 cycle 311300 pc 0x80000180
+trap 8 cycle 312845 pc 0x8000081c
+result 0x80000000 line 0
+PASS probe traps=8 keys=3 TX=1 frame ACK=0 cycles=322845
+CACHE=1
+trap 1 cycle 307006 pc 0x80000168
+trap 2 cycle 307580 pc 0x80000168
+trap 3 cycle 308494 pc 0x800006e4
+trap 4 cycle 308834 pc 0x80000770
+trap 5 cycle 309106 pc 0x800007a0
+key during UART write to trap: 8 cycles
+trap 6 cycle 309414 pc 0x8000017c
+trap 7 cycle 309682 pc 0x80000180
+trap 8 cycle 310829 pc 0x8000081c
+result 0x80000000 line 0
+PASS probe traps=8 keys=3 TX=1 frame ACK=0 cycles=314468
+trap 1 cycle 317901 pc 0x80000168
+trap 2 cycle 318471 pc 0x80000168
+trap 3 cycle 319379 pc 0x800006e4
+trap 4 cycle 319719 pc 0x80000770
+trap 5 cycle 319991 pc 0x800007a0
+key during UART write to trap: 8 cycles
+trap 6 cycle 320299 pc 0x8000017c
+trap 7 cycle 320567 pc 0x80000180
+trap 8 cycle 321714 pc 0x8000081c
+trap 9 cycle 3658688 pc 0x800008b8
+last pixel to trap: 5 cycles
+result 0x80000000 line 0
+PASS scan traps=9 keys=3 TX=1 frame ACK=1 cycles=3659040

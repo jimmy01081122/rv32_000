@@ -11,7 +11,8 @@ key events and RGB565 scanout. A host AXI4 model supplies external RAM.
 The [device map](docs/S1_INTERFACES.md) specifies access rules and the prototype
 display registers. The [3D handset](sim/handset/README.md) runs a bare-metal
 counter with keyboard and pointer input. An [optional cache configuration](verification/soc/s2/README.md)
-adds separate 8 KiB two-way instruction and data caches. Interrupts remain open.
+adds separate 8 KiB two-way instruction and data caches. The [machine-mode BSP](verification/soc/s3/README.md)
+handles timer, key and frame interrupts on the RTL SoC. The offline handset still polls.
 The separate [two-node text test](verification/soc/text_pair/README.md) uses
 host communication devices. RTOS selection is deferred.
 Development uses open-source tools and the current host.
@@ -26,6 +27,7 @@ Tape-out remains outside the agreed scope.
 | [SoC architecture and demo](docs/MOBILE_SOC.md) | Proposed hardware, software, 3D data flow and acceptance tests |
 | [3D handset](sim/handset/README.md) | Build the offline WebGL client, replay RTL frames and run live Verilator |
 | [Counter and cache verification](verification/soc/s2/README.md) | Pixel comparisons, cache probes and first-frame timing |
+| [S3 interrupt verification](verification/soc/s3/README.md) | Machine timer, key and frame IRQs, precise exceptions and BSP |
 | [Two-node text exchange](verification/soc/text_pair/README.md) | Bare-metal firmware, bridge checks, backpressure and negative controls |
 | [Fetch recovery and FENCE.I](experiments/soc-fetch-recovery-v1/README.md) | Delayed response tests, CSR isolation and cycle comparison against E |
 | [AXI4-Lite FIFO ordering](verification/soc/mmio_fifo/README.md) | Read side effects, progress tests and issue policy comparison |

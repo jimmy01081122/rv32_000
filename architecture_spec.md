@@ -1,6 +1,6 @@
 # RV32 OoO architecture: implementation and requirements
 
-CPU inventory updated 2026-12-12. See [E](docs/evidence/lsu-e-incoming-head-v1/README.md) for the current load response path and measured CPU scope. The [SoC proposal](docs/MOBILE_SOC.md) records integration work separately. The [A+B architecture map](docs/ARCHITECTURE_MAP.md) covers an earlier CPU revision.
+CPU inventory updated 2026-12-14. See [E](docs/evidence/lsu-e-incoming-head-v1/README.md) for the current load response path and measured CPU scope. The [SoC proposal](docs/MOBILE_SOC.md) records integration work separately. The [A+B architecture map](docs/ARCHITECTURE_MAP.md) covers an earlier CPU revision.
 
 This document distinguishes observed RTL structure from required architectural
 behavior. Describing an implementation does not certify its correctness.
@@ -15,9 +15,11 @@ intent and section numbers used in legacy RTL comments.
 - One-wide fetch, decode, rename, dispatch and retirement; scalar out-of-order issue.
 - Integer and FP execution may overlap; retirement IPC is bounded by one.
 - 32 integer and 32 FP architectural registers; integer x0 reads zero.
-- Synchronous active-high reset; reset PC `0x80000000`.
-- No implemented compressed/atomic/vector ISA, MMU, cache hierarchy, external
-  interrupt interface or debug module is claimed by this inventory.
+- Synchronous active-high reset. The default core starts at `0x80000000`.
+  The SoC ROM boot profile sets reset PC to zero and mtvec to `0x100`.
+- Machine timer and external interrupt inputs are synchronous levels.
+  The [SoC wrapper](rtl/soc/rv32_s1_soc.sv) provides optional split caches.
+- Compressed, atomic and vector instructions, MMU and debug module remain outside this inventory.
 - `FENCE.I` decode and retirement redirect logic exist and the ACT4 configuration
   includes Zifencei. Full profile reconciliation remains open; its presence does
   not establish complete machine-mode or advertised-extension conformance.
@@ -66,8 +68,15 @@ entries. It does not implement the G0 proposal of immediate execution-stage
 redirect followed by a reverse ROB walk. Core redirect priority is trap, then
 MRET/FENCE.I, then retired branch misprediction, beneath reset.
 The ROB shares recovery signalling between MRET and FENCE.I. Only a retiring
-MRET can restore CSR interrupt state. FENCE.I redirects to PC + 4. There is
-no I-cache to invalidate in the current implementation.
+MRET can restore CSR interrupt state. FENCE.I redirects to PC + 4, invalidates
+BTB entries and invalidates the optional SoC I-cache.
+
+An enabled [machine interrupt](verification/soc/s3/README.md) blocks new ROB
+allocations. Earlier instructions may still retire, redirect or fault. Once
+the ROB is empty and decode has a valid PC, the core samples the enabled
+levels again and saves that undispatched PC in mepc. An external interrupt
+takes priority over a simultaneous timer interrupt. Trap entry saves MIE in
+MPIE and clears MIE. Progress requires fetch and memory service.
 
 Register-renaming ownership, full ROB tag matching, stale-completion rejection,
 precise retirement and wrong-path isolation remain required behaviors. Each
@@ -120,14 +129,15 @@ the valid, incomplete and exception-free head load with an exact tag match
 may request a read. There is no store forwarding for these reads. A held
 RAM offer, active transaction or buffered response must drain first.
 Acceptance transfers the slot to the normal in-flight record. Recovery
-clears unissued slots. The ROB currently recovers only at retirement.
+clears unissued slots. Synchronous exceptions use the ROB head. Interrupts wait for an empty ROB.
 
 Stores require ROB-head authorization. The external response acknowledges
 a successful store. A failed response delivers the precise access exception
 through the response buffer. `mtval` preserves the original byte address.
 The device model defines what an accepted transaction does on error. The
-CPU cannot undo the transaction. The final address map, fetch restrictions
-at the SoC decoder and IRQ behavior are still open.
+CPU cannot undo the transaction. The [SoC register map](docs/S1_INTERFACES.md)
+defines the device page and fetch restrictions. Draining the ROB before
+interrupt entry lets an older device access complete or fault exactly once.
 
 The default simulation model updates memory on accepted stores. Optional ready
 throttling and one-shot address-selected load/store faults support the
@@ -141,7 +151,7 @@ C++ model, not a measured SRAM or interconnect.
 The [CSR module](rtl/csr/rv32_ooo_csr.sv) currently decodes:
 
 - `fflags`, `frm`, `fcsr`;
-- `mstatus`, `misa`, `mtvec`, `mscratch`, `mepc`, `mcause`, `mtval`;
+- `mstatus`, `misa`, `mie`, `mip` (timer and external bits only), `mtvec`, `mscratch`, `mepc`, `mcause`, `mtval`;
 - `mcycle/mcycleh`, `minstret/minstreth` and the corresponding cycle/instret aliases.
 
 The broader G0 CSR table is not an implemented-support list. CSR access legality,

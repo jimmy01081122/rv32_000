@@ -71,6 +71,9 @@ The ROB stores `result_data` for retirement trace construction. Its trace emits
 store memory payloads; a general load-memory trace is not currently populated.
 The trace's `fflags` field is assigned the retiring entry's flags, so it must not
 be described as a verified snapshot of the complete architectural accrued flags.
+An asynchronous trap uses the next undispatched PC, zero instruction and
+tval, and the full 32-bit interrupt cause. It consumes an event order without
+retiring an instruction. See the [S3 tests](verification/soc/s3/README.md).
 The Python differential parser leaves trap cause/tval unset. Packet fields alone
 do not establish end-to-end comparison coverage.
 
