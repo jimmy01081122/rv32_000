@@ -1,12 +1,12 @@
 # Current project status
 
-## Mobile SoC transition · 2026-12-14
+## Mobile SoC transition · 2026-12-15
 
 The [project plan](../PLAN.md) now targets a RISC-V mobile communication device with a software-driven 3D simulation. The selected communication sequence is text between two simulated devices, then voice and video. Hardware interfaces and bare-metal firmware come first. RTOS selection is deferred.
 
 The selected hybrid memory architecture pairs on-chip SRAM for startup and real-time work with external RAM for applications and media. The design includes cache, boot ROM, an external memory controller, AXI4-Lite control and AXI4 DMA transfers. The agreed display target is portrait 240 × 320, RGB565, double buffering and 30 Hz in simulated time. The CPU draws pixels and a read-only DMA engine scans frames without a GPU. The agreed sizes are 128 KiB of on-chip SRAM, 8 MiB of external RAM and 8 KiB of boot ROM. SoC boot must check the firmware CRC32. Direct ELF startup remains available for CPU regression. The selected starting point is 32-bit AXI4 and separate 8 KiB two-way caches. Communication and system management details are deferred.
 
-The [two-node prototype](../verification/soc/text_pair/README.md) uses two independent RTL CPUs and AXI4-Lite master bridges. Both firmwares run on their own simulated RAM. The link and peripheral slave are host models. The fixed message exchange works with split write channels and delayed responses. Disconnection and corruption suppress the reply. Interactive text entry, reconnect, communication device RTL, communication interrupts and multimedia remain open. See the [SoC proposal](MOBILE_SOC.md).
+The [two-node prototype](../verification/soc/text_pair/README.md) uses two independent RTL CPUs and AXI4-Lite master bridges. Both firmwares run on their own simulated RAM. The link and peripheral slave are host models. The fixed message exchange works with split write channels and delayed responses. Disconnection and corruption suppress the reply. The separate [S4 implementation](../verification/soc/s4/README.md) uses two complete SoCs with independent ROM boot, caches, RAM, COMM FIFOs and interrupt handling. The terminal accepts UTF-8 lines. The firmware handles CRC, retransmission and duplicate suppression across link interruptions. Either board rebooting starts a new session using a shared simulator-supplied identifier. Integration with 3D displays and multimedia remains open. See the [SoC proposal](MOBILE_SOC.md).
 
 [Fetch recovery](../experiments/soc-fetch-recovery-v1/README.md) at `8f73048` keeps old-path requests in order until their responses arrive and restricts CSR interrupt restoration to MRET. Both builds passed all 48 [pre-cache cases](../verification/soc/cache_preflight/README.md). At the nominal 10 ns operating point all 27 cycle counts, ROI profiles and memory audits match E. Physical timing and area have not been rerun for this revision.
 

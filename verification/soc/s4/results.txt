@@ -1,0 +1,21 @@
+PASS wire vector, corruption, retry, busy receiver, session, truncation and wrap
+PASS COMM full, empty, peek, ACK, stalls, disconnect, session, reset
+PASS two ROM boots cycle=369560
+PASS duplex UTF-8 cycle=401117
+PASS lost ACK, one delivery cycle=531250
+PASS corrupt DATA, retry cycle=673358
+PASS cut mid-frame cycle=684426
+PASS same session cycle=822715
+PASS RX backpressure cycle=872868
+PASS TX backpressure cycle=914054
+PASS peer reset cancels pending DATA cycle=1306877
+PASS new session cycle=1309795
+PASS old packets rejected, new traffic works cycle=1344669
+PASS 240-byte UTF-8 input and delivery cycle=1548324
+PASS same text, distinct sequence cycle=1565593
+bytes=504/242 dropped=32 IRQ=313/73
+
+Terminal smoke test
+PASS two ROM boots cycle=369560
+B received 你好 B！
+A received 我收到訊息了。

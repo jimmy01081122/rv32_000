@@ -1,6 +1,6 @@
 # RISC-V 行動通訊 SoC 專案計畫
 
-版本 3.12，2026-12-14 UTC
+版本 3.13，2026-12-15 UTC
 
 **目標是讓使用者能在互動式 3D 模擬中操作一台由自研 RISC-V 處理器執行軟體的行動通訊裝置。** 系統需整合 AXI4-Lite 匯流排、顯示、輸入、視訊、音訊與通訊周邊，並提供從啟動程式、驅動、RTOS、服務到應用程式的完整軟體堆疊。專案包含自研 RTOS，並以現有 RTOS 做整合參考。
 
@@ -10,13 +10,15 @@
 
 先做裸機韌體和硬體介面，暫不選定 RTOS。第一版通訊先讓兩台獨立模擬裝置互傳文字，再擴充語音與視訊。未來參考 RTOS 與自研 RTOS 的實作次序另議。
 
-[雙端裸機原型](verification/soc/text_pair/README.md)已在兩個 CPU 實例上完成固定文字問答。接收端使用讀取不會清除的測試暫存器。任意文字輸入及連線恢復仍待驗證。
+[雙端裸機原型](verification/soc/text_pair/README.md)已在兩個 CPU 實例上完成固定文字問答。接收端使用讀取不會清除的測試暫存器。該實驗保留做歷史比較。
 
 [原生指令埠修正](experiments/soc-fetch-recovery-v1/README.md)已處理重導後的舊回應及 FENCE.I 的 CSR 副作用，並維持 E 在原記憶體時序下的 27 項週期結果。[S1 裝置順序實驗](verification/soc/mmio_fifo/README.md)已重現 FIFO 資料遺失、漏讀與顛倒。已採用[裝置讀取獨立暫存](experiments/soc-mmio-order-v1/README.md)，裝置頁的讀寫都須經 ROB 隊首授權。普通 RAM 仍可投機讀取與轉送。
 
-[單機 SoC 整合](verification/soc/s1/README.md)已接通 S1 的 TEST、UART、ROM、SRAM 及 AXI4 主機 RAM，S2 加入按鍵 FIFO 和唯讀顯示 DMA。[3D 機身與裸機計數器](sim/handset/README.md)可由鍵盤或機身按鍵操作，支援指令級功能模擬、定向 RTL 重播和單機逐週期連線。雙機通訊原型尚未移植到這個頂層。
+[單機 SoC 整合](verification/soc/s1/README.md)已接通 S1 的 TEST、UART、ROM、SRAM 及 AXI4 主機 RAM，S2 加入按鍵 FIFO 和唯讀顯示 DMA。[3D 機身與裸機計數器](sim/handset/README.md)可由鍵盤或機身按鍵操作，支援指令級功能模擬、定向 RTL 重播和單機逐週期連線。雙機收發已在同一個 SoC 頂層驗證，尚待整合 3D 聊天畫面。
 
-[S3 裸機中斷](verification/soc/s3/README.md)已驗證 64 位元計時器、按鍵、影格完成、遮罩、例外優先及整數上下文返回。原型採單核心、直接模式、非巢狀處理。3D 計數器仍輪詢，下一步可沿用 BSP 接入雙機收發。
+[S3 裸機中斷](verification/soc/s3/README.md)已驗證 64 位元計時器、按鍵、影格完成、遮罩、例外優先及整數上下文返回。原型採單核心、直接模式、非巢狀處理。3D 計數器仍輪詢。
+
+[S4 雙機文字](verification/soc/s4/README.md)使用兩台完整 SoC。RTL 處理收發 FIFO、背壓和中斷，裸機韌體處理封包、重送與去重。連線中斷保留工作階段，任一端重啟則開新階段。終端模式可收發 UTF-8，3D 端的文字輸入、韌體字型與狀態顯示待整合。
 
 ## 已確認的架構方向
 
@@ -24,7 +26,7 @@
 - 確認採雙啟動模式。CPU 回歸保留直接載入 ELF，SoC 由 8 KiB Boot ROM 啟動並檢查韌體 CRC32。
 - AXI4-Lite 用於周邊控制，AXI4 與 DMA 負責大量資料傳輸。[S1 位址與介面](docs/S1_INTERFACES.md)已確認。先採 32 位元 AXI4，I／D 各 8 KiB 二路的 Cache 已作為[可選配置](verification/soc/s2/README.md)接入，預設保留旁路。
 - [首版顯示](docs/MOBILE_SOC.md#首版顯示規格)確定採直式 240 × 320、RGB565、雙緩衝與模擬時間 30 Hz。CPU 軟體繪圖，專用唯讀 DMA 掃描，主機負責 3D 機身。暫不加入 GPU。
-- 通訊與系統管理的細部架構延後討論。S3 控制器與位址採原型配置，S4 收發控制器與協定保留選擇。
+- S3 中斷與 S4 通訊的暫存器配置採原型。通訊分工及重啟邊界已確定。影音資料路徑、外網與系統管理細節延後討論。
 
 ## 使用者如何驗收
 
