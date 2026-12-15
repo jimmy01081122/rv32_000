@@ -7,6 +7,11 @@ module rv32_s1_soc #(parameter bit ROM_BOOT = 1, parameter bit CACHE = 0) (
   input logic rom_load,
   input logic [10:0] rom_index,
   input logic [31:0] rom_word,
+  input logic link_up, link_rx_valid, link_tx_ready,
+  input logic [31:0] link_session,
+  input logic [7:0] link_rx_data,
+  output logic link_rx_ready, link_tx_valid,
+  output logic [7:0] link_tx_data,
   input logic key_valid, key_down,
   input logic [7:0] key_code,
   output logic pixel_valid, frame_start,
@@ -77,6 +82,9 @@ module rv32_s1_soc #(parameter bit ROM_BOOT = 1, parameter bit CACHE = 0) (
   logic [31:0] dma_addr;
   logic input_sel, input_fault, display_sel, display_fault;
   logic [31:0] input_value, display_value;
+  logic comm_sel, comm_fault, comm_pending;
+  logic [31:0] comm_value;
+  rv32_s4_comm comm (.present(comm_sel), .fault(comm_fault), .value(comm_value), .*);
   logic irq_sel, irq_fault;
   logic [31:0] irq_value;
   rv32_s3_irq irq (.present(irq_sel), .fault(irq_fault), .value(irq_value), .*);
@@ -89,9 +97,11 @@ module rv32_s1_soc #(parameter bit ROM_BOOT = 1, parameter bit CACHE = 0) (
     .req_valid(d_valid && d_open && d_io), .req_addr(d_addr), .req_wdata(d_data),
     .req_wen(d_write), .req_byte_en(d_mask), .req_ready(io_ready),
     .rsp_valid(io_resp), .rsp_error(io_error), .rsp_rdata(io_value), .rsp_ready(d_accept),
-    .result(test_result), .extra_present(input_sel || display_sel || irq_sel),
-    .extra_error(input_sel ? input_fault : display_sel ? display_fault : irq_fault),
-    .extra_rdata(input_sel ? input_value : display_sel ? display_value : irq_value), .*
+    .result(test_result), .extra_present(input_sel || display_sel || irq_sel || comm_sel),
+    .extra_error(input_sel ? input_fault : display_sel ? display_fault :
+                 comm_sel ? comm_fault : irq_fault),
+    .extra_rdata(input_sel ? input_value : display_sel ? display_value :
+                 comm_sel ? comm_value : irq_value), .*
   );
   logic i_req, d_req, i_line, d_line, i_grant, d_grant, i_beat, d_beat, i_fault, d_fault;
   logic [31:0] i_bus_addr, d_bus_addr, i_data_out, d_data_out;

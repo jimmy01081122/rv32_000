@@ -8,6 +8,7 @@
 #define BSP_MEIE (1u << 11)
 #define BSP_KEY 1u
 #define BSP_FRAME 2u
+#define BSP_COMM 4u
 
 static inline uint64_t bsp_time(void) {
     uint32_t hi, lo;

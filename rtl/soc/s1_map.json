@@ -47,6 +47,14 @@
       {"name": "PENDING", "offset": "0x00", "cpu": "R", "reset": "0x00000000"},
       {"name": "ENABLE",  "offset": "0x04", "cpu": "RW", "reset": "0x00000000"},
       {"name": "CLEAR",   "offset": "0x08", "cpu": "W", "reset": null}
+    ]},
+    {"name": "COMM", "offset": "0x800", "status": "prototype", "registers": [
+      {"name": "STATUS",  "offset": "0x00", "cpu": "R", "reset": "0x00000012"},
+      {"name": "TX",      "offset": "0x04", "cpu": "W", "reset": null},
+      {"name": "RX_HEAD", "offset": "0x08", "cpu": "R", "reset": "0x00000000"},
+      {"name": "RX_ACK",  "offset": "0x0C", "cpu": "W", "reset": null},
+      {"name": "SESSION", "offset": "0x10", "cpu": "R", "reset": "0x00000000"},
+      {"name": "CLEAR",   "offset": "0x14", "cpu": "W", "reset": null}
     ]}
   ]
 }

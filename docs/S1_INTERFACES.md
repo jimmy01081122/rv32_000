@@ -4,7 +4,7 @@
 
 **已確認**每台裝置有 8 KiB Boot ROM、128 KiB 片上 SRAM、8 MiB 外部 RAM，保留直接 ELF 啟動與 ROM 驗證 CRC32 兩條路徑。顯示為 240 × 320、RGB565、雙緩衝、30 Hz，CPU 繪圖，唯讀 DMA 掃描。以裸機起步。
 
-**第一版配置**沿用 LSU 已驗證的 4 KiB 裝置頁。先以 TEST 與 UART 驗收開機字串和精確例外，為 S2 按鍵輸入定義相同的佇列規則。S2 顯示控制原型另占一個區塊。S3 原型加入計時器與中斷控制，通訊、影音暫不分配暫存器。此版只需單核心、M-mode、單一安全域。區域權限由硬體固定，不提供行程隔離。
+**第一版配置**沿用 LSU 已驗證的 4 KiB 裝置頁。先以 TEST 與 UART 驗收開機字串和精確例外，為 S2 按鍵輸入定義相同的佇列規則。S2 顯示控制原型另占一個區塊。S3 原型加入計時器與中斷控制，S4 原型使用 COMM 區塊，影音暫不分配暫存器。此版只需單核心、M-mode、單一安全域。區域權限由硬體固定，不提供行程隔離。
 
 ## 1　實體位址
 
@@ -55,11 +55,11 @@
 2. B 或 R 等待接收時不重做動作。不合法交易不改變周邊狀態。從端不得讓空／滿佇列無限期阻塞 CPU。外部永久停滯的逾時和復原策略另議。
 3. CPU、橋、解碼器與從端共用同步重置。重置優先，清除半筆交易、回應有效位、佇列與狀態，重置期間無握手。重置前已交給主機的字元無法撤回，主機須保留重置邊界並禁止重送。IRQ 進入時機見 [S3](../verification/soc/s3/README.md)。
 
-[雙機文字](../verification/soc/text_pair/pair.cpp) 使用 +0x000 傳送與 +0x100 至 +0x1FC 接收，[測試 FIFO](../verification/soc/mmio_fifo/fifo.cpp) 卻用 +0x000 讀取即出列。SoC 保留首兩個區塊並回 DECERR。原有測試仍各用自己的模型，包括會掃過整頁的 [LSU 壓力測試](../verification/soc/device_order/device_test.cpp)。頁末 +0x800 至 +0xFFF 的 8 個區塊留待後續分配。
+[雙機文字](../verification/soc/text_pair/pair.cpp) 使用 +0x000 傳送與 +0x100 至 +0x1FC 接收，[測試 FIFO](../verification/soc/mmio_fifo/fifo.cpp) 卻用 +0x000 讀取即出列。SoC 保留首兩個區塊並回 DECERR。原有測試仍各用自己的模型，包括會掃過整頁的 [LSU 壓力測試](../verification/soc/device_order/device_test.cpp)。頁末 +0x900 至 +0xFFF 的 7 個區塊留待後續分配。
 
 ## 3　首版周邊暫存器
 
-讀寫一律為小端序 32 位元，寫入須 `WSTRB=1111`。唯寫命令無可讀重置值。讀取保留位元回零，寫入保留位元必須為零。TEST 與 UART 用於 S1，INPUT 與 DISPLAY 用於 S2。S3 加入 TIMER 與 IRQ。以下是六個從端都接入後的模型，未接入的整個區塊回 DECERR。
+讀寫一律為小端序 32 位元，寫入須 `WSTRB=1111`。唯寫命令無可讀重置值。讀取保留位元回零，寫入保留位元必須為零。TEST 與 UART 用於 S1，INPUT 與 DISPLAY 用於 S2。S3 加入 TIMER 與 IRQ。S4 使用 COMM。以下是七個從端都接入後的模型，未接入的整個區塊回 DECERR。
 
 | 暫存器 | 位址 | CPU | 重置讀值 | 行為 |
 | --- | --- | --- | --- | --- |
@@ -83,9 +83,17 @@
 | TIMER.TIME_HI | `0x40000604` | RW | `0x00000000` | mtime 高半，寫入當拍不遞增 |
 | TIMER.CMP_LO | `0x40000608` | RW | `0xFFFFFFFF` | mtimecmp 低半 |
 | TIMER.CMP_HI | `0x4000060C` | RW | `0xFFFFFFFF` | mtimecmp 高半，mtime ≥ mtimecmp 時 MTIP 有效 |
-| IRQ.PENDING | `0x40000700` | R | `0x00000000` | bit 0 按鍵 FIFO 非空，bit 1 掃描完一幀後保持，遮罩不影響讀值 |
-| IRQ.ENABLE | `0x40000704` | RW | `0x00000000` | bit 0 與 1 分別允許按鍵與顯示送出 MEIP |
+| IRQ.PENDING | `0x40000700` | R | `0x00000000` | bit 0 按鍵 FIFO 非空，bit 1 掃描完一幀後保持，bit 2 通訊 RX 非空或連線狀態變動，遮罩不影響讀值 |
+| IRQ.ENABLE | `0x40000704` | RW | `0x00000000` | bit 0、1、2 分別允許按鍵、顯示、通訊送出 MEIP |
 | IRQ.CLEAR | `0x40000708` | W | — | 寫 2 清除影格完成，同拍新事件優先。按鍵只用 INPUT.ACK |
+| COMM.STATUS | `0x40000800` | R | `0x00000012` | bit 0 RX 非空、1 TX 有空位、2 連線、3 連線或工作階段變動、4 TX 空、5 RX 滿 |
+| COMM.TX | `0x40000804` | W | — | 寫入低 8 位元一個 byte，滿時回 SLVERR |
+| COMM.RX_HEAD | `0x40000808` | R | `0x00000000` | bit 31 有效，低 8 位元為隊首，重讀不出列 |
+| COMM.RX_ACK | `0x4000080C` | W | — | 寫 1 移除一個 byte，空時回 SLVERR |
+| COMM.SESSION | `0x40000810` | R | `0x00000000` | 模擬平台提供的工作階段編號，0 未建立，任一端重置換號 |
+| COMM.CLEAR | `0x40000814` | W | — | 寫 1 清變動旗標，同拍新變動優先，保留 RX |
+
+[通訊原型](../verification/soc/s4/README.md)的連線與工作階段讀值來自外部同步接腳，表列兩者為零時的重置狀態。發送與接收各 16 bytes。暫時斷線停止鏈路握手，保留已入列資料。韌體負責封包驗證和重送，硬體 RX_ACK 只釋放本機空間。
 
 **主控台**先用 UART 暫存器接主機位元組串流，TX 以 ready/valid 交握，RX 接收主機單拍輸入事件，兩個 FIFO 各深 16。韌體輪詢 TX 有空位後寫入，結束前等 TX 空，最後寫 `TEST.RESULT=0x80000000` 表示成功。TX 空只代表主機已接走所有資料。此版不驗證鮑率、起訖位元及實體線路。
 

@@ -61,7 +61,7 @@ int main() {
     assert(read(S1_IRQ_PENDING) == 3 && !d.external_irq);
     write(S1_IRQ_ENABLE, 3);
     assert(d.external_irq);
-    write(S1_IRQ_ENABLE, 4, true);
+    write(S1_IRQ_ENABLE, 8, true);
     write(S1_IRQ_CLEAR, 1, true);
     assert(read(S1_IRQ_ENABLE) == 3 && read(S1_IRQ_PENDING) == 3);
     d.key_pending = 0;
@@ -74,6 +74,12 @@ int main() {
     assert(d.external_irq);
     write(S1_IRQ_CLEAR, 2);
     assert(!d.external_irq);
+    d.comm_pending = 1;
+    assert(!d.external_irq && read(S1_IRQ_PENDING) == 4);
+    write(S1_IRQ_ENABLE, 4);
+    assert(d.external_irq);
+    d.comm_pending = 0;
+    write(S1_IRQ_ENABLE, 3);
     d.frame_done = 1;
     write(S1_TIMER_CMP_HI, 0);
     write(S1_TIMER_CMP_LO, 0);
