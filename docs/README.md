@@ -1,6 +1,6 @@
 # Documentation index
 
-Updated 2026-12-15 (UTC). Begin with current documents below. A historical PASS or
+Updated 2026-12-19 (UTC). Begin with current documents below. A historical PASS or
 signoff label applies only to the source/configuration and checks in that record.
 
 ## Current documents
@@ -11,6 +11,7 @@ signoff label applies only to the source/configuration and checks in that record
 | [Project plan](../PLAN.md) | Agreed direction, review process, proposed targets and milestones |
 | [Mobile SoC](MOBILE_SOC.md) | Proposed architecture, RTOS, multimedia and 3D integration |
 | [S1 interfaces](S1_INTERFACES.md) | Memory attributes, AXI4-Lite decode, register map and executable checks |
+| [Cross-layer replay](../sim/flow/README.md) | Host Bash pipe, S4 firmware, CPU, MMIO and FIFO event inspection |
 | [Interactive handset](../sim/handset/README.md) | Firmware, controls and local RTL service |
 | [Dual-SoC chat](../verification/soc/s4/README.md) | S4 terminal, firmware packet format, session boundary and RTL link tests |
 | [Machine interrupts and BSP](../verification/soc/s3/README.md) | Interrupt boundary, device sources, firmware ABI and measured response |

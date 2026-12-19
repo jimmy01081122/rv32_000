@@ -1,8 +1,14 @@
 # Current project status
 
+## Cross-layer visualization · 2026-12-19
+
+The primary view follows a program operation into the SoC and individual components. The 3D handset remains a peripheral view. The [first replay](../sim/flow/README.md) at `c2c98e1` traces a Linux host Bash pipe into two bare-metal S4 boards. It shows all three bytes of 你, two MMIO instruction paths, FIFO state and the reply. The first key to sender UART confirmation spans 15,882 simulated cycles. No guest OS or general program tracer is present.
+
+Repeated capture produced identical JSON. Six negative controls and offline browser tests passed. The ordinary SoC lint and an uninstrumented S4 exchange passed. This change adds optional passive simulation taps. The full CPU, physical and S1–S4 suites were not rerun.
+
 ## Mobile SoC transition · 2026-12-15
 
-The [project plan](../PLAN.md) now targets a RISC-V mobile communication device with a software-driven 3D simulation. The selected communication sequence is text between two simulated devices, then voice and video. Hardware interfaces and bare-metal firmware come first. RTOS selection is deferred.
+The [project plan](../PLAN.md) now targets a RISC-V mobile communication device with a software-driven simulation. The selected communication sequence is text between two simulated devices, then voice and video. Hardware interfaces and bare-metal firmware come first. RTOS selection is deferred.
 
 The selected hybrid memory architecture pairs on-chip SRAM for startup and real-time work with external RAM for applications and media. The design includes cache, boot ROM, an external memory controller, AXI4-Lite control and AXI4 DMA transfers. The agreed display target is portrait 240 × 320, RGB565, double buffering and 30 Hz in simulated time. The CPU draws pixels and a read-only DMA engine scans frames without a GPU. The agreed sizes are 128 KiB of on-chip SRAM, 8 MiB of external RAM and 8 KiB of boot ROM. SoC boot must check the firmware CRC32. Direct ELF startup remains available for CPU regression. The selected starting point is 32-bit AXI4 and separate 8 KiB two-way caches. Communication and system management details are deferred.
 

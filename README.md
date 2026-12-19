@@ -3,7 +3,14 @@
 The project aims to build an interactive mobile communication device around our
 SystemVerilog RV32 core. The planned SoC connects display, input, video, audio
 and communication devices through AXI4-Lite control registers. Firmware, drivers,
-an RTOS port, a custom RTOS and applications will drive a simulated 3D handset.
+an RTOS port, a custom RTOS and applications are planned. The primary visualization
+follows one program operation down to SoC transactions and component state.
+The 3D handset remains available for input and display tests.
+
+**[Replay one Bash command through two RV32 SoCs](sim/flow/README.md)** —
+run `python3 sim/flow/pack.py` and open `build/soc/flow/rv32-trace.html`.
+Follow a UTF-8 byte from a Linux host pipe through bare-metal firmware, CPU
+instructions, AXI4-Lite and the link to the receiving FIFO and acknowledgement.
 
 **Current state** — The [bare-metal SoC](verification/soc/s1/README.md) connects the
 out-of-order RV32IMF + Zicsr core to boot ROM, SRAM, TEST, a byte-stream UART,
@@ -27,6 +34,7 @@ Tape-out remains outside the agreed scope.
 | [Project plan](PLAN.md) | Agreed scope, decision process and next milestones |
 | [SoC block diagram](docs/figures/mobile-soc.svg) | Existing RTL, proposed peripherals, media paths and host models |
 | [SoC architecture and demo](docs/MOBILE_SOC.md) | Proposed hardware, software, 3D data flow and acceptance tests |
+| [Cross-layer replay](sim/flow/README.md) | Build the offline viewer, recapture RTL events and verify the trace |
 | [3D handset](sim/handset/README.md) | Build the offline WebGL client, replay RTL frames and run live Verilator |
 | [Counter and cache verification](verification/soc/s2/README.md) | Pixel comparisons, cache probes and first-frame timing |
 | [S3 interrupt verification](verification/soc/s3/README.md) | Machine timer, key and frame IRQs, precise exceptions and BSP |
