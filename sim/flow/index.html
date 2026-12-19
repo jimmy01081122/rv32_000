@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RV32 Trace Lab · 一個字的傳送路徑</title>
+<style>
+:root{color-scheme:dark;--bg:#0c1119;--panel:#131c28;--line:#293544;--fg:#f2f6fb;--dim:#a2b3c6;--mint:#60e6c3;--blue:#94baff;--violet:#c4adff;--gold:#ffcb79;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.55 system-ui,"Noto Sans CJK TC",sans-serif;color:var(--fg);background:var(--bg)}
+button,select{color:inherit;font:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,summary:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+button:disabled{opacity:.32;cursor:default}
+main,header>div{width:min(1340px,94%);margin:auto}
+header{border-bottom:1px solid var(--line)}
+header>div,.row,.between,.tabs,.player,.bits,.bytes,.legend{display:flex;align-items:center;gap:12px}
+.between,header>div{justify-content:space-between}
+header>div{height:62px}
+header b{font-size:18px;letter-spacing:.3px}
+header svg{width:31px;height:31px}
+.mono,code,.badge,.sub,.index,#step,.meter{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.muted,.sub,.legend{color:var(--dim)}
+.badge,.sub,.legend,small{font-size:12px}
+.badge{border:1px solid var(--line);padding:5px 10px;border-radius:6px;letter-spacing:.8px}
+.aqua{color:var(--mint)}
+h1,h2,p{margin:0}
+h1{font-size:clamp(25px,2.1vw,33px);line-height:1.35;font-weight:650}
+.hero{margin:25px 0 23px;flex-wrap:wrap}
+.cmd{color:#b7c6d9;font-size:14px;display:block;margin-top:9px}
+.bytes,.tabs{gap:4px}
+.bytes button{padding:8px 15px;border:1px solid var(--line);border-radius:7px;font:600 16px var(--mono)}
+.bytes button[aria-pressed=true]{color:var(--gold);background:#362e25;border-color:var(--gold);box-shadow:inset 0 -2px var(--gold)}
+.bytes span{color:var(--dim);margin-right:10px;font-size:13px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(322px,31%);border:1px solid var(--line);border-radius:15px;overflow:hidden;background:var(--panel)}
+.left{min-width:0}
+.tabs{border-bottom:1px solid var(--line);padding:0 19px;gap:20px}
+.tabs button{padding:15px 3px 12px;border-bottom:3px solid transparent;color:var(--dim);font-size:14px;font-weight:550}
+.tabs button[aria-pressed=true]{border-color:var(--mint);color:var(--fg)}
+.tabs .sub{margin-left:auto}
+#map{padding:20px 23px;display:grid;gap:22px;background-color:#101824;background-image:radial-gradient(#243142 .75px,transparent .9px);background-size:15px 15px}
+.lane{display:grid;grid-template-columns:73px 1fr;align-items:center;gap:10px;--tone:var(--blue)}
+.lane-name{font-size:13px;color:var(--tone);font-weight:600}
+.lane-name small{display:block;margin-top:2px;font:11px var(--mono);letter-spacing:.6px;opacity:.83}
+.track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:25px}
+.node{position:relative;min-height:65px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:7px 2px;background:#182435;border:1px solid #35465b;color:#d7e1ee;border-radius:8px;font-size:14px}
+.node .sub{font-size:11px;margin-top:2px}
+.node.done{border-color:color-mix(in srgb,var(--tone) 42%,#182435);background:color-mix(in srgb,var(--tone) 6%,#131c28)}
+.node.done .sub{color:var(--tone)}
+.node:hover,.bytes button:hover,.controls button:hover,.tabs button:hover{color:white;background-color:#283951}
+.node[aria-current=true]{border-color:var(--tone);color:var(--tone);background:color-mix(in srgb,var(--tone) 13%,#101824);box-shadow:0 0 0 2px color-mix(in srgb,var(--tone) 19%,transparent),0 0 20px #0004;font-weight:bold}
+.node[aria-current=true] .sub{color:var(--tone)}
+.index{position:absolute;left:6px;top:5px;font-size:10px;color:var(--dim);line-height:1}
+.node[aria-current=true] .index{color:var(--tone)}
+.arrow{position:absolute;width:25px;height:12px;left:calc(100% + 1px);top:calc(50% - 6px);color:#50647a;overflow:visible;pointer-events:none}
+.reverse .arrow{left:auto;right:calc(100% + 1px);transform:rotate(180deg)}
+.arrow.down,.reverse .arrow.down{top:calc(100% + 6px);left:calc(50% - 11px);right:auto;width:22px;transform:rotate(90deg)}
+.done .arrow{color:var(--tone)}
+.arrow circle{display:none}
+.playing .node[aria-current=true] circle{display:inline;animation:motion 1.2s linear infinite;fill:var(--gold)}
+@keyframes motion{from{transform:translateX(0px)}to{transform:translateX(19px)}}
+@media(prefers-reduced-motion:reduce){.playing .node[aria-current=true] circle{display:none}}
+#map.micro .track{grid-template-columns:repeat(3,minmax(0,1fr))}
+.micro .node{min-height:76px}
+.micro .node .sub{font-size:12px}
+.microInfo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
+.bits{gap:3px;margin-top:8px}
+.bits>div{padding:7px 1px;min-width:0;font:13px var(--mono);text-align:center;color:var(--tone);background:color-mix(in srgb,var(--tone) 12%,var(--panel));border-radius:4px}
+.bits small{display:block;color:#c3cede;font-size:11px;margin-bottom:5px}
+.player{padding:15px 22px;border-top:1px solid var(--line);gap:15px}
+.controls{display:flex;gap:5px}
+.controls button,.outline{padding:6px 11px;min-height:36px;border-radius:7px;border:1px solid #39485c;font-size:14px}
+#play{background:var(--mint);color:#0c211e;min-width:75px;border-color:var(--mint);font-weight:600}
+#play:hover{background:#88f2d6}
+input[type=range]{flex:1;width:70px;min-width:0;accent-color:var(--mint);cursor:pointer}
+#step{font-size:13px;white-space:nowrap}
+aside{padding:23px;min-width:0;border-left:1px solid var(--line);background:#151f2d}
+#location{font-size:13px;color:var(--tone);font-weight:550}
+aside h2{font-size:23px;letter-spacing:.2px;line-height:1.32;margin:14px 0 9px}
+aside p{font-size:15px;color:#ccdae9;line-height:1.75}
+.meter{font-size:13px;color:var(--gold)}
+#facts{margin:17px 0}
+.fact{border-bottom:1px solid var(--line);padding:9px 0;font-size:13px;display:flex;justify-content:space-between;gap:9px;flex-wrap:wrap}
+.fact span{color:var(--dim)}
+.fact b{font:500 13px/1.55 var(--mono);overflow-wrap:anywhere}
+.fifo{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin:7px 0 12px}
+.fifo span{background:var(--bg);padding:5px 0;border-radius:4px;color:var(--tone);text-align:center;font:13px var(--mono)}
+.fifo .selected{background:var(--gold);color:var(--bg);font-weight:bold}
+.snippet{margin:15px 0;padding:13px 14px;background:#0e1621;border:1px solid var(--line);border-radius:9px;font-size:13px;overflow-wrap:anywhere}
+.snippet code{display:block;margin:6px 0 2px;font-size:13px;line-height:1.7;color:var(--tone)}
+.snippet .mono{color:#c1cedc;font-size:12px}
+.outline{width:100%;color:var(--mint);padding:9px}
+.outline:hover{background:#203840}
+.packet{padding:18px 22px;border-radius:13px;border:1px solid var(--line);background:var(--panel);margin:18px 0}
+.packet .between{flex-wrap:wrap}
+.packet h2{font-size:16px;font-weight:550}
+.block{display:flex;margin-top:14px;gap:5px;flex-wrap:wrap}
+.field{padding:8px 10px;flex:auto;border-top:2px solid var(--tone);background:#0f1722}
+.field small{display:block;color:var(--dim);margin-bottom:7px}
+.field code{color:var(--tone);font-size:14px;white-space:nowrap;letter-spacing:.5px}
+.field mark{background:var(--gold);color:#161a21;padding:2px 3px;border-radius:3px}
+details{margin:18px 0 40px;color:var(--dim);font-size:14px;overflow-wrap:anywhere}
+summary{cursor:pointer}
+details p{margin:9px 0;max-width:100ch}
+@media(max-width:1080px){
+ .lane{grid-template-columns:61px 1fr;gap:6px}.node{font-size:13px}.index{font-size:9px;left:4px;top:4px}
+ .node .sub{font-size:10px}#map{padding:16px 15px}.tabs .sub{display:none}aside{padding:18px}.bits>div{font-size:11px}
+}
+@media(max-width:950px){
+ .layout{grid-template-columns:100%}aside{border-left:0;border-top:1px solid var(--line)}
+ .hero{margin:19px 0}.legend{font-size:11px}.player{padding:12px}
+ .fact{padding:6px 0}aside h2{margin:7px 0}.node{font-size:14px}
+}
+@media(max-width:620px){
+ main,header>div{width:95%}header .muted,.index,.lane-name small,.legend,.node .sub{display:none}
+ .micro .node .sub{display:block;font-size:10px}.lane{grid-template-columns:1fr;gap:4px}
+ .lane-name{font-size:11px}.track{gap:12px}.node{min-height:43px;font-size:12px;line-height:1.28}
+ .node[aria-current=true]{text-decoration:underline;text-underline-offset:4px}
+ .micro .node{min-height:58px}.micro .node[aria-current=true]{text-decoration:none}
+ .arrow{width:12px}.arrow.down,.reverse .arrow.down{top:calc(100% + 11px);width:30px;left:calc(50% - 15px)}
+ #map{padding:10px;gap:10px}.tabs{gap:9px;padding:0 8px;justify-content:space-between}
+ .tabs button{font-size:13px}.bytes button{padding:9px 12px}.bytes span{margin-right:2px}.bytes{flex-wrap:wrap}
+ .bits{gap:2px;flex-wrap:wrap}.bits>div{min-width:max-content;padding:6px 3px}.bits>div,.bits small{font-size:11px}
+ .player{gap:7px;flex-wrap:wrap}#step{font-size:12px}.controls button{min-height:41px}
+ .packet{padding:13px}.cmd{font-size:12px}.field{padding:6px 8px}.field code{font-size:13px}
+}
+</style>
+<header><div>
+<div class="row"><svg viewBox="0 0 32 32" fill="none" stroke="var(--mint)" stroke-width="2.2"><path d="M3 24V8h12l5 5h9M3 17h9l7 7h10"/><circle cx="28" cy="13" r="2.5" fill="var(--bg)"/><circle cx="28" cy="24" r="2.5" fill="var(--bg)"/></svg><b>RV32 Trace Lab</b><span class="muted">／ 系統追蹤</span></div>
+<div class="row"><span class="muted mono">S4 · 100 MHz</span><span class="badge aqua">● 實測重播</span></div>
+</div></header>
+<main>
+<section class="hero between">
+<div><h1>從 Bash 到兩顆 SoC</h1><code class="cmd"><span class="aqua">$</span> printf 'A 你\n' | ./pair --chat</code></div>
+<div class="bytes" id="bytes"><span>「你」的 UTF-8 位元組</span></div>
+</section>
+<section class="layout">
+<div class="left">
+<nav class="tabs" aria-label="觀察層級"><button>全系統</button><button>A 寫入指令</button><button>B 讀取指令</button><span class="sub">點選元件查看訊號</span></nav>
+<div id="map"></div>
+<div class="player"><div class="controls">
+<button id="prev" aria-label="上一步">❮</button><button id="play">▶ 播放</button><button id="next" aria-label="下一步">❯</button>
+</div><input aria-label="事件順序" type="range" id="seek" min="0" value="0"><span id="step"></span></div>
+</div>
+<aside aria-live="polite" id="detail"></aside>
+</section>
+<section class="packet">
+<div class="between"><h2>鏈路封包 <span class="sub" id="direction"></span></h2><span class="sub">依傳送順序排列 · 十六進位</span></div>
+<div id="packet" class="block"></div>
+</section>
+<details><summary>量測方式與範圍</summary>
+<p>主機 Linux 執行 Bash。strace 確認 printf 與模擬器透過同一條管線傳送 6 bytes。兩台 RV32 在 Verilator 執行裸機程式，沒有 Linux 核心或 Bash。畫面重播一次固定的實測，箭頭標示事件順序，播放時每個事件停留相同時間。FIFO 圖依入列與出列握手重建，逐次核對 RTL 計數，依隊首至隊尾排列。</p>
+<p>時脈為 100 MHz，每拍 10 ns。週期 0 是 ROM 預載後解除重置的第一拍。量測起點選在輸入第一個 byte。主機系統呼叫沒有對應的 RV32 週期。程式行號來自與執行映像逐 byte 相同的除錯版本。資料依握手、封包次序與 ROB 標籤核對，未做全系統逐位元相依性分析。</p>
+<p>觀測檔 <code>sim/flow/observe.svh</code>　韌體 SHA-256 <code id="hash"></code></p>
+</details>
+</main>
+<script id="trace" type="application/json">__TRACE_JSON__</script>
+<script>/*__APP__*/</script>
+</html>

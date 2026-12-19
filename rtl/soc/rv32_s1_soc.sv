@@ -172,4 +172,7 @@ module rv32_s1_soc #(parameter bit ROM_BOOT = 1, parameter bit CACHE = 0) (
       assert (!(d_resp && io_resp));
     end
   end
+`ifdef RV32_FLOW_TRACE
+  `include "observe.svh"
+`endif
 endmodule
