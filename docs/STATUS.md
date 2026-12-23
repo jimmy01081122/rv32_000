@@ -1,5 +1,15 @@
 # Current project status
 
+## Instruction to pixel · 2026-12-23
+
+The [S2 pixel inspector](../sim/flow/pixels/README.md) links each of the first
+frame’s 76,800 pixels to its last store and the page submission. Two captures
+matched byte for byte. The DMA stream and scanout matched reconstructed frame
+memory and the archived CRC. The five negative controls, browser checks,
+ordinary cache-enabled SoC lint and S4 replay browser checks passed. The
+separate S4 terminal and S2 display cases have not been combined. This run
+covers the first frame only. No full CPU regression or physical run was made.
+
 ## Cross-layer visualization · 2026-12-19
 
 The primary view follows a program operation into the SoC and individual components. The 3D handset remains a peripheral view. The [first replay](../sim/flow/README.md) at `c2c98e1` traces a Linux host Bash pipe into two bare-metal S4 boards. It shows all three bytes of 你, two MMIO instruction paths, FIFO state and the reply. The first key to sender UART confirmation spans 15,882 simulated cycles. No guest OS or general program tracer is present.

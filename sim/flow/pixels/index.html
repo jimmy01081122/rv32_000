@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一條指令如何點亮像素 · RV32 Trace Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#0b111a;--card:#121d2b;--inset:#0d1521;--edge:#2b3b4f;--ink:#edf4ff;--soft:#a6bbcf;--mint:#66e5c2;--amber:#ffca7c;--blue:#90bbff;--lilac:#c6abff;--mono:ui-monospace,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,"Noto Sans CJK TC",sans-serif}
+main,header>div{width:min(1210px,94%);margin:auto}
+header{border-bottom:1px solid var(--edge)}
+.row,header>div,.tools,.samples,.title,.nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header>div,.title,.nav{justify-content:space-between}
+header>div{padding:15px 0}
+header strong{font:600 17px system-ui}
+header svg{width:30px;height:26px;color:var(--mint)}
+small,.hint,summary,.dim{color:var(--soft);font-size:13px}
+code,.mono,.step b,.kicker,.sample strong{font-family:var(--mono);font-variant-numeric:tabular-nums}
+h1,h2,p{margin:0}
+h1{font-size:clamp(24px,2.35vw,33px);line-height:1.4}
+h2{font-size:22px}
+.title{margin:23px 0}
+.title p{color:var(--soft);margin-top:5px;font-size:14px}
+button{color:inherit;font:inherit;border:1px solid var(--edge);background:var(--card);cursor:pointer;border-radius:8px;padding:7px 13px;font-size:14px;min-height:38px}
+button:enabled:hover{background:#22374e}
+button:disabled{opacity:.38;cursor:default}
+button:focus-visible,canvas:focus-visible,summary:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+.badge{color:var(--mint);font:13px var(--mono)}
+.layout{display:grid;grid-template-columns:330px minmax(0,1fr);gap:18px;align-items:start}
+.card{background:var(--card);border:1px solid var(--edge);border-radius:15px;min-width:0}
+.display{padding:16px}
+.display .nav{margin-bottom:12px}
+.screen{margin:auto;width:min(100%,288px);position:relative;line-height:0}
+canvas{width:100%;height:auto;image-rendering:pixelated;cursor:crosshair}
+#target{position:absolute;width:17px;height:17px;transform:translate(-50%,-50%);border:2px solid white;box-shadow:0 0 0 1.5px #060e19,inset 0 0 0 1px #060e19;pointer-events:none;border-radius:50%}
+#target:after{content:"";position:absolute;inset:5px;border-radius:50%;background:white;box-shadow:0 0 0 1px #101927}
+#caption{padding:13px 0;font-size:14px;min-height:48px;justify-content:center;gap:12px}
+#color{width:18px;height:18px;border-radius:4px;box-shadow:0 0 0 1px #ffffff47}
+.modes{display:grid;gap:7px}
+#isolate{width:100%;font-size:13px;line-height:1.4}
+#isolate[aria-pressed=true]{background:#173936;color:var(--mint);border-color:var(--mint)}
+#replay{width:100%;color:var(--mint);background:var(--inset)}
+.samples{margin-bottom:14px;gap:9px}
+.sample{display:flex;gap:9px;align-items:center;padding:9px 12px;flex:auto;justify-content:center}
+.sample strong{font-size:13px}
+.sample[aria-pressed=true]{background:#18332f;border-color:var(--mint);box-shadow:inset 0 -2px var(--mint)}
+.dot{width:10px;height:10px;border-radius:3px}
+.right{min-width:0}
+.steps{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin-bottom:14px}
+.step{padding:11px 1px;font-size:14px;position:relative;color:var(--soft)}
+.step b{display:block;margin-bottom:4px;font-weight:500;font-size:12px}
+.step[aria-current=true]{background:#1a3442;border-color:var(--mint);color:var(--mint);box-shadow:inset 0 -2px var(--mint)}
+.inspector{padding:20px 24px}
+.kicker{font-size:13px;color:var(--mint)}
+#time{color:var(--amber);font-size:14px}
+#desc{color:#c3d3e6;margin:9px 0 15px;min-height:48px}
+#headline{margin-top:7px}
+.fields{display:grid;grid-template-columns:7fr 5fr 5fr 4fr 5fr 7fr;gap:4px;margin:12px 0}
+.fields div{background:color-mix(in srgb,var(--tone) 10%,var(--inset));border-top:2px solid var(--tone);padding:9px 2px;text-align:center;color:var(--tone);min-width:0}
+.fields code,.fields small{display:block}
+.fields code{letter-spacing:1px;font-size:15px}
+.fields small{font-size:12px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:0 22px;margin:15px 0 6px}
+.fact{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:5px;border-bottom:1px solid var(--edge);padding:8px 0}
+.fact code{font-size:14px;overflow-wrap:anywhere}
+#art{padding:14px 16px;background:var(--inset);border-radius:9px;overflow-wrap:anywhere}
+#art strong{font:600 18px/1.6 var(--mono);color:var(--amber)}
+#art .explain{font-size:13px;color:#bdcfe6}
+#art .nav code{color:var(--blue)}
+.lanes{display:flex;gap:6px;margin:12px 0}
+.lanes>div{flex:1;background:#172437;color:var(--soft);padding:8px 1px;border-radius:5px;text-align:center;font:16px var(--mono)}
+.lanes>div.active{color:var(--mint);background:#173936}
+.lanes small{display:block;font:11px var(--mono);margin-bottom:5px}
+#art .rgb{grid-template-columns:5fr 6fr 5fr}
+.controls{margin-top:16px}
+#next{background:var(--mint);color:#072622;border-color:var(--mint);font-weight:650}
+#next:hover{background:#8ff2d6}
+details{margin:20px 0 40px;color:var(--soft);font-size:14px}
+summary{cursor:pointer}
+details p{margin:10px 0;overflow-wrap:anywhere}
+@media(max-width:1100px){
+.layout{grid-template-columns:278px minmax(0,1fr);gap:12px}
+.sample{padding:8px 6px;gap:6px}.sample strong{font-size:12px}
+.inspector{padding:16px}.fields code{letter-spacing:0;font-size:13px}
+.step{font-size:13px}.facts{gap:0 12px}.fact code{font-size:13px}
+}
+@media(max-width:900px){
+.layout{display:flex;flex-direction:column}.display,.right{width:100%}
+.display{display:grid;grid-template-columns:min(43%,225px) 1fr;align-items:center;column-gap:18px}
+.display .screen{grid-row:1/4}.display .nav{justify-content:center;margin-bottom:0}
+#caption{flex-direction:column;gap:5px}
+}
+@media(max-width:600px){
+header .dim,.title .badge{display:none}
+header>div{padding:11px 0}header strong{font-size:15px}
+.title{margin:15px 0}.title p{font-size:13px}
+.display{padding:11px;column-gap:10px}.modes button,#isolate{padding:6px 3px;font-size:12px}.display .nav{gap:7px;line-height:1.2}
+.display .nav strong{font-size:14px}.hint{font-size:12px}
+#caption{font-size:13px;padding:7px 0}
+.samples{gap:5px;margin-bottom:9px}.sample{display:grid;grid-template-columns:auto auto;gap:2px 5px;font-size:13px}.sample strong{grid-column:1/3;font-size:11px}
+.steps{grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:9px}
+.step{font-size:12px;padding:6px 0}.step b{display:inline;margin-right:4px;font-size:10px}
+.inspector{padding:13px}h2{font-size:19px}#desc{font-size:14px;min-height:0}
+#art{padding:10px}.fields{grid-template-columns:repeat(3,1fr);gap:4px}
+#art strong{font-size:16px}.fields code{font-size:14px}
+.facts{grid-template-columns:1fr}.fact{padding:6px 0}
+.controls{gap:6px}.controls .tools{gap:5px}.controls button,#replay{padding:7px 9px;font-size:13px}
+.controls .dim{display:none}
+}
+</style>
+<header><div>
+<div class="row"><svg viewBox="0 0 32 28" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 24V8h12l5 5h9M3 17h9l7 7h10"/><circle cx="28" cy="13" r="2.5"/><circle cx="28" cy="24" r="2.5"/></svg><strong>RV32 Trace Lab</strong><span class="dim">／ 顯示資料流</span></div>
+<span class="badge">● RTL 實測重播</span>
+</div></header>
+<main>
+<div class="title"><div><h1>一條指令如何點亮像素</h1><p>選擇指令範例，或點選畫面任一像素，反查最後寫入它的指令。</p></div><span class="badge">RV32IM　·　100 MHz　·　RGB565</span></div>
+<div id="loading" role="status">正在載入第一張影格…</div>
+<div id="viewer" hidden>
+<div class="layout">
+<section class="card display">
+<div class="nav"><strong>LCD 掃描結果</strong><span class="hint mono">240 × 320</span></div>
+<div class="screen"><canvas width="240" height="320" id="lcd" tabindex="0" aria-label="選取像素，可使用方向鍵微調座標"></canvas><span id="target"></span></div>
+<div id="caption" class="row mono"><span id="color"></span><span id="coord"></span><span id="rgb"></span></div>
+<div class="modes"><button id="isolate" aria-pressed="false">只看這條指令寫出的像素</button>
+<button id="replay">▶ 重播整幀繪圖與掃描</button></div>
+</section>
+<div class="right">
+<nav class="samples" id="samples" aria-label="指令範例"></nav>
+<nav class="steps" id="steps" aria-label="追蹤步驟"></nav>
+<section class="card inspector">
+<div aria-live="polite">
+<div class="nav"><span class="kicker" id="layer"></span><code id="time"></code></div>
+<h2 id="headline"></h2><p id="desc"></p>
+<div id="art"></div><div id="facts" class="facts"></div>
+</div>
+<div class="nav controls"><span class="dim" id="progress"></span><div class="tools"><button id="prev">← 上一步</button><button id="play">▶ 播放</button><button id="next">下一步 →</button></div></div>
+</section>
+</div>
+</div>
+<details><summary>觀測方法與適用範圍</summary>
+<p>本頁重播 S2 計數器韌體在 Verilator 的首幀。指令取自實際 APP 映像與退休紀錄。第一步顯示派發配置 ROB 的週期，欄位由工具解碼。虛擬螢幕預設顯示完整首幀，白圈僅標示選取位置。點選畫面後，可用方向鍵移動一個像素。篩選使用繪圖指令的 PC，僅保留相同 PC 最後寫入的像素，省略已被覆蓋的結果。</p>
+<p>整幀重播先依 CPU 寫入順序重建影格記憶體，再按顯示控制器的掃描順序輸出。兩段各自加速，單步播放依事件等距切換。這兩種播放速度都與晶片時脈分開。週期 0 從 ROM 預載後解除重置起算，每拍 10 ns。</p>
+<p>影格含 76,800 像素，逐點核對 AXI4 讀回值與 RTL 顯示輸出。只支援本次執行的寫入及頁面提交。CRC32 <code id="crc"></code>　SHA-256 <code id="hash"></code></p>
+</details>
+</div>
+</main>
+<script id="record" type="application/octet-stream">__RECORD__</script>
+<script>/*__VIEW__*/</script>
+</html>

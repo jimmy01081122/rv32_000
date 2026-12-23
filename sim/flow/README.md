@@ -2,6 +2,8 @@
 
 在專案根目錄執行 `python3 sim/flow/pack.py`，用瀏覽器開啟 `build/soc/flow/rv32-trace.html`。打包只需 Python 3，重播可離線使用。頁面內含[固定紀錄](trace.json)，不會執行任意命令或連線到模擬器。
 
+另見[從 RV32 機器碼到 LCD 像素](pixels/README.md)，可從 S2 首幀的任一像素反查寫入指令。
+
 ## 追蹤「你」的第一個位元組
 
 ```bash

@@ -27,6 +27,11 @@ RTOS selection remain open.
 Development uses open-source tools and the current host.
 Tape-out remains outside the agreed scope.
 
+**[From RV32 instructions to LCD pixels](sim/flow/pixels/README.md)** —
+run `python3 sim/flow/pixels/pack.py` and open `build/soc/pixels/rv32-pixels.html`.
+Pick a store to see the pixels it produced or select any pixel to inspect its
+last writer, byte lanes, page submission, DMA read and scanout.
+
 ## Start here
 
 | Document | Purpose |
