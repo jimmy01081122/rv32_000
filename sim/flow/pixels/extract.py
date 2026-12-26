@@ -43,10 +43,44 @@ def verify_store(q, code):
           and max(q['aw'], q['w']) < q['b'] <= q['retire'], 'store timing')
 
 
+def head_spans(q, heads):
+    """Account for every occupied ROB head from dispatch to store permission."""
+    spans = []
+    prior = None
+    # Head and occupancy are sampled before the edge. The new allocation
+    # cannot be visible at the head until the following cycle.
+    first = q['alloc'] if q['robCount'] else q['alloc'] + 1
+    for t in range(first, q['authorize'] + 1):
+        sample = heads.get(t % 1024)
+        check(sample and sample[0] == t, 'missing ROB head')
+        _, tag, pc, store, retired = sample
+        check(prior in (None, tag), 'unexpected head change')
+        if tag == q['tag']:
+            check(pc == q['pc'] and store and not retired, 'head identity')
+            q.setdefault('head', t)
+        else:
+            check('head' not in q and t < q['authorize'], 'wrong head at authorization')
+            if retired:
+                # Repeated loop iterations have the same relative timing and tags.
+                spans.append((t - q['alloc'], (tag - q['tag']) & 65535, pc, store))
+        prior = None if retired else tag
+    check(len(spans) == q['robCount'], 'older retirement count')
+    check(q['head'] <= q['authorize'] == q['req'] and q['agu'] < q['authorize'],
+          'head authorization timing')
+    # The observer stops reporting head changes after DISPLAY.SUBMIT.
+    if q['bus'] != SUBMIT:
+        for t in range(q['req']+1, q['retire']+1):
+            check(heads.get(t % 1024) == (t, q['tag'], q['pc'], 1, int(t == q['retire'])),
+                  'head changed before store retirement')
+    return tuple(spans)
+
+
 def extract(lines, code):
     stores, pending, bursts, beats, pixels = [], {}, [], [], []
     mem, seen = bytearray(N*2), bytearray(N*2)
     current = submit = None
+    slots, heads, histories = {}, {}, {}
+    decoded = None
     now = 0
     for line in lines:
         stamp, op, *fields = line.split()
@@ -55,10 +89,43 @@ def extract(lines, code):
         now = t
         a = [int(x, 16) for x in fields]
         tag = a[0]
-        if op == 'alloc':
-            pending[tag] = dict(tag=tag, alloc=t, pc=a[1], insn=a[2])
+        if op == 'redirect':
+            slots.clear()
+        elif op == 'fill':
+            slot, fetch, pc, hit, insn, error = a
+            check(not error and fetch < t and hit == int(fetch+1 == t), 'I-cache response')
+            slots[slot] = dict(fetch=fetch, fill=t, hit=hit, pc=pc, insn=insn, slot=slot)
+        elif op == 'decode':
+            slot, pc, insn, rs1, rs2, imm, p1, p2, iq, rob, alloc_sq = a
+            decoded = slots.pop(slot, None)
+            check(decoded and decoded['fill'] < t and decoded['pc'] == pc
+                  and decoded['insn'] == insn, 'instruction FIFO')
+            immediate = (insn >> 25 << 5) | (insn >> 7 & 31)
+            check(rs1 == (insn >> 15 & 31) and rs2 == (insn >> 20 & 31)
+                  and imm == ((immediate ^ 2048) - 2048) & 0xffffffff and alloc_sq,
+                  'store decode')
+            check(0 < iq <= 8 and rob < 16 and p1 < 64 and p2 < 64, 'rename')
+            decoded.update(alloc=t, p1=p1, p2=p2, iqCount=iq, robCount=rob)
+        elif op == 'head':
+            heads[t % 1024] = (t, *a)
+        elif op == 'alloc':
+            check(decoded and decoded['alloc'] == t and decoded['pc'] == a[1]
+                  and decoded['insn'] == a[2], 'dispatch')
+            pending[tag] = dict(decoded, tag=tag)
+            decoded = None
+        elif op == 'operands':
+            q = pending[tag]
+            check(a[1:] == [q['p1'], q['p2']], 'physical source mismatch')
+            q['issue'] = t
         elif op == 'issue':
-            pending[tag].update(issue=t, base=a[1], value=a[2])
+            check(pending[tag].get('issue') == t, 'missing issue')
+            pending[tag].update(base=a[1], value=a[2])
+        elif op == 'authorize':
+            q = pending[tag]
+            check(q['addr'] == a[2] and 'authorize' not in q, 'SQ address')
+            q.update(authorize=t, sq=a[1])
+        elif op == 'ack':
+            pending[tag]['ack'] = t
         elif op == 'agu':
             pending[tag].update(agu=t, addr=a[1])
         elif op == 'req':
@@ -80,7 +147,9 @@ def extract(lines, code):
                 check(0x20000000 <= q['addr'] < 0x20020000, 'missing bus transaction')
                 continue
             q['retire'] = t
+            check(q.get('ack') == t, 'retire without store acknowledgement')
             verify_store(q, code)
+            history = head_spans(q, heads)
             if q['bus'] == SUBMIT:
                 check(q['data'] == 0 and max(q['aw'], q['w']) < q['dev'] < q['b'], 'page flip')
                 submit = q
@@ -91,6 +160,7 @@ def extract(lines, code):
                     if (q['mask'] >> i) & 1:
                         mem[offset+i] = (q['data'] >> (8*i)) & 255
                         seen[offset+i] = 1
+                q['history'] = histories.setdefault(history, len(histories))
                 stores.append(q)
             current = None
         elif op == 'grant':
@@ -116,12 +186,13 @@ def extract(lines, code):
             pixels.append(dict(t=t, count=a[2]))
         else:
             raise ValueError(op)
+    check(len(stores) == REFERENCE['cache']['completed_writes'], 'frame write count')
     check(current is None and all(seen) and len(pixels) == N and len(beats) == N//2
           and len(bursts) == N//16 and stores[-1]['retire'] < submit['dev'] < bursts[0]['grant'],
           'incomplete frame')
     crc = f'{zlib.crc32(mem):08X}'
     check(crc == REFERENCE['frame_crc32'][0], 'S2 CRC')
-    return dict(stores=columns(stores), bursts=columns(bursts), beats=columns(beats),
+    return dict(stores=columns(stores), older=list(histories), bursts=columns(bursts), beats=columns(beats),
                 pixels=columns(pixels), submit=submit, crc=crc, sha256=sha256(mem).hexdigest())
 
 

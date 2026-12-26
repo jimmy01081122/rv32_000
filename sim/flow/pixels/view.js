@@ -5,7 +5,7 @@ const hex = (n,w=8) => n.toString(16).toUpperCase().padStart(w,'0')
 const h = (n,w) => '0x'+hex(n,w)
 const bits = (n,w) => n.toString(2).padStart(w,'0')
 const W=240, H=320, N=W*H, BASE=0x80100000
-const samples=[['太陽',162,210],['電池',201,28],['數字',186,61]]
+const samples=[['太陽',162,210],['電池',201,28],['數字',186,61],['左上角',0,0]]
 const names=['機器碼','暫存器','位址','寫入','提交','搬移','像素']
 const ctx=$('lcd').getContext('2d')
 const screen=ctx.createImageData(W,H)
@@ -105,6 +105,7 @@ function render(){
     $('art').innerHTML=art
     $('facts').innerHTML=facts.map(([k,v])=>'<div class="fact"><small>'+k+'</small><code>'+v+'</code></div>').join('')
   }
+  if(coreMode) drawCore()
   switch(stage){
     case 0:
       show('01 / RV32I · S-type',q.alloc,'從 32 個位元讀出指令',
@@ -156,6 +157,7 @@ function render(){
   }
 }
 function pause(){
+  halt()
   clearInterval(timer)
   timer=0
   $('play').textContent='▶ 播放'
@@ -171,6 +173,7 @@ function stopFrame(){
 function jump(s,point=selected){
   pause()
   stopFrame()
+  if(point!==selected) offset=0
   selected=point
   if(isolated) complete()
   stage=s
@@ -276,12 +279,9 @@ async function init(){
     complete()
   }
   $('replay').onclick=replay
+  setupCore()
   complete()
   render()
   $('loading').hidden=true
   $('viewer').hidden=false
 }
-init().catch(err=>{
-  $('loading').textContent='無法載入追蹤。請使用支援 DecompressionStream 的新版瀏覽器。'+err.message
-  console.error(err)
-})

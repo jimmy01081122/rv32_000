@@ -1,5 +1,16 @@
 # Current project status
 
+## CPU cycle replay · 2026-12-26
+
+The [pixel inspector](../sim/flow/pixels/README.md) now shows the last store
+for every pixel from fetch through retirement. The same instruction takes
+21 cycles at (0, 0) and 32 at (162, 210). The latter hits the instruction
+cache and has ten older ROB entries at dispatch. The capture validates all
+76,701 frame writes. Filtering out the new probes gives a byte-identical match
+to the previous raw stream. Eleven negative controls and the six-width browser
+checks passed. These are S2 first-frame observations with the same RTL design.
+Full CPU and physical regressions were not rerun.
+
 ## Instruction to pixel · 2026-12-23
 
 The [S2 pixel inspector](../sim/flow/pixels/README.md) links each of the first

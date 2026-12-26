@@ -29,8 +29,9 @@ Tape-out remains outside the agreed scope.
 
 **[From RV32 instructions to LCD pixels](sim/flow/pixels/README.md)** —
 run `python3 sim/flow/pixels/pack.py` and open `build/soc/pixels/rv32-pixels.html`.
-Pick a store to see the pixels it produced or select any pixel to inspect its
-last writer, byte lanes, page submission, DMA read and scanout.
+Select any pixel and scrub through its last store from instruction fetch
+through register renaming, ROB head authorization and retirement. Continue
+to page submission, DMA and scanout or highlight pixels written by the same PC.
 
 ## Start here
 

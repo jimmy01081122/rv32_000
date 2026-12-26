@@ -84,6 +84,7 @@ details p{margin:10px 0;overflow-wrap:anywhere}
 .inspector{padding:16px}.fields code{letter-spacing:0;font-size:13px}
 .step{font-size:13px}.facts{gap:0 12px}.fact code{font-size:13px}
 }
+@media(min-width:901px) and (max-width:1140px){.sample{flex-wrap:wrap;flex:1}.sample strong{width:100%}}
 @media(max-width:900px){
 .layout{display:flex;flex-direction:column}.display,.right{width:100%}
 .display{display:grid;grid-template-columns:min(43%,225px) 1fr;align-items:center;column-gap:18px}
@@ -97,7 +98,7 @@ header>div{padding:11px 0}header strong{font-size:15px}
 .display{padding:11px;column-gap:10px}.modes button,#isolate{padding:6px 3px;font-size:12px}.display .nav{gap:7px;line-height:1.2}
 .display .nav strong{font-size:14px}.hint{font-size:12px}
 #caption{font-size:13px;padding:7px 0}
-.samples{gap:5px;margin-bottom:9px}.sample{display:grid;grid-template-columns:auto auto;gap:2px 5px;font-size:13px}.sample strong{grid-column:1/3;font-size:11px}
+.samples{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:9px}.sample{gap:4px;font-size:12px;padding:4px 1px;flex-wrap:wrap}.sample strong{font-size:11px}
 .steps{grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:9px}
 .step{font-size:12px;padding:6px 0}.step b{display:inline;margin-right:4px;font-size:10px}
 .inspector{padding:13px}h2{font-size:19px}#desc{font-size:14px;min-height:0}
@@ -107,13 +108,64 @@ header>div{padding:11px 0}header strong{font-size:15px}
 .controls{gap:6px}.controls .tools{gap:5px}.controls button,#replay{padding:7px 9px;font-size:13px}
 .controls .dim{display:none}
 }
+.views{display:flex;gap:22px;border-bottom:1px solid var(--edge);margin-bottom:13px}
+.views button{border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--soft);padding:6px 3px 11px;background:none}
+.views button[aria-pressed=true]{color:var(--mint);border-color:var(--mint);font-weight:650}
+#cpuSteps button{font-size:13px;padding:7px 1px}
+#cpuSteps button b{display:block;font:12px var(--mono);margin:0 0 2px}
+#cpuSteps button[aria-current=true]{color:var(--mint);background:#193442;border-color:var(--mint)}
+#core .inspector{padding:17px 21px}
+#cpuOp{font-size:16px;overflow-wrap:anywhere}
+#cpuTime{color:var(--amber);font-size:15px}
+#clockLabels{gap:6px 16px;font-size:12px;color:var(--soft);margin:14px 0 4px}
+#clockLabels b{color:var(--ink);font-family:var(--mono)}
+#clockLabels span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--tone);margin-right:5px}
+.track{position:relative;height:31px;display:flex;align-items:center}
+#bands{display:flex;position:absolute;left:9px;right:9px;height:12px;border-radius:4px;overflow:hidden}
+#bands span{background:var(--tone)}
+#cycle{width:100%;height:31px;position:relative;margin:0;appearance:none;background:transparent;cursor:pointer}
+#cycle::-webkit-slider-thumb{appearance:none;background:var(--ink);width:18px;height:23px;border:3px solid #121d2b;box-shadow:0 0 0 1px var(--ink);border-radius:6px}
+#cycle::-moz-range-thumb{background:var(--ink);width:13px;height:18px;border:3px solid #121d2b;box-shadow:0 0 0 1px var(--ink);border-radius:6px}
+#core .controls{margin:5px 0 12px}
+#runCpu{color:#08231a;background:var(--mint);font-weight:600}
+#cpuDetail{border-top:1px solid var(--edge);padding-top:11px}
+#event{font-size:20px}
+#reason{min-height:46px;color:#c8d6e6;font-size:14px;margin-top:4px}
+#signals{margin:5px 0 14px}
+#signals .fact{padding:6px 0}
+.queue{background:var(--inset);border-radius:9px;padding:12px 14px;font-size:14px}
+#slots{margin:10px 0;display:flex;flex-wrap:wrap;gap:4px}
+#slots button{padding:5px 0;min-width:35px;min-height:36px;flex:1;font:13px var(--mono);background:#213248}
+#slots button:hover{background:#364f6a}
+#slots .past{color:#94a7bd;background:transparent;text-decoration:line-through}
+#slots .mine{border-color:var(--mint);color:var(--mint);background:#173a35}
+#slots [aria-current=true]{background:var(--amber);color:#2e1b01;border-color:var(--amber);font-weight:bold}
+#headInfo{font-size:13px;overflow-wrap:anywhere;color:var(--soft)}
+#headInfo code{color:var(--amber)}
+@media(max-width:1100px){
+#core .inspector{padding:14px}
+#slots{display:grid;grid-template-columns:repeat(8,1fr)}
+#slots button{min-width:0}
+}
+@media(max-width:600px){
+#cpuOp{font-size:14px}
+#clockLabels{gap:3px 10px}
+#elapsed{display:block;font-size:12px}
+#cpuSteps button{font-size:12px}
+#cpuSteps button b{font-size:11px}
+#core .controls{justify-content:center}
+#event{font-size:18px}
+#core .inspector{padding:12px}
+.queue{padding:10px}
+#slots{grid-template-columns:repeat(5,1fr)}
+}
 </style>
 <header><div>
 <div class="row"><svg viewBox="0 0 32 28" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 24V8h12l5 5h9M3 17h9l7 7h10"/><circle cx="28" cy="13" r="2.5"/><circle cx="28" cy="24" r="2.5"/></svg><strong>RV32 Trace Lab</strong><span class="dim">／ 顯示資料流</span></div>
 <span class="badge">● RTL 實測重播</span>
 </div></header>
 <main>
-<div class="title"><div><h1>一條指令如何點亮像素</h1><p>選擇指令範例，或點選畫面任一像素，反查最後寫入它的指令。</p></div><span class="badge">RV32IM　·　100 MHz　·　RGB565</span></div>
+<div class="title"><div><h1>一條指令如何點亮像素</h1><p>點選像素，追蹤最後一次寫入它的指令。拖動時間軸，查看每一拍的工作與等待。</p></div><span class="badge">RV32IM　·　100 MHz　·　RGB565</span></div>
 <div id="loading" role="status">正在載入第一張影格…</div>
 <div id="viewer" hidden>
 <div class="layout">
@@ -126,6 +178,29 @@ header>div{padding:11px 0}header strong{font-size:15px}
 </section>
 <div class="right">
 <nav class="samples" id="samples" aria-label="指令範例"></nav>
+<nav class="views" aria-label="追蹤範圍"><button id="coreTab" aria-pressed="true">CPU 逐拍追蹤</button><button id="displayTab" aria-pressed="false">指令到螢幕</button></nav>
+<section id="core">
+<nav class="steps" id="cpuSteps" aria-label="指令事件"></nav>
+<div class="card inspector">
+<div class="nav"><strong class="mono" id="cpuOp"></strong><code id="cpuTime"></code></div>
+<div id="clockLabels" class="row"></div>
+<div class="track"><div id="bands"></div><input id="cycle" type="range" min="0" value="0" aria-label="距取指的週期數"></div>
+<div class="nav controls">
+<span class="dim mono" id="elapsed"></span>
+<div class="tools"><button id="back">← 前一拍</button><button id="runCpu">▶ 播放</button><button id="ahead">下一拍 →</button></div>
+</div>
+<div aria-live="polite" id="cpuDetail">
+<h2 id="event"></h2><p id="reason"></p>
+<div class="facts" id="signals"></div>
+</div>
+<div class="queue">
+<div class="nav"><strong>ROB 退休順序</strong><small id="queueNote"></small></div>
+<div id="slots"></div>
+<div id="headInfo"></div>
+</div>
+</div>
+</section>
+<div id="outputView" hidden>
 <nav class="steps" id="steps" aria-label="追蹤步驟"></nav>
 <section class="card inspector">
 <div aria-live="polite">
@@ -137,13 +212,19 @@ header>div{padding:11px 0}header strong{font-size:15px}
 </section>
 </div>
 </div>
+</div>
 <details><summary>觀測方法與適用範圍</summary>
-<p>本頁重播 S2 計數器韌體在 Verilator 的首幀。指令取自實際 APP 映像與退休紀錄。第一步顯示派發配置 ROB 的週期，欄位由工具解碼。虛擬螢幕預設顯示完整首幀，白圈僅標示選取位置。點選畫面後，可用方向鍵移動一個像素。篩選使用繪圖指令的 PC，僅保留相同 PC 最後寫入的像素，省略已被覆蓋的結果。</p>
-<p>整幀重播先依 CPU 寫入順序重建影格記憶體，再按顯示控制器的掃描順序輸出。兩段各自加速，單步播放依事件等距切換。這兩種播放速度都與晶片時脈分開。週期 0 從 ROM 預載後解除重置起算，每拍 10 ns。</p>
+<p>本頁重播 S2 計數器韌體在 Verilator 的首幀。指令取自實際 APP 映像與退休紀錄。CPU 視圖從取指握手開始，數字為距取指的拍數，各事件按時脈邊緣前的訊號標記。解碼、重新命名與派發可同拍完成。ROB 列出派發時的先行指令與本指令，不含後續加入的指令。格內是實體槽號，點選可跳至該指令退休。虛擬螢幕預設顯示完整首幀，白圈僅標示選取位置。點選畫面後，可用方向鍵移動一個像素。篩選使用繪圖指令的 PC，僅保留相同 PC 最後寫入的像素，省略已被覆蓋的結果。</p>
+<p>整幀重播先依 CPU 寫入順序重建影格記憶體，再按顯示控制器的掃描順序輸出。兩段各自加速，CPU 視圖按拍播放，指令到螢幕視圖按事件播放，速度都與晶片時脈分開。週期 0 從 ROM 預載後解除重置起算，每拍 10 ns。</p>
 <p>影格含 76,800 像素，逐點核對 AXI4 讀回值與 RTL 顯示輸出。只支援本次執行的寫入及頁面提交。CRC32 <code id="crc"></code>　SHA-256 <code id="hash"></code></p>
 </details>
 </div>
 </main>
 <script id="record" type="application/octet-stream">__RECORD__</script>
-<script>/*__VIEW__*/</script>
+<script>/*__VIEW__*/
+init().catch(err=>{
+  $('loading').textContent='無法載入追蹤。請使用支援 DecompressionStream 的新版瀏覽器。'+err.message
+  console.error(err)
+})
+</script>
 </html>

@@ -11,10 +11,56 @@ with sync_playwright() as engine:
     p.on('pageerror', lambda exc: errors.append(str(exc)))
     p.set_content(page.read_text())
     p.wait_for_selector('#viewer', timeout=5000)
+    # CPU events share the pixel selection with the previous seven-step view.
+    p.locator('#cpuSteps button').nth(2).click()
+    assert 'P37' in p.locator('#signals').inner_text()
+    assert 'P9' in p.locator('#signals').inner_text()
+    p.locator('#cpuSteps button').nth(4).click()
+    assert p.locator('#cpuTime').inner_text() == 'C 849,281'
+    assert p.locator('#slots button').count() == 11
+    assert '0xF807' in p.locator('#headInfo').inner_text()
+    p.locator('#slots button').first.click()
+    assert p.locator('#cpuTime').inner_text() == 'C 849,285'
+    p.locator('#ahead').click()
+    assert '0xF818' in p.locator('#headInfo').inner_text()
+    p.locator('#cycle').focus()
+    p.keyboard.press('End')
+    assert p.locator('#cpuTime').inner_text() == 'C 849,309'
+    assert '0xF8A1' in p.locator('#headInfo').inner_text()
+    p.locator('#ahead').click()
+    assert '5137A223' in p.locator('#art').inner_text()
+    p.locator('#coreTab').click()
+    p.locator('#runCpu').click()
+    p.wait_for_function("document.querySelector('#cycle').value === '1'", timeout=3000)
+    p.locator('#runCpu').click()
+    p.locator('.sample').last.click()
+    assert '未命中' in p.locator('#reason').inner_text()
+    assert p.locator('#cycle').get_attribute('max') == '21'
     for width in (320, 375, 768, 901, 1080, 1360):
         p.set_viewport_size(dict(width=width, height=900))
         p.evaluate("""() => {
           const click = (sel,i=0) => document.querySelectorAll(sel)[i].click()
+          click('#coreTab')
+          for(let k=0;k<5;k++){
+            if(k<4) click('.sample',k)
+            else {
+              const c=document.getElementById('lcd'),r=c.getBoundingClientRect()
+              c.dispatchEvent(new MouseEvent('click',{clientX:r.right-.01,clientY:r.bottom-.01}))
+            }
+            const range=document.querySelector('#cycle')
+            const length=Number(range.max)
+            if(length!==[32,11,10,21,54][k]) throw Error('wrong lifetime')
+            for(let i=0;i<=length;i++){
+              range.value=i
+              range.dispatchEvent(new Event('input'))
+              if(document.documentElement.scrollWidth>innerWidth) throw Error('CPU overflow')
+              if(document.querySelectorAll('#cpuSteps [aria-current=true]').length!==1)
+                throw Error('stage')
+              for(const e of document.querySelectorAll('#slots button,.sample,.cpuStep,#signals .fact'))
+                if(e.scrollWidth>e.clientWidth+1) throw Error([innerWidth,k,i,e.textContent].join(' '))
+            }
+          }
+          click('#displayTab')
           for(const [k,word] of ['010EA023','00F51023','00F61023'].entries()){
             click('.sample',k)
             if(!document.getElementById('art').textContent.includes(word)) throw Error('word')
@@ -55,4 +101,4 @@ with sync_playwright() as engine:
     assert '5137A223' in p.locator('#art').inner_text()
     assert not errors, errors
     browser.close()
-    print('PASS seven stages, three stores, six widths, pixel selection, scope and playback')
+    print('PASS CPU cycle navigation, ROB, seven stages, three stores, six widths, pixel selection, scope and playback')

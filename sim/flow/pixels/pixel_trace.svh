@@ -1,9 +1,37 @@
 // Passive taps for the first S2 frame. Count from the first edge after reset.
-logic [31:0] px_cycle;
+logic [31:0] px_cycle, px_fetch, px_pc;
+logic px_hit;
 always_ff @(posedge clk) begin
   if (rst) px_cycle <= 0;
   else begin
     px_cycle <= px_cycle + 1;
+    // One outstanding I-port request in this SoC. Follow only live responses
+    // into the actual instruction FIFO, whose slots are cleared on redirect.
+    if (i_valid && i_ready) begin
+      px_fetch <= px_cycle;
+      px_pc <= i_addr;
+      px_hit <= i_hit;
+    end
+    if (cpu.redirect_valid) $display("%x redirect 0",px_cycle);
+    if (cpu.u_frontend.iq_push && i_value[6:0] == 7'h23)
+      $display("%x fill %x %x %x %x %x %x",px_cycle,cpu.u_frontend.iq_tail_ptr,
+        px_fetch,px_pc,px_hit,i_value,i_error);
+    if (cpu.dec_valid && cpu.dec_ready && !cpu.flush_valid && cpu.dec_uop.mem.is_store)
+      $display("%x decode %x %x %x %x %x %x %x %x %x %x %x",px_cycle,
+        cpu.u_frontend.iq_head_ptr,cpu.dec_uop.pc,cpu.dec_uop.insn,cpu.dec_uop.src0.arch,
+        cpu.dec_uop.src1.arch,cpu.dec_uop.imm,cpu.ren_uop.src0.phys,cpu.ren_uop.src1.phys,
+        cpu.u_frontend.iq_count,cpu.u_rob.rob_count,cpu.dec_uop.alloc_sq);
+    if (cpu.int_issue_valid && cpu.int_issue_ready && !cpu.flush_valid && cpu.int_issue_uop.insn[6:0] == 7'h23)
+      $display("%x operands %x %x %x",px_cycle,cpu.int_issue_uop.rob_tag,
+        cpu.int_issue_uop.src0.phys,cpu.int_issue_uop.src1.phys);
+    if (!display.active && cpu.u_rob.rob_head_valid && cpu.u_rob.head_entry.pc[31])
+      $display("%x head %x %x %x %x",px_cycle,cpu.sq_retire_rob_tag,
+        cpu.u_rob.head_entry.pc,cpu.u_rob.head_entry.is_store,cpu.retire_valid);
+    if (cpu.u_lsu.first_head_store)
+      $display("%x authorize %x %x %x",px_cycle,cpu.sq_retire_rob_tag,
+        cpu.u_lsu.retire_sq_idx,cpu.retire_store_addr);
+    if (cpu.sq_retire_ack)
+      $display("%x ack %x",px_cycle,cpu.sq_retire_rob_tag);
     if (cpu.rob_alloc_valid && !cpu.flush_valid && cpu.ren_uop.insn[6:0] == 7'h23)
       $display("%x alloc %x %x %x",px_cycle,cpu.rob_alloc_tag,cpu.ren_uop.pc,cpu.ren_uop.insn);
     if (cpu.int_issue_valid && cpu.int_issue_ready && !cpu.flush_valid && cpu.int_issue_uop.insn[6:0] == 7'h23)
