@@ -18,6 +18,9 @@ function seek(delta){
 function selectView(core){
   pause()
   stopFrame()
+  mapMode=false
+  $('mapPanel').hidden=true
+  $('mapTab').setAttribute('aria-pressed',false)
   coreMode=core
   $('coreTab').setAttribute('aria-pressed',core)
   $('displayTab').setAttribute('aria-pressed',!core)

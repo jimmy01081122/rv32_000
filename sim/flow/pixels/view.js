@@ -105,6 +105,7 @@ function render(){
     $('art').innerHTML=art
     $('facts').innerHTML=facts.map(([k,v])=>'<div class="fact"><small>'+k+'</small><code>'+v+'</code></div>').join('')
   }
+  if(mapMode) showMap()
   if(coreMode) drawCore()
   switch(stage){
     case 0:
@@ -158,6 +159,7 @@ function render(){
 }
 function pause(){
   halt()
+  stopMap()
   clearInterval(timer)
   timer=0
   $('play').textContent='▶ 播放'
@@ -173,7 +175,7 @@ function stopFrame(){
 function jump(s,point=selected){
   pause()
   stopFrame()
-  if(point!==selected) offset=0
+  if(point!==selected){offset=0;eventNo=0;focusNode=''}
   selected=point
   if(isolated) complete()
   stage=s
@@ -284,4 +286,6 @@ async function init(){
   render()
   $('loading').hidden=true
   $('viewer').hidden=false
+  setupMap()
+  showArchitecture()
 }

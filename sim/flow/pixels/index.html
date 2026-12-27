@@ -159,13 +159,51 @@ header>div{padding:11px 0}header strong{font-size:15px}
 .queue{padding:10px}
 #slots{grid-template-columns:repeat(5,1fr)}
 }
+
+.views{gap:clamp(6px,1.8vw,22px);flex-wrap:wrap}
+.views button{font-size:clamp(12px,1.4vw,14px)}
+.chartTools{padding:10px 14px}
+.chartTools button,.mapPanelBody button{min-height:34px;padding:5px 10px}
+.chartTools .tools,.mapPanelBody .tools{gap:5px}
+.chartTools button[aria-pressed=true]{border-color:var(--mint);color:var(--mint);background:#173936}
+#port{max-height:470px;overflow:auto;border-block:1px solid var(--edge);background-color:var(--inset);background-image:radial-gradient(#233244 .8px,transparent .9px);background-size:15px 15px}
+#plane{position:relative;isolation:isolate}
+#plane svg{display:block;position:absolute;inset:0;width:100%;height:100%}
+#plane .block{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;background:#182739;color:var(--ink);padding:0 1px;border-color:#38516b;line-height:1.25;font-size:var(--node-font)}
+#plane .block small{font:0.84em var(--mono);color:var(--soft)}
+#plane .hot{background:#153930;border-color:var(--mint);color:var(--mint);box-shadow:inset 0 -3px var(--mint)}
+#plane .hot small{color:var(--mint)}
+#plane .block:hover{background:#254054}
+#plane .block[aria-pressed=true]{outline:2px solid var(--amber);outline-offset:2px}
+#plane .wire{fill:none;stroke:#48627c;stroke-width:1.6}
+#plane .signal{stroke:var(--mint);stroke-width:2.5}
+#plane .packet{fill:var(--amber)}
+@media(prefers-reduced-motion:reduce){#plane .packet{display:none}}
+.mapPanelBody{padding:14px 18px}
+#eventStamp{font-size:14px;color:var(--amber)}
+#mapPlay{background:var(--mint);color:#08231a;font-weight:600}
+#eventSeek{width:100%;margin:8px 0 0;accent-color:var(--mint);cursor:pointer}
+#mapSummary{margin:12px 0;border-block:1px solid var(--edge);padding:12px 0}
+#mapSummary h2{font-size:18px;line-height:1.4}
+#mapSummary p{margin-top:6px;color:#c3d3e6;font-size:14px}
+#mapSummary code{color:var(--mint);font-size:13px;overflow-wrap:anywhere}
+#mapSummary .readout{display:flex;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;margin-top:10px}
+#inspect{color:var(--mint)}
+@media(max-width:600px){
+.chartTools,.mapPanelBody{padding:10px}
+.chartTools button,.mapPanelBody button{font-size:13px;padding:5px 7px}
+#eventStamp{font-size:12px}
+#mapSummary h2{font-size:16px}
+#mapPanel small{font-size:12px}
+#port{max-height:450px}
+}
 </style>
 <header><div>
 <div class="row"><svg viewBox="0 0 32 28" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 24V8h12l5 5h9M3 17h9l7 7h10"/><circle cx="28" cy="13" r="2.5"/><circle cx="28" cy="24" r="2.5"/></svg><strong>RV32 Trace Lab</strong><span class="dim">／ 顯示資料流</span></div>
 <span class="badge">● RTL 實測重播</span>
 </div></header>
 <main>
-<div class="title"><div><h1>一條指令如何點亮像素</h1><p>點選像素，追蹤最後一次寫入它的指令。拖動時間軸，查看每一拍的工作與等待。</p></div><span class="badge">RV32IM　·　100 MHz　·　RGB565</span></div>
+<div class="title"><div><h1>一條指令如何點亮像素</h1><p>選擇像素，沿著亮線追蹤資料。點 CPU 展開內部，或拖動時間軸查看各次握手。</p></div><span class="badge">RV32IM　·　100 MHz　·　RGB565</span></div>
 <div id="loading" role="status">正在載入第一張影格…</div>
 <div id="viewer" hidden>
 <div class="layout">
@@ -178,8 +216,25 @@ header>div{padding:11px 0}header strong{font-size:15px}
 </section>
 <div class="right">
 <nav class="samples" id="samples" aria-label="指令範例"></nav>
-<nav class="views" aria-label="追蹤範圍"><button id="coreTab" aria-pressed="true">CPU 逐拍追蹤</button><button id="displayTab" aria-pressed="false">指令到螢幕</button></nav>
-<section id="core">
+<nav class="views" aria-label="追蹤範圍"><button id="mapTab" aria-pressed="true">SoC 架構</button><button id="coreTab" aria-pressed="false">CPU 逐拍追蹤</button><button id="displayTab" aria-pressed="false">指令到螢幕</button></nav>
+<section id="mapPanel" class="card">
+<div class="nav chartTools">
+<div class="tools"><button id="whole" aria-pressed="true">SoC</button><button id="inside" aria-pressed="false">CPU 內部</button></div>
+<div class="tools"><button id="smaller" aria-label="縮小">−</button><button id="fit" aria-label="重設縮放">100%</button><button id="bigger" aria-label="放大">＋</button></div>
+</div>
+<div id="port"><div id="plane"></div></div>
+<div class="mapPanelBody">
+<div class="nav">
+<div class="tools"><button id="mapPrev" aria-label="上一事件">←</button><button id="mapPlay">▶ 播放</button><button id="mapNext" aria-label="下一事件">→</button></div>
+<span class="mono" id="eventStamp"></span>
+</div>
+<input type="range" min="0" value="0" id="eventSeek" aria-label="資料流事件">
+<div class="nav"><small id="mapCounter"></small><small>亮線代表本事件的邏輯路徑</small></div>
+<div id="mapSummary" aria-live="polite"></div>
+<div class="nav mapFooter"><small>點元件看訊號，放大後可捲動</small><button id="inspect"></button></div>
+</div>
+</section>
+<section id="core" hidden>
 <nav class="steps" id="cpuSteps" aria-label="指令事件"></nav>
 <div class="card inspector">
 <div class="nav"><strong class="mono" id="cpuOp"></strong><code id="cpuTime"></code></div>
@@ -214,6 +269,7 @@ header>div{padding:11px 0}header strong{font-size:15px}
 </div>
 </div>
 <details><summary>觀測方法與適用範圍</summary>
+<p>架構圖只畫出本次顯示路徑的主要元件。連線簡化了內部仲裁與控制，亮線按觀測事件標示資料或控制方向，移動速度與訊號延遲無關。點選元件顯示該像素相關的紀錄，未必發生在目前週期。CPU 內部視圖在本指令退休後回到 SoC，時間軸直接跳到頁面提交與該像素所在的 DMA 傳輸。</p>
 <p>本頁重播 S2 計數器韌體在 Verilator 的首幀。指令取自實際 APP 映像與退休紀錄。CPU 視圖從取指握手開始，數字為距取指的拍數，各事件按時脈邊緣前的訊號標記。解碼、重新命名與派發可同拍完成。ROB 列出派發時的先行指令與本指令，不含後續加入的指令。格內是實體槽號，點選可跳至該指令退休。虛擬螢幕預設顯示完整首幀，白圈僅標示選取位置。點選畫面後，可用方向鍵移動一個像素。篩選使用繪圖指令的 PC，僅保留相同 PC 最後寫入的像素，省略已被覆蓋的結果。</p>
 <p>整幀重播先依 CPU 寫入順序重建影格記憶體，再按顯示控制器的掃描順序輸出。兩段各自加速，CPU 視圖按拍播放，指令到螢幕視圖按事件播放，速度都與晶片時脈分開。週期 0 從 ROM 預載後解除重置起算，每拍 10 ns。</p>
 <p>影格含 76,800 像素，逐點核對 AXI4 讀回值與 RTL 顯示輸出。只支援本次執行的寫入及頁面提交。CRC32 <code id="crc"></code>　SHA-256 <code id="hash"></code></p>

@@ -11,6 +11,30 @@ with sync_playwright() as engine:
     p.on('pageerror', lambda exc: errors.append(str(exc)))
     p.set_content(page.read_text())
     p.wait_for_selector('#viewer', timeout=5000)
+    # Inspect the same recorded store in the map and the CPU view.
+    assert p.locator('#plane .block').count() == 10
+    p.locator('[data-block="cpu"]').click()
+    assert p.locator('#plane .block').count() == 12
+    p.locator('[data-block="rat"]').click()
+    assert 'P37' in p.locator('#mapSummary').inner_text()
+    p.locator('#bigger').click()
+    assert p.locator('#fit').inner_text() == '125%'
+    p.locator('#fit').click()
+    p.locator('#mapNext').click()
+    p.locator('#inspect').click()
+    assert p.locator('#cpuTime').inner_text() == 'C 849,278'
+    p.locator('#mapTab').click()
+    assert p.locator('#eventSeek').input_value() == '1'
+    p.locator('#mapPlay').click()
+    p.wait_for_function("document.querySelector('#eventSeek').value === '2'", timeout=5000)
+    p.locator('#mapPlay').click()
+    p.locator('#eventSeek').focus()
+    p.keyboard.press('End')
+    assert '0xFC8A' in p.locator('#mapSummary').inner_text()
+    assert p.locator('#plane .signal').count() == 1
+    p.locator('#inspect').click()
+    assert '0xFC8A' in p.locator('#art').inner_text()
+    p.locator('#coreTab').click()
     # CPU events share the pixel selection with the previous seven-step view.
     p.locator('#cpuSteps button').nth(2).click()
     assert 'P37' in p.locator('#signals').inner_text()
@@ -40,6 +64,22 @@ with sync_playwright() as engine:
         p.set_viewport_size(dict(width=width, height=900))
         p.evaluate("""() => {
           const click = (sel,i=0) => document.querySelectorAll(sel)[i].click()
+          click('#mapTab')
+          for(let k=0;k<4;k++){
+            click('.sample',k)
+            click('#inside')
+            const seek=document.getElementById('eventSeek')
+            for(let i=0;i<=Number(seek.max);i++){
+              seek.value=i
+              seek.dispatchEvent(new Event('input'))
+              if(document.documentElement.scrollWidth>innerWidth) throw Error('map overflow')
+              if(!document.querySelector('#plane .hot')) throw Error('no active node')
+              if(document.querySelector('#mapSummary').innerText.includes('undefined')) throw Error('readout')
+              for(const e of document.querySelectorAll('#plane .block'))
+                if(e.scrollWidth>e.clientWidth+1 || e.scrollHeight>e.clientHeight+1)
+                  throw Error([innerWidth,'block',e.innerText].join(' '))
+            }
+          }
           click('#coreTab')
           for(let k=0;k<5;k++){
             if(k<4) click('.sample',k)
@@ -101,4 +141,4 @@ with sync_playwright() as engine:
     assert '5137A223' in p.locator('#art').inner_text()
     assert not errors, errors
     browser.close()
-    print('PASS CPU cycle navigation, ROB, seven stages, three stores, six widths, pixel selection, scope and playback')
+    print('PASS SoC map, CPU cycle navigation, ROB, seven stages, three stores, six widths, pixel selection, scope and playback')
