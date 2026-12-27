@@ -16,6 +16,15 @@
 
 圖中只保留影格路徑。以 [SoC](../../../rtl/soc/rv32_s1_soc.sv)、[CPU](../../../rtl/core/rv32_ooo_core.sv) 和[顯示控制器](../../../rtl/soc/rv32_s1_display.sv) 的邏輯連線解釋 [S2 紀錄](frame.json.gz)。前端補行細節、未選取的交易和未擷取的實體訊號不在圖中。事件等距播放，週期標記保留實測間距。可在 CPU 逐拍視圖查看相鄰事件之間的等待。
 
+## 元件內部
+
+點「元件內部」，或在 CPU 架構圖選取 RAT、實體暫存器、發射佇列、ROB、SQ 或 AGU，再按「展開元件」。前三個分頁和 CPU 逐拍視圖共用同一筆動態指令及週期。換分頁或換像素會跳到對應事件。想查看更早的狀態，可點「取指」再逐拍播放。
+
+- **暫存器映射**　選「太陽」。派發時可讀到 x29 → P37 和 x16 → P9，下一拍發射才出現位址基底和資料。下表比較同一 PC 在影格寫入紀錄中的相鄰三次派發。x29 的來源依序為 P15、P37、P31，x16 均為 P9。這條 `sw` 沒有目的暫存器。紀錄只含兩個來源的映射和旁路選擇後的值，無法還原整張 RAT、實體暫存器檔或旁路選擇訊號。
+- **發射與退休**　按「查看等待 4 拍的指令」跳到 (73, 253)。派發和發射相隔 4 拍。白線代表本拍，星號代表所選指令，色帶長度依實測週期差繪製。上方只列時間範圍重疊的影格寫入，下方 ROB 也包含較早派發、尚未退休的其他指令。無法從這些事件判定發射延遲原因或每拍完整佇列佔用。
+- **位址計算**　檢查基底加上 S 型符號延伸位移，再點「送寫入」看資料與 WSTRB。繪圖的位移皆為 0，另列頁面提交指令的 `0x40000000 + 1284 = 0x40000504` 供比較。
+- **ALU 試算**　選「進位範例」，查看 `0xF + 1` 如何進位到 bit 4。可拖曳位元滑桿，或切換 ADD、SUB、AND、OR、XOR 查看結果選擇器。兩個來源可帶入試算，實際 store 的第二個來源是寫入資料。此處為獨立的 32 位元邏輯模型，沒有擷取閘級波形，也不會改變影格。
+
 ## CPU 逐拍追蹤
 
 選擇「太陽」，點「算位址」，再拖動滑桿。上方數字表示自取指握手起經過的週期，色帶長度依實際時間分配。每拍播放可暫停，也可點選上方七個事件直接跳轉。退休後按「接著看顯示」，即可沿用這個像素，查看頁面提交、DMA 及 LCD。
@@ -59,15 +68,18 @@ ROB 區塊依序列出派發前尚未退休的指令，以及以星號標出的�
 
 ## 驗證與重建
 
-沿用 [S2 工具鏈](../../../verification/soc/s2/README.md)。本次從 `e8e91be` 的像素追蹤版本出發，擴充僅在定義 `RV32_PIXEL_TRACE` 時啟用的[被動觀測點](pixel_trace.svh)。使用 Verilator 4.038、xPack RISC-V GCC 15.2.0 和 Python 3.10 以上。建置會重建 S2 韌體，原始事件留在 build 目錄。以下依序擷取、比對解壓後的內容、注入錯誤並測試瀏覽器。最後一項需要 Playwright Python 和 Chromium。
+沿用 [S2 工具鏈](../../../verification/soc/s2/README.md)。本次從 `e8e91be` 的像素追蹤版本出發，擴充僅在定義 `RV32_PIXEL_TRACE` 時啟用的[被動觀測點](pixel_trace.svh)。使用 Verilator 4.038、xPack RISC-V GCC 15.2.0 和 Python 3.10 以上。建置會重建 S2 韌體，原始事件留在 build 目錄。以下依序擷取、比對解壓後的內容、注入錯誤並測試瀏覽器。元件測試使用 Node.js 18 以上，最後一項需要 Playwright Python 和 Chromium。
 
 ```bash
 sim/flow/pixels/run.sh
 cmp <(gzip -dc build/soc/pixels/frame.json.gz) <(gzip -dc sim/flow/pixels/frame.json.gz)
 python3 sim/flow/pixels/test_extract.py
+node sim/flow/pixels/test_units.cjs
 python3 sim/flow/pixels/pack.py
 python3 sim/flow/pixels/check.py
 ```
+
+[元件測試](test_units.cjs)核對整幀的位址、寫入遮罩、有效資料、來源對照與時間窗，並用原生整數運算檢查 ALU 的輸出與逐位進位。
 
 [抽取器](extract.py)核對 S2 映像、派發與退休機器碼、ROB 標籤生命週期、發射運算元、AGU 和 LSU。對每筆交易獨立比對 AXI4 位址、資料、WSTRB 和回應，再重建記憶體。顯示端逐一核對 4,800 個突發讀取、38,400 拍資料、FIFO 讀寫槽位和 76,800 個像素。FIFO 計數取時脈邊緣前的值。重播資料按欄位做相鄰差分，再用 gzip 壓縮。
 

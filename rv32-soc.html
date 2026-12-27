@@ -197,6 +197,76 @@ header>div{padding:11px 0}header strong{font-size:15px}
 #mapPanel small{font-size:12px}
 #port{max-height:450px}
 }
+
+#units{border-top:1px solid var(--edge);padding-top:12px;min-width:0}
+#unitTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#unitTabs button,#units button{font-size:13px;line-height:1.45;padding:6px;min-width:0}
+#unitTabs button[aria-pressed=true]{background:#163933;color:var(--mint);border-color:var(--mint);box-shadow:inset 0 -2px currentColor}
+#units h2{font-size:18px}
+.unitTitle,.unitFoot{margin:14px 0 10px}
+#unitStamp{color:var(--amber)}
+#unitNote{flex:1 1 245px}
+#units code{font:14px/1.45 var(--mono);overflow-wrap:anywhere}
+#unitBody,#aluResult,#sliceInfo{overflow-wrap:anywhere}
+.busRow,.traceRow{display:grid;gap:7px;align-items:stretch;margin:6px 0}
+.busRow{grid-template-columns:1fr 18px 1fr 18px 1.6fr}
+.busRow i{font:18px var(--mono);align-self:center;text-align:center;color:var(--dim,var(--soft))}
+.busRow div,.sliceCell{background:var(--inset);padding:8px 4px;min-width:0;border-radius:6px;text-align:center}
+.busRow small,.sliceCell small,.traceRow small{display:block;line-height:1.4}
+.busRow code,.sliceCell code{color:var(--mint)}
+.busRow .future code{color:var(--soft)}
+.busRow .now{background:#193c38;box-shadow:inset 0 -2px var(--mint)}
+.traceRow{grid-template-columns:1.1fr 1fr 1fr;align-items:center;padding:6px 9px;border-radius:5px;color:#c0d2e6;text-align:center}
+.traceRow.selected{background:#202f43;color:var(--amber)}
+#unitBody .unitLegend{margin:12px 0 8px;gap:12px}
+.unitLegend span{font-size:12px;color:var(--soft)}
+.unitLegend span:before{content:"";display:inline-block;width:9px;height:9px;background:var(--tone);margin-right:4px;border-radius:2px}
+.iqLine{display:grid;grid-template-columns:73px minmax(0,1fr) 96px;gap:7px;align-items:center;margin:6px 0;padding:6px;border-radius:5px;background:var(--inset)}
+.iqLine.mine{background:#1e3542}
+.iqLine.mine code{color:var(--mint)}
+.iqLine small{text-align:right}
+.iqChart{position:relative;height:18px;background:#243046;border-radius:3px}
+.iqChart span,.iqChart b{display:block;position:absolute;top:0;height:100%}
+.iqChart b{width:2px;background:#fff;top:-4px;height:26px;box-shadow:0 0 0 1px #13202d;transform:translateX(-1px)}
+.opBox{background:var(--inset);padding:12px;margin:8px 0;border-radius:7px}
+.opBox strong,#aluResult strong{color:var(--amber);font:600 17px var(--mono)}
+.opBox p,#sliceInfo p{font-size:13px;color:var(--soft);margin:8px 0 0}
+.labInputs{display:grid;grid-template-columns:1fr .7fr 1fr;gap:8px}
+.labInputs label,.probe{font-size:13px;color:var(--soft);min-width:0}
+.labInputs input,.labInputs select{display:block;font:15px var(--mono);padding:9px 5px;background:var(--inset);border:1px solid #3f5067;border-radius:6px;color:var(--ink);width:100%;min-width:0}
+#aluResult{margin:12px 0}
+.labTools{margin-top:9px}
+.probe input{accent-color:var(--mint);width:100px;min-width:0;flex:auto}
+.probe code{width:53px;text-align:right}
+.sliceGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:10px}
+#units .wordBits{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:10px 0}
+#units .wordBits code{background:var(--inset);padding:5px 0;text-align:center;color:var(--soft)}
+.wordBits mark{background:var(--amber);color:var(--bg);font-weight:700}
+#openUnit{border-color:var(--mint);color:var(--mint)}
+@media(max-width:600px){
+#units code{font-size:12px}
+#units small,#units button,#unitTabs button{font-size:12px}
+#units h2{font-size:16px}
+#unitTabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.busRow{grid-template-columns:1fr 11px 1fr 11px 1.65fr;gap:3px}
+.busRow i{font-size:12px}
+.traceRow{padding:6px 0;gap:2px;grid-template-columns:1.25fr 1fr 1fr}
+.iqLine{grid-template-columns:54px minmax(0,1fr) 70px;gap:4px;padding:6px 3px}
+.labInputs{grid-template-columns:1fr 1fr}
+.labInputs label:nth-child(2){grid-row:2;grid-column:1/3}
+.labInputs input,.labInputs select{font-size:16px}
+#units .wordBits{grid-template-columns:repeat(4,minmax(0,1fr))}
+.views{gap:6px;justify-content:space-between}
+.views button{padding-inline:1px}
+}
+
+.muxGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:5px;margin:5px 0 12px}
+.muxGrid div{text-align:center;background:var(--inset);color:var(--soft);padding:6px 2px;border-radius:6px}
+.muxGrid small{display:block}
+.muxGrid .now{background:#193c38;color:var(--mint);box-shadow:inset 0 -2px currentColor}
+.labNote{font-size:13px;color:var(--soft);margin:6px 0 10px}
+
+#cpuSteps[hidden]{display:none}
 </style>
 <header><div>
 <div class="row"><svg viewBox="0 0 32 28" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 24V8h12l5 5h9M3 17h9l7 7h10"/><circle cx="28" cy="13" r="2.5"/><circle cx="28" cy="24" r="2.5"/></svg><strong>RV32 Trace Lab</strong><span class="dim">／ 顯示資料流</span></div>
@@ -216,7 +286,7 @@ header>div{padding:11px 0}header strong{font-size:15px}
 </section>
 <div class="right">
 <nav class="samples" id="samples" aria-label="指令範例"></nav>
-<nav class="views" aria-label="追蹤範圍"><button id="mapTab" aria-pressed="true">SoC 架構</button><button id="coreTab" aria-pressed="false">CPU 逐拍追蹤</button><button id="displayTab" aria-pressed="false">指令到螢幕</button></nav>
+<nav class="views" aria-label="追蹤範圍"><button id="mapTab" aria-pressed="true">SoC 架構</button><button id="coreTab" aria-pressed="false">CPU 逐拍</button><button id="unitTab" aria-pressed="false">元件內部</button><button id="displayTab" aria-pressed="false">指令到螢幕</button></nav>
 <section id="mapPanel" class="card">
 <div class="nav chartTools">
 <div class="tools"><button id="whole" aria-pressed="true">SoC</button><button id="inside" aria-pressed="false">CPU 內部</button></div>
@@ -231,24 +301,50 @@ header>div{padding:11px 0}header strong{font-size:15px}
 <input type="range" min="0" value="0" id="eventSeek" aria-label="資料流事件">
 <div class="nav"><small id="mapCounter"></small><small>亮線代表本事件的邏輯路徑</small></div>
 <div id="mapSummary" aria-live="polite"></div>
-<div class="nav mapFooter"><small>點元件看訊號，放大後可捲動</small><button id="inspect"></button></div>
+<div class="nav mapFooter"><small>點元件看訊號，放大後可捲動</small><button id="openUnit" hidden>展開元件</button><button id="inspect"></button></div>
 </div>
 </section>
 <section id="core" hidden>
 <nav class="steps" id="cpuSteps" aria-label="指令事件"></nav>
 <div class="card inspector">
 <div class="nav"><strong class="mono" id="cpuOp"></strong><code id="cpuTime"></code></div>
+<div id="unitClock">
 <div id="clockLabels" class="row"></div>
 <div class="track"><div id="bands"></div><input id="cycle" type="range" min="0" value="0" aria-label="距取指的週期數"></div>
 <div class="nav controls">
 <span class="dim mono" id="elapsed"></span>
 <div class="tools"><button id="back">← 前一拍</button><button id="runCpu">▶ 播放</button><button id="ahead">下一拍 →</button></div>
 </div>
+</div>
+<section id="units" hidden>
+<nav id="unitTabs" aria-label="元件">
+<button id="ratPanel">暫存器映射</button><button id="iqPanel">發射與退休</button>
+<button id="aguPanel">位址計算</button><button id="aluPanel">ALU 試算</button>
+</nav>
+<div id="liveUnit">
+<div class="nav unitTitle"><h2 id="unitName"></h2><small id="unitStamp"></small></div>
+<div id="unitBody"></div>
+<div class="nav unitFoot"><small id="unitNote"></small><button id="waitCase" hidden>查看等待 4 拍的指令</button></div>
+</div>
+<div id="sandboxALU" hidden>
+<div class="nav unitTitle"><h2>32 位元整數運算</h2><small>獨立試算 · 不改動 RTL 紀錄</small></div>
+<p class="labNote">帶入的 A 是基底，B 是寫入資料。實際的 store 由 AGU 將基底與立即數相加。</p>
+<div class="nav labInputs">
+<label>A<input id="aluA" spellcheck="false" maxlength="10" autocomplete="off" aria-label="運算元 A 十六進位"></label>
+<label>運算<select id="aluOp"><option>ADD</option><option>SUB</option><option>AND</option><option>OR</option><option>XOR</option></select></label>
+<label>B<input id="aluB" spellcheck="false" maxlength="10" autocomplete="off" aria-label="運算元 B 十六進位"></label>
+</div>
+<div class="nav labTools"><button id="loadValues">帶入所選指令的兩個來源</button><button id="carryExample">進位範例</button></div>
+<div id="aluResult" aria-live="polite"></div>
+<label class="nav probe">選擇結果位元 <input type="range" min="0" max="31" value="4" id="bitIndex"><code id="bitNo"></code></label>
+<div id="sliceInfo"></div>
+</div>
+</section>
 <div aria-live="polite" id="cpuDetail">
 <h2 id="event"></h2><p id="reason"></p>
 <div class="facts" id="signals"></div>
 </div>
-<div class="queue">
+<div class="queue" id="orderPanel">
 <div class="nav"><strong>ROB 退休順序</strong><small id="queueNote"></small></div>
 <div id="slots"></div>
 <div id="headInfo"></div>
@@ -269,6 +365,7 @@ header>div{padding:11px 0}header strong{font-size:15px}
 </div>
 </div>
 <details><summary>觀測方法與適用範圍</summary>
+<p>元件內部的來源映射與發射值來自 RTL。發射等待與重疊區間從已記錄事件推算，只涵蓋影格寫入。ALU 試算可手動更動輸入，與重播時脈及螢幕輸出分開。</p>
 <p>架構圖只畫出本次顯示路徑的主要元件。連線簡化了內部仲裁與控制，亮線按觀測事件標示資料或控制方向，移動速度與訊號延遲無關。點選元件顯示該像素相關的紀錄，未必發生在目前週期。CPU 內部視圖在本指令退休後回到 SoC，時間軸直接跳到頁面提交與該像素所在的 DMA 傳輸。</p>
 <p>本頁重播 S2 計數器韌體在 Verilator 的首幀。指令取自實際 APP 映像與退休紀錄。CPU 視圖從取指握手開始，數字為距取指的拍數，各事件按時脈邊緣前的訊號標記。解碼、重新命名與派發可同拍完成。ROB 列出派發時的先行指令與本指令，不含後續加入的指令。格內是實體槽號，點選可跳至該指令退休。虛擬螢幕預設顯示完整首幀，白圈僅標示選取位置。點選畫面後，可用方向鍵移動一個像素。篩選使用繪圖指令的 PC，僅保留相同 PC 最後寫入的像素，省略已被覆蓋的結果。</p>
 <p>整幀重播先依 CPU 寫入順序重建影格記憶體，再按顯示控制器的掃描順序輸出。兩段各自加速，CPU 視圖按拍播放，指令到螢幕視圖按事件播放，速度都與晶片時脈分開。週期 0 從 ROM 預載後解除重置起算，每拍 10 ns。</p>
@@ -454,7 +551,12 @@ function stopFrame(){
 function jump(s,point=selected){
   pause()
   stopFrame()
-  if(point!==selected){offset=0;eventNo=0;focusNode=''}
+  if(point!==selected){
+    const n=owners[point]
+    offset=unitMode?stores[unitTargets[unitMode]][n]-stores.fetch[n]:0
+    eventNo=0
+    focusNode=''
+  }
   selected=point
   if(isolated) complete()
   stage=s
@@ -561,6 +663,7 @@ async function init(){
   }
   $('replay').onclick=replay
   setupCore()
+  setupUnits()
   complete()
   render()
   $('loading').hidden=true
@@ -586,14 +689,15 @@ function seek(delta){
   offset=delta
   drawCore()
 }
-function selectView(core){
+function selectView(core,unit=''){
+  unitTabs(unit)
   pause()
   stopFrame()
   mapMode=false
   $('mapPanel').hidden=true
   $('mapTab').setAttribute('aria-pressed',false)
   coreMode=core
-  $('coreTab').setAttribute('aria-pressed',core)
+  $('coreTab').setAttribute('aria-pressed',core&&!unit)
   $('displayTab').setAttribute('aria-pressed',!core)
   $('core').hidden=!core
   $('outputView').hidden=core
@@ -667,6 +771,7 @@ function drawCore(){
   const t=q.fetch+offset
   const older=record.older[q.history]
   const count=renderOrder(q,t,older)
+  drawUnits(q,t)
   $('cpuOp').textContent=a.asm+' · '+h(q.pc)
   $('cpuTime').textContent='C '+fmt(t)
   $('elapsed').textContent='+'+offset+' / '+span+' 拍 · '+offset*10+' ns'
@@ -928,6 +1033,7 @@ function showMap(){
   $('fit').textContent=Math.round(zoom*100)+'%'
   $('smaller').disabled=zoom<=1
   $('bigger').disabled=zoom>=2
+  $('openUnit').hidden=!unitBlocks[focusNode]
   paintMap(ev)
   const readout=focusNode?'<div class="readout"><small>元件紀錄 · '+diagrams[scope].nodes[focusNode][2]+
     '</small><code>'+componentData(q,selected)[focusNode]+'</code></div>':''
@@ -967,6 +1073,7 @@ function showArchitecture(){
       scope='chip'
     }
   }
+  unitTabs('')
   mapMode=true
   coreMode=false
   $('coreTab').setAttribute('aria-pressed',false)
@@ -1014,6 +1121,213 @@ function setupMap(){
   $('smaller').onclick=()=>scale(Math.max(1,zoom-.25))
   $('fit').onclick=()=>{zoom=1;showMap();$('port').scrollTo(0,0)}
   window.addEventListener('resize',()=>{if(mapMode) showMap()})
+}
+
+// Component views use only the two source mappings recorded at dispatch.
+// No PRF-vs-forward selector, full RAT, or unrelated IQ slots were captured.
+const unitTargets={rat:'issue',iq:'alloc',agu:'agu',alu:'issue'}
+const unitBlocks={rat:'rat',prf:'rat',iq:'iq',rob:'iq',sq:'iq',agu:'agu'}
+let unitMode='', labWriter=-1
+function openUnit(name){
+  const q=row(stores,owners[selected])
+  offset=q[unitTargets[name]]-q.fetch
+  selectView(true,name)
+}
+function unitTabs(name){
+  unitMode=name
+  $('unitTab').setAttribute('aria-pressed',!!name)
+  $('units').hidden=!name
+  $('cpuDetail').hidden=!!name
+  $('orderPanel').hidden=!!name && name!=='iq'
+  for(const k in unitTargets) $(k+'Panel').setAttribute('aria-pressed',name===k)
+  $('sandboxALU').hidden=name!=='alu'
+  $('liveUnit').hidden=name==='alu'
+  // ALU exercises have no trace clock. The selected instruction stays visible.
+  $('unitClock').hidden=name==='alu'
+  $('cpuSteps').hidden=name==='alu'
+  $('cpuTime').hidden=name==='alu'
+}
+function samePC(n,dir){
+  for(let k=n+dir;k>=0&&k<stores.pc.length;k+=dir)
+    if(stores.pc[k]===stores.pc[n]) return k
+  return -1
+}
+function pathBox(label,value,state=''){
+  return '<div class="'+state+'"><small>'+label+'</small><code>'+value+'</code></div>'
+}
+function busRow(left,middle,right,first='→',second='→'){
+  const link=s=>'<i aria-hidden="true">'+s+'</i>'
+  return '<div class="busRow">'+left+link(first)+middle+link(second)+right+'</div>'
+}
+function registerPath(n,q,t){
+  const a=decode(q.insn)
+  const phase=at=>t<at?'future':t===at?'now':''
+  const source=(role,x,p,v)=>busRow(pathBox(role,t<q.fill?'待取回':x,phase(q.fill)),
+    pathBox('RAT',t<q.alloc?'待派發':'P'+p,phase(q.alloc)),
+    pathBox('旁路選擇後',t<q.issue?'待發射':h(v),phase(q.issue)))
+  const snapshots=[samePC(n,-1),n,samePC(n,1)].map((k,i)=>{
+    if(k<0) return ''
+    return '<div class="traceRow '+(i===1?'selected':'')+'"><code>'+fmt(stores.alloc[k])+
+      '</code><code>P'+stores.p1[k]+'</code><code>P'+stores.p2[k]+'</code></div>'
+  }).join('')
+  return source('基底',a.rs1,q.p1,q.base)+source('資料',a.rs2,q.p2,q.value)+
+    '<div class="nav unitTitle"><strong>同一 PC 的派發紀錄</strong><small>前次、所選、下次</small></div>'+
+    '<div class="traceRow"><small>派發週期</small><small>'+a.rs1+' 來源</small><small>'+a.rs2+' 來源</small></div>'+snapshots
+}
+const phaseNames=['派發至發射','執行','等候送出','請求至退休']
+const tones=['blue','mint','amber','lilac']
+function storeState(q,t){
+  if(t<q.alloc) return '尚未派發'
+  if(t===q.alloc) return '本拍派發'
+  if(t<q.issue) return '等候發射'
+  if(t===q.issue) return '本拍發射'
+  if(t===q.agu) return '位址就緒'
+  if(t<q.req) return t<q.head?'等待隊首':'等待請求'
+  if(t===q.req) return '送出請求'
+  if(t<q.retire) return t===q.b?'寫入回應':'等待回應'
+  return t===q.retire?'本拍退休':'已退休'
+}
+// Draw overlapping frame stores in the selected instruction's time window.
+// Intervals are half open. At the right boundary an event has just completed.
+function windowStores(n,q){
+  let left=n,right=n
+  while(left>0 && stores.retire[left-1]>=q.fetch) left--
+  while(right+1<stores.alloc.length && stores.alloc[right+1]<=q.retire) right++
+  return Array.from({length:right-left+1},(_,j)=>left+j)
+}
+function queueChart(n,q,t){
+  const pos=cycle=>100*(Math.min(q.retire,Math.max(q.fetch,cycle))-q.fetch)/(q.retire-q.fetch)
+  const legend=phaseNames.map((s,j)=>'<span style="--tone:var(--'+tones[j]+')">'+s+'</span>').join('')
+  const rows=windowStores(n,q).map(k=>{
+    const entry=row(stores,k)
+    const ends=[entry.alloc,entry.issue,entry.agu,entry.req,entry.retire]
+    const parts=tones.map((tone,j)=>{
+      const start=pos(ends[j]),width=pos(ends[j+1])-start
+      return width>0?'<span style="background:var(--'+tone+');left:'+start+'%;width:'+width+'%"></span>':''
+    })
+    return '<div class="iqLine '+(k===n?'mine':'')+'"><code>'+(k===n?'★ ':'')+hex(entry.tag,4)+
+      '</code><div class="iqChart">'+parts.join('')+'<b style="left:'+pos(t)+'%"></b></div><small>'+
+      storeState(entry,t)+'</small></div>'
+  })
+  return '<div class="row unitLegend">'+legend+'</div><div class="nav"><small>ROB 標籤</small><small>所選指令取指至退休</small><small>本拍狀態</small></div>'+
+    rows.join('')+'<div class="nav"><small>派發至發射 '+(q.issue-q.alloc)+' 拍</small>'+
+    '<small>位址至請求 '+(q.req-q.agu)+' 拍</small></div>'
+}
+function addressPath(q,t){
+  const a=decode(q.insn),u=record.submit
+  const imm=a.imm
+  const addr=(q.base+imm)>>>0
+  const ready=t>=q.agu
+  const live=busRow(pathBox(a.rs1+' 基底',t>=q.issue?h(q.base):'待發射'),
+    pathBox('S 型位移',t>=q.fill?imm:'待取回'),
+    pathBox('AGU 加法',ready?h(addr):'待執行',ready?'now':'future'),'+','=')
+  return live+'<div class="opBox"><div class="nav"><strong>'+(!ready?'等待位址':addr===q.addr?'位址核對相符':'位址不符，實測值如下')+
+    '</strong><code>'+(ready?h(q.addr):'C '+fmt(q.agu))+'</code></div><p>AGU 使用 '+a.rs1+
+    ' 和符號延伸的立即數相加。'+a.rs2+' 提供寫入資料，走另一條路徑。</p></div>'+
+    (t>=q.req?'<div class="nav"><code>WDATA '+h(q.data)+'</code><code>WSTRB '+bits(q.mask,4)+'</code></div>'+
+    lanes(q.data,q.mask)+'<small>由 '+h(q.bus)+' 開始，破折號保留原 byte。</small>':
+    '<small>到 C '+fmt(q.req)+'，才能從資料埠讀出實際的位元組遮罩。</small>')+
+    '<div class="opBox"><div class="nav"><small>另一條指令 · 頁面提交</small><small>C '+fmt(u.agu)+'</small></div>'+
+    '<code>'+h(u.base)+' + '+decode(u.insn).imm+' = '+h(u.addr)+'</code></div>'
+}
+function drawUnits(q,t){
+  if(!unitMode) return
+  const n=owners[selected]
+  if(unitMode==='alu'){
+    if(labWriter!==n) loadOperands()
+    return
+  }
+  $('waitCase').hidden=unitMode!=='iq'
+  const show=(title,status,body,note)=>{
+    $('unitName').textContent=title
+    $('unitStamp').textContent=status
+    $('unitBody').innerHTML=body
+    $('unitNote').textContent=note
+  }
+  if(unitMode==='rat'){
+    show('兩個來源如何取得值',t<q.alloc?'等候派發':t<q.issue?'映射已記錄':'發射值已記錄',
+      registerPath(n,q,t),'上方隨週期更新。下方比較同一條繪圖指令的不同次執行。實測值取自發射端，無法區分暫存器讀出或旁路轉送。')
+  }else if(unitMode==='iq'){
+    show('繪圖指令的重疊執行',storeState(q,t),queueChart(n,q,t),
+      '依派發、發射與退休事件重建。只列時間窗內的影格寫入，白線為本拍。未擷取全部發射槽與仲裁原因。')
+  }else{
+    show('位址與資料分流',t>=q.agu?'AGU 實測與算式比對':'等待 AGU',addressPath(q,t),
+      '上方跟隨所選像素，下方用另一筆實測的非零位移作對照。')
+  }
+}
+
+// Educational integer ALU. The per-bit carry explanation uses a logical
+// full-adder recurrence, independent of the netlist implementation.
+function computeALU(a,b,op,bit){
+  const sub=op==='SUB', arithmetic=sub||op==='ADD'
+  const right=sub?~b>>>0:b
+  let carry=Number(sub),cin=0,cout=0,result=0
+  for(let i=0;i<32;i++){
+    const x=a>>>i&1,y=right>>>i&1
+    if(i===bit) cin=carry
+    const z=arithmetic?x^y^carry:op==='AND'?x&y:op==='OR'?x|y:x^y
+    carry=arithmetic?((x&y)|((x^y)&carry)):0
+    if(i===bit) cout=carry
+    result|=z<<i
+  }
+  return {result:result>>>0,cin,cout,right,arithmetic}
+}
+function updateALU(){
+  const read=id=>{
+    const raw=$(id).value.trim()
+    const ok=/^(?:0x)?[a-f0-9]{1,8}$/i.test(raw)
+    $(id).setAttribute('aria-invalid',!ok)
+    return ok?parseInt(raw,16):null
+  }
+  const a=read('aluA'),b=read('aluB'),bit=Number($('bitIndex').value),op=$('aluOp').value
+  $('bitNo').textContent='bit '+bit
+  if(a===null||b===null){
+    $('aluResult').textContent=''
+    $('sliceInfo').textContent='請輸入 1 至 8 位十六進位數字，可加 0x。'
+    return
+  }
+  const {result,cin,cout,right,arithmetic}=computeALU(a,b,op,bit)
+  const binary=bits(result,32).match(/.{4}/g).map((group,i)=>{
+    const v=[...group].map((digit,j)=>31-4*i-j===bit?'<mark>'+digit+'</mark>':digit)
+    return '<code>'+v.join('')+'</code>'
+  }).join('')
+  const choices=[[op==='SUB'?'加減器 SUB':'加減器 ADD',arithmetic?result:(a+b)>>>0],['AND',a&b],['OR',a|b],['XOR',a^b]]
+  const mux=choices.map(([label,word],i)=>{
+    const active=arithmetic?i===0:label===op
+    return pathBox((active?'✓ ':'')+label,h(word>>>0),active?'now':'future')
+  }).join('')
+  $('aluResult').innerHTML='<small>結果選擇器 MUX · 亮色為選中的輸入</small><div class="muxGrid">'+mux+'</div><div class="nav"><strong>'+h(result)+'</strong><small>低 32 位元 · bit 31 到 bit 0</small></div><div class="wordBits">'+binary+'</div>'
+  const values=[['A',a>>>bit&1],[op==='SUB'?'~B':'B',right>>>bit&1],['進位入',arithmetic?cin:'—'],['輸出',result>>>bit&1],['進位出',arithmetic?cout:'—']]
+  const explanation=op==='SUB'?'以 A + ~B + 1 計算，最低位進位入為 1。':op==='ADD'?
+    '從最低位開始，A、B 和進位入三者相加，低位是輸出，高位傳給下一位。':
+    '直接對 A 和 B 的同一個位元做 '+op+'，不使用進位。'
+  $('sliceInfo').innerHTML='<div class="sliceGrid">'+values.map(([k,v])=>'<div class="sliceCell"><small>'+k+'</small><code>'+v+'</code></div>').join('')+
+    '</div><p>'+explanation+' 這是邏輯試算，未量測內部閘級訊號。</p>'
+}
+function loadOperands(){
+  labWriter=owners[selected]
+  $('aluA').value=h(stores.base[labWriter])
+  $('aluB').value=h(stores.value[labWriter])
+  updateALU()
+}
+function setupUnits(){
+  $('unitTab').onclick=()=>openUnit('rat')
+  for(const name in unitTargets) $(name+'Panel').onclick=()=>openUnit(name)
+  $('openUnit').onclick=()=>openUnit(unitBlocks[focusNode])
+  $('waitCase').onclick=()=>{
+    jump(0,253*W+73)
+    openUnit('iq')
+    seek(stores.alloc[owners[selected]]-stores.fetch[owners[selected]]+1)
+  }
+  $('loadValues').onclick=loadOperands
+  $('carryExample').onclick=()=>{
+    $('aluOp').value='ADD'
+    $('aluA').value='0x0000000F'
+    $('aluB').value='0x00000001'
+    $('bitIndex').value=4
+    updateALU()
+  }
+  for(const id of ['aluA','aluB','aluOp','bitIndex']) $(id).oninput=updateALU
 }
 
 init().catch(err=>{

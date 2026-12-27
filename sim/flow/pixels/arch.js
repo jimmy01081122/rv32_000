@@ -190,6 +190,7 @@ function showMap(){
   $('fit').textContent=Math.round(zoom*100)+'%'
   $('smaller').disabled=zoom<=1
   $('bigger').disabled=zoom>=2
+  $('openUnit').hidden=!unitBlocks[focusNode]
   paintMap(ev)
   const readout=focusNode?'<div class="readout"><small>元件紀錄 · '+diagrams[scope].nodes[focusNode][2]+
     '</small><code>'+componentData(q,selected)[focusNode]+'</code></div>':''
@@ -229,6 +230,7 @@ function showArchitecture(){
       scope='chip'
     }
   }
+  unitTabs('')
   mapMode=true
   coreMode=false
   $('coreTab').setAttribute('aria-pressed',false)

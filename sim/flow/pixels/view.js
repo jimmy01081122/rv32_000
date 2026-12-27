@@ -175,7 +175,12 @@ function stopFrame(){
 function jump(s,point=selected){
   pause()
   stopFrame()
-  if(point!==selected){offset=0;eventNo=0;focusNode=''}
+  if(point!==selected){
+    const n=owners[point]
+    offset=unitMode?stores[unitTargets[unitMode]][n]-stores.fetch[n]:0
+    eventNo=0
+    focusNode=''
+  }
   selected=point
   if(isolated) complete()
   stage=s
@@ -282,6 +287,7 @@ async function init(){
   }
   $('replay').onclick=replay
   setupCore()
+  setupUnits()
   complete()
   render()
   $('loading').hidden=true
