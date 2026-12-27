@@ -197,6 +197,76 @@ header>div{padding:11px 0}header strong{font-size:15px}
 #mapPanel small{font-size:12px}
 #port{max-height:450px}
 }
+
+#units{border-top:1px solid var(--edge);padding-top:12px;min-width:0}
+#unitTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#unitTabs button,#units button{font-size:13px;line-height:1.45;padding:6px;min-width:0}
+#unitTabs button[aria-pressed=true]{background:#163933;color:var(--mint);border-color:var(--mint);box-shadow:inset 0 -2px currentColor}
+#units h2{font-size:18px}
+.unitTitle,.unitFoot{margin:14px 0 10px}
+#unitStamp{color:var(--amber)}
+#unitNote{flex:1 1 245px}
+#units code{font:14px/1.45 var(--mono);overflow-wrap:anywhere}
+#unitBody,#aluResult,#sliceInfo{overflow-wrap:anywhere}
+.busRow,.traceRow{display:grid;gap:7px;align-items:stretch;margin:6px 0}
+.busRow{grid-template-columns:1fr 18px 1fr 18px 1.6fr}
+.busRow i{font:18px var(--mono);align-self:center;text-align:center;color:var(--dim,var(--soft))}
+.busRow div,.sliceCell{background:var(--inset);padding:8px 4px;min-width:0;border-radius:6px;text-align:center}
+.busRow small,.sliceCell small,.traceRow small{display:block;line-height:1.4}
+.busRow code,.sliceCell code{color:var(--mint)}
+.busRow .future code{color:var(--soft)}
+.busRow .now{background:#193c38;box-shadow:inset 0 -2px var(--mint)}
+.traceRow{grid-template-columns:1.1fr 1fr 1fr;align-items:center;padding:6px 9px;border-radius:5px;color:#c0d2e6;text-align:center}
+.traceRow.selected{background:#202f43;color:var(--amber)}
+#unitBody .unitLegend{margin:12px 0 8px;gap:12px}
+.unitLegend span{font-size:12px;color:var(--soft)}
+.unitLegend span:before{content:"";display:inline-block;width:9px;height:9px;background:var(--tone);margin-right:4px;border-radius:2px}
+.iqLine{display:grid;grid-template-columns:73px minmax(0,1fr) 96px;gap:7px;align-items:center;margin:6px 0;padding:6px;border-radius:5px;background:var(--inset)}
+.iqLine.mine{background:#1e3542}
+.iqLine.mine code{color:var(--mint)}
+.iqLine small{text-align:right}
+.iqChart{position:relative;height:18px;background:#243046;border-radius:3px}
+.iqChart span,.iqChart b{display:block;position:absolute;top:0;height:100%}
+.iqChart b{width:2px;background:#fff;top:-4px;height:26px;box-shadow:0 0 0 1px #13202d;transform:translateX(-1px)}
+.opBox{background:var(--inset);padding:12px;margin:8px 0;border-radius:7px}
+.opBox strong,#aluResult strong{color:var(--amber);font:600 17px var(--mono)}
+.opBox p,#sliceInfo p{font-size:13px;color:var(--soft);margin:8px 0 0}
+.labInputs{display:grid;grid-template-columns:1fr .7fr 1fr;gap:8px}
+.labInputs label,.probe{font-size:13px;color:var(--soft);min-width:0}
+.labInputs input,.labInputs select{display:block;font:15px var(--mono);padding:9px 5px;background:var(--inset);border:1px solid #3f5067;border-radius:6px;color:var(--ink);width:100%;min-width:0}
+#aluResult{margin:12px 0}
+.labTools{margin-top:9px}
+.probe input{accent-color:var(--mint);width:100px;min-width:0;flex:auto}
+.probe code{width:53px;text-align:right}
+.sliceGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:10px}
+#units .wordBits{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:10px 0}
+#units .wordBits code{background:var(--inset);padding:5px 0;text-align:center;color:var(--soft)}
+.wordBits mark{background:var(--amber);color:var(--bg);font-weight:700}
+#openUnit{border-color:var(--mint);color:var(--mint)}
+@media(max-width:600px){
+#units code{font-size:12px}
+#units small,#units button,#unitTabs button{font-size:12px}
+#units h2{font-size:16px}
+#unitTabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.busRow{grid-template-columns:1fr 11px 1fr 11px 1.65fr;gap:3px}
+.busRow i{font-size:12px}
+.traceRow{padding:6px 0;gap:2px;grid-template-columns:1.25fr 1fr 1fr}
+.iqLine{grid-template-columns:54px minmax(0,1fr) 70px;gap:4px;padding:6px 3px}
+.labInputs{grid-template-columns:1fr 1fr}
+.labInputs label:nth-child(2){grid-row:2;grid-column:1/3}
+.labInputs input,.labInputs select{font-size:16px}
+#units .wordBits{grid-template-columns:repeat(4,minmax(0,1fr))}
+.views{gap:6px;justify-content:space-between}
+.views button{padding-inline:1px}
+}
+
+.muxGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:5px;margin:5px 0 12px}
+.muxGrid div{text-align:center;background:var(--inset);color:var(--soft);padding:6px 2px;border-radius:6px}
+.muxGrid small{display:block}
+.muxGrid .now{background:#193c38;color:var(--mint);box-shadow:inset 0 -2px currentColor}
+.labNote{font-size:13px;color:var(--soft);margin:6px 0 10px}
+
+#cpuSteps[hidden]{display:none}
 </style>
 <header><div>
 <div class="row"><svg viewBox="0 0 32 28" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 24V8h12l5 5h9M3 17h9l7 7h10"/><circle cx="28" cy="13" r="2.5"/><circle cx="28" cy="24" r="2.5"/></svg><strong>RV32 Trace Lab</strong><span class="dim">／ 顯示資料流</span></div>
@@ -216,7 +286,7 @@ header>div{padding:11px 0}header strong{font-size:15px}
 </section>
 <div class="right">
 <nav class="samples" id="samples" aria-label="指令範例"></nav>
-<nav class="views" aria-label="追蹤範圍"><button id="mapTab" aria-pressed="true">SoC 架構</button><button id="coreTab" aria-pressed="false">CPU 逐拍追蹤</button><button id="displayTab" aria-pressed="false">指令到螢幕</button></nav>
+<nav class="views" aria-label="追蹤範圍"><button id="mapTab" aria-pressed="true">SoC 架構</button><button id="coreTab" aria-pressed="false">CPU 逐拍</button><button id="unitTab" aria-pressed="false">元件內部</button><button id="displayTab" aria-pressed="false">指令到螢幕</button></nav>
 <section id="mapPanel" class="card">
 <div class="nav chartTools">
 <div class="tools"><button id="whole" aria-pressed="true">SoC</button><button id="inside" aria-pressed="false">CPU 內部</button></div>
@@ -231,24 +301,50 @@ header>div{padding:11px 0}header strong{font-size:15px}
 <input type="range" min="0" value="0" id="eventSeek" aria-label="資料流事件">
 <div class="nav"><small id="mapCounter"></small><small>亮線代表本事件的邏輯路徑</small></div>
 <div id="mapSummary" aria-live="polite"></div>
-<div class="nav mapFooter"><small>點元件看訊號，放大後可捲動</small><button id="inspect"></button></div>
+<div class="nav mapFooter"><small>點元件看訊號，放大後可捲動</small><button id="openUnit" hidden>展開元件</button><button id="inspect"></button></div>
 </div>
 </section>
 <section id="core" hidden>
 <nav class="steps" id="cpuSteps" aria-label="指令事件"></nav>
 <div class="card inspector">
 <div class="nav"><strong class="mono" id="cpuOp"></strong><code id="cpuTime"></code></div>
+<div id="unitClock">
 <div id="clockLabels" class="row"></div>
 <div class="track"><div id="bands"></div><input id="cycle" type="range" min="0" value="0" aria-label="距取指的週期數"></div>
 <div class="nav controls">
 <span class="dim mono" id="elapsed"></span>
 <div class="tools"><button id="back">← 前一拍</button><button id="runCpu">▶ 播放</button><button id="ahead">下一拍 →</button></div>
 </div>
+</div>
+<section id="units" hidden>
+<nav id="unitTabs" aria-label="元件">
+<button id="ratPanel">暫存器映射</button><button id="iqPanel">發射與退休</button>
+<button id="aguPanel">位址計算</button><button id="aluPanel">ALU 試算</button>
+</nav>
+<div id="liveUnit">
+<div class="nav unitTitle"><h2 id="unitName"></h2><small id="unitStamp"></small></div>
+<div id="unitBody"></div>
+<div class="nav unitFoot"><small id="unitNote"></small><button id="waitCase" hidden>查看等待 4 拍的指令</button></div>
+</div>
+<div id="sandboxALU" hidden>
+<div class="nav unitTitle"><h2>32 位元整數運算</h2><small>獨立試算 · 不改動 RTL 紀錄</small></div>
+<p class="labNote">帶入的 A 是基底，B 是寫入資料。實際的 store 由 AGU 將基底與立即數相加。</p>
+<div class="nav labInputs">
+<label>A<input id="aluA" spellcheck="false" maxlength="10" autocomplete="off" aria-label="運算元 A 十六進位"></label>
+<label>運算<select id="aluOp"><option>ADD</option><option>SUB</option><option>AND</option><option>OR</option><option>XOR</option></select></label>
+<label>B<input id="aluB" spellcheck="false" maxlength="10" autocomplete="off" aria-label="運算元 B 十六進位"></label>
+</div>
+<div class="nav labTools"><button id="loadValues">帶入所選指令的兩個來源</button><button id="carryExample">進位範例</button></div>
+<div id="aluResult" aria-live="polite"></div>
+<label class="nav probe">選擇結果位元 <input type="range" min="0" max="31" value="4" id="bitIndex"><code id="bitNo"></code></label>
+<div id="sliceInfo"></div>
+</div>
+</section>
 <div aria-live="polite" id="cpuDetail">
 <h2 id="event"></h2><p id="reason"></p>
 <div class="facts" id="signals"></div>
 </div>
-<div class="queue">
+<div class="queue" id="orderPanel">
 <div class="nav"><strong>ROB 退休順序</strong><small id="queueNote"></small></div>
 <div id="slots"></div>
 <div id="headInfo"></div>
@@ -269,6 +365,7 @@ header>div{padding:11px 0}header strong{font-size:15px}
 </div>
 </div>
 <details><summary>觀測方法與適用範圍</summary>
+<p>元件內部的來源映射與發射值來自 RTL。發射等待與重疊區間從已記錄事件推算，只涵蓋影格寫入。ALU 試算可手動更動輸入，與重播時脈及螢幕輸出分開。</p>
 <p>架構圖只畫出本次顯示路徑的主要元件。連線簡化了內部仲裁與控制，亮線按觀測事件標示資料或控制方向，移動速度與訊號延遲無關。點選元件顯示該像素相關的紀錄，未必發生在目前週期。CPU 內部視圖在本指令退休後回到 SoC，時間軸直接跳到頁面提交與該像素所在的 DMA 傳輸。</p>
 <p>本頁重播 S2 計數器韌體在 Verilator 的首幀。指令取自實際 APP 映像與退休紀錄。CPU 視圖從取指握手開始，數字為距取指的拍數，各事件按時脈邊緣前的訊號標記。解碼、重新命名與派發可同拍完成。ROB 列出派發時的先行指令與本指令，不含後續加入的指令。格內是實體槽號，點選可跳至該指令退休。虛擬螢幕預設顯示完整首幀，白圈僅標示選取位置。點選畫面後，可用方向鍵移動一個像素。篩選使用繪圖指令的 PC，僅保留相同 PC 最後寫入的像素，省略已被覆蓋的結果。</p>
 <p>整幀重播先依 CPU 寫入順序重建影格記憶體，再按顯示控制器的掃描順序輸出。兩段各自加速，CPU 視圖按拍播放，指令到螢幕視圖按事件播放，速度都與晶片時脈分開。週期 0 從 ROM 預載後解除重置起算，每拍 10 ns。</p>

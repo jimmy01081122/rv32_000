@@ -17,6 +17,15 @@ with sync_playwright() as engine:
     assert p.locator('#plane .block').count() == 12
     p.locator('[data-block="rat"]').click()
     assert 'P37' in p.locator('#mapSummary').inner_text()
+    p.locator('#openUnit').click()
+    body = p.locator('#unitBody')
+    for value in ('P15', 'P37', 'P31', 'P9', '0x80118B04', '0xFC8AFC8A'):
+        assert value in body.inner_text()
+    p.locator('#back').click()
+    assert '待發射' in body.inner_text() and '0x80118B04' not in body.inner_text()
+    p.locator('#mapTab').click()
+    p.locator('#eventSeek').focus()
+    p.keyboard.press('Home')
     p.locator('#bigger').click()
     assert p.locator('#fit').inner_text() == '125%'
     p.locator('#fit').click()
@@ -60,6 +69,35 @@ with sync_playwright() as engine:
     p.locator('.sample').last.click()
     assert '未命中' in p.locator('#reason').inner_text()
     assert p.locator('#cycle').get_attribute('max') == '21'
+    p.locator('#unitTab').click()
+    p.locator('#iqPanel').click()
+    p.locator('#waitCase').click()
+    assert p.locator('#coord').inner_text() == '(73, 253)'
+    assert p.locator('#unitStamp').inner_text() == '等候發射'
+    assert '派發至發射 4 拍' in body.inner_text()
+    assert p.locator('#slots button').count() == 16
+    for _ in range(3):
+        p.locator('#ahead').click()
+    assert p.locator('#unitStamp').inner_text() == '本拍發射'
+    p.locator('#aguPanel').click()
+    assert '0x40000000 + 1284 = 0x40000504' in body.inner_text()
+    for k, mask in enumerate(('1111', '1100', '0011')):
+        p.locator('.sample').nth(k).click()
+        assert '位址核對相符' in body.inner_text() and 'WSTRB' not in body.inner_text()
+        p.locator('#cpuSteps button').nth(5).click()
+        assert 'WSTRB ' + mask in body.inner_text()
+    p.locator('#aluPanel').click()
+    assert p.locator('#cycle').is_hidden()
+    p.locator('#carryExample').click()
+    assert p.locator('#aluResult strong').inner_text() == '0x00000010'
+    assert p.locator('.sliceCell code').nth(2).inner_text() == '1'
+    p.locator('#aluOp').select_option('SUB')
+    assert p.locator('#aluResult strong').inner_text() == '0x0000000E'
+    p.locator('#aluA').fill('invalid')
+    assert p.locator('#aluA').get_attribute('aria-invalid') == 'true'
+    assert not p.locator('#aluResult').inner_text()
+    p.locator('#loadValues').click()
+    assert p.locator('#aluA').get_attribute('aria-invalid') == 'false'
     for width in (320, 375, 768, 901, 1080, 1360):
         p.set_viewport_size(dict(width=width, height=900))
         p.evaluate("""() => {
@@ -79,6 +117,16 @@ with sync_playwright() as engine:
                 if(e.scrollWidth>e.clientWidth+1 || e.scrollHeight>e.clientHeight+1)
                   throw Error([innerWidth,'block',e.innerText].join(' '))
             }
+          }
+          click('#unitTab')
+          for(const tab of ['rat','iq','agu','alu']){
+            click('#'+tab+'Panel')
+            if(tab==='iq') click('#waitCase')
+            if(tab==='agu') click('#cpuSteps button',5)
+            if(document.documentElement.scrollWidth>innerWidth) throw Error(tab+' overflow')
+            for(const e of document.querySelectorAll('#units code,#unitTabs button'))
+              if(e.scrollWidth>e.clientWidth+1 && e.clientWidth)
+                throw Error([innerWidth,tab,e.textContent].join(' '))
           }
           click('#coreTab')
           for(let k=0;k<5;k++){
@@ -141,4 +189,4 @@ with sync_playwright() as engine:
     assert '5137A223' in p.locator('#art').inner_text()
     assert not errors, errors
     browser.close()
-    print('PASS SoC map, CPU cycle navigation, ROB, seven stages, three stores, six widths, pixel selection, scope and playback')
+    print('PASS SoC map, components, CPU cycle navigation, ROB, seven stages, three stores, six widths, pixel selection, scope and playback')

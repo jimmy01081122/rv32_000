@@ -15,14 +15,15 @@ function seek(delta){
   offset=delta
   drawCore()
 }
-function selectView(core){
+function selectView(core,unit=''){
+  unitTabs(unit)
   pause()
   stopFrame()
   mapMode=false
   $('mapPanel').hidden=true
   $('mapTab').setAttribute('aria-pressed',false)
   coreMode=core
-  $('coreTab').setAttribute('aria-pressed',core)
+  $('coreTab').setAttribute('aria-pressed',core&&!unit)
   $('displayTab').setAttribute('aria-pressed',!core)
   $('core').hidden=!core
   $('outputView').hidden=core
@@ -96,6 +97,7 @@ function drawCore(){
   const t=q.fetch+offset
   const older=record.older[q.history]
   const count=renderOrder(q,t,older)
+  drawUnits(q,t)
   $('cpuOp').textContent=a.asm+' · '+h(q.pc)
   $('cpuTime').textContent='C '+fmt(t)
   $('elapsed').textContent='+'+offset+' / '+span+' 拍 · '+offset*10+' ns'
